@@ -10,25 +10,15 @@
 
 ### Reference
 - [[Tools Reference]]
-  - [[Core Tools]]
-  - [[World Building]]
-  - [[Gameplay Systems]]
-  - [[Utility Tools]]
-- [[API Documentation]]
-- [[Environment Variables]]
+- [[Configuration]]
 
 ### Development
 - [[Architecture]]
-- [[Adding New Tools]]
-- [[C++ Handler Guide]]
-- [[Testing Guide]]
 - [[Contributing]]
 
 ### Resources
 - [[FAQ]]
-- [[Troubleshooting]]
 - [[Roadmap]]
-- [[Changelog]]
 
 ---
 
