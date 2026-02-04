@@ -10,6 +10,11 @@
 
 ### Reference
 - [[Tools Reference]]
+  - [[Core Tools]]
+  - [[World Building]]
+  - [[Gameplay Systems]]
+  - [[Utility Tools]]
+- [[API Documentation]]
 - [[Configuration]]
 
 ### Development
