@@ -1,41 +1,18 @@
-<!-- Sidebar navigation for Unreal MCP Wiki -->
+<!-- Sidebar navigation -->
 
-## 📖 Navigation
+## Navigation
 
 ### Getting Started
 - [[Home]]
 - [[Installation]]
-- [[Quick Start]]
-- [[Configuration]]
 
 ### Reference
 - [[Tools Reference]]
-  - [[Core Tools]]
-  - [[World Building]]
-  - [[Gameplay Systems]]
-  - [[Utility Tools]]
-- [[API Documentation]]
 - [[Configuration]]
 
-### Development
-- [[Architecture]]
-- [[Contributing]]
-
-### Resources
-- [[FAQ]]
+### Help
+- [[Troubleshooting]]
 
 ---
 
-### External Links
-- [GitHub Repo](https://github.com/ChiR24/Unreal_mcp)
-- [NPM Package](https://www.npmjs.com/package/unreal-engine-mcp-server)
-- [Discussions](https://github.com/ChiR24/Unreal_mcp/discussions)
-- [Issues](https://github.com/ChiR24/Unreal_mcp/issues)
-
----
-
-<div align="center">
-
-**Unreal MCP v0.5.13**
-
-</div>
+**Unreal MCP**
