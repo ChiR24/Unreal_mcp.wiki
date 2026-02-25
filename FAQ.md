@@ -8,44 +8,68 @@ Frequently asked questions about Unreal MCP.
 
 ### What is Unreal MCP?
 
-A Model Context Protocol (MCP) server that lets AI assistants control Unreal Engine through a native C++ plugin.
+Unreal MCP lets you control Unreal Engine using natural language through AI assistants like Claude, Cursor, and Windsurf. Just ask your AI to create actors, import assets, build levels, and more.
 
-### Which Unreal Engine versions are supported?
+### Which Unreal versions are supported?
 
-- UE 5.7: Fully supported
-- UE 5.6: Experimental
-- UE 5.0-5.5: May work, not tested
+**Unreal Engine 5.0 through 5.7** are fully supported.
 
-### Do I need to know C++?
+### Which platforms work?
 
-No! The MCP server handles all C++ communication. You interact through natural language.
+Windows, macOS, and Linux are all supported.
 
-### Is this free?
+### Do I need to know programming?
 
-Yes! Open-source under MIT License.
+**No!** You interact through natural language. Just tell your AI what you want to do.
+
+### Is it free?
+
+**Yes!** Open-source under MIT License. Completely free.
+
+### Can I use it in a shipped game?
+
+**No.** This is an Editor-only tool. It cannot be used in packaged games.
 
 ---
 
-## Installation Questions
+## Setup Questions
 
-### Where do I set UE_PROJECT_PATH?
+### Do I need to install the MCP server?
 
-Set it as an environment variable pointing to your .uproject folder:
+**No installation needed!** When you use `npx unreal-engine-mcp-server`, it downloads and runs automatically. Just add the config to your AI client.
 
-```bash
-# Windows
-set UE_PROJECT_PATH=C:\Projects\MyGame
+### What's the minimum config I need?
 
-# Linux/Mac
-export UE_PROJECT_PATH=/home/user/projects/MyGame
+Just this:
+
+```json
+{
+  "mcpServers": {
+    "unreal-engine": {
+      "command": "npx",
+      "args": ["unreal-engine-mcp-server"],
+      "env": {
+        "UE_PROJECT_PATH": "C:/Path/To/YourProject"
+      }
+    }
+  }
+}
 ```
 
-### Plugin not showing in Editor?
+Replace `C:/Path/To/YourProject` with your actual project path.
 
-1. Ensure plugin is in `YourProject/Plugins/McpAutomationBridge/`
-2. Delete `Intermediate` folder
-3. Regenerate project files
-4. Restart Unreal Editor
+### Where is my MCP config file?
+
+| AI Client | Location |
+|-----------|----------|
+| Claude Desktop (Windows) | `%APPDATA%/Claude/claude_desktop_config.json` |
+| Claude Desktop (Mac) | `~/Library/Application Support/Claude/claude_desktop_config.json` |
+| Cursor | `~/.cursor/mcp.json` |
+| Windsurf | `~/.config/windsurf/mcp.json` |
+
+### Plugin failed to load on first open?
+
+Just close and reopen your project. This is normal Unreal Engine behavior when a plugin is rebuilt for the first time.
 
 ---
 
@@ -53,24 +77,56 @@ export UE_PROJECT_PATH=/home/user/projects/MyGame
 
 ### How do I spawn an actor?
 
+Just ask your AI:
+
 ```
-Spawn a point light at location 0, 0, 500
+Spawn a point light at location 100, 200, 300
 ```
 
-### How do I import assets?
+### How do I create a Blueprint?
+
+```
+Create an Actor Blueprint called BP_Enemy in /Game/Blueprints
+```
+
+### How do I import an asset?
 
 ```
 Import the FBX file at C:/Models/character.fbx into /Game/Characters
 ```
 
-### Can I use this in a packaged game?
+### How do I list assets?
 
-No. The MCP plugin requires the Unreal Editor.
+```
+List all assets in /Game/Characters
+```
 
 ---
 
-## See Also
+## Troubleshooting Questions
 
-- [[Installation]] - Setup guide
-- [[Troubleshooting]] - Common issues
-- [[Tools Reference]] - Available tools
+### Connection refused?
+
+1. Make sure Unreal Editor is running
+2. Confirm MCP Automation Bridge plugin is enabled
+3. Check port 8091 isn't blocked by firewall
+
+### Tool not working?
+
+1. Make sure required plugin is enabled (see [Installation](Installation#required-plugins))
+2. Check your spelling
+3. Restart Unreal Editor
+
+### See [Troubleshooting](Troubleshooting) for more solutions.
+
+---
+
+## More Help
+
+| Resource | Link |
+|----------|------|
+| Quick Start | [5-minute setup](Quick-Start) |
+| Installation | [Full guide](Installation) |
+| All Tools | [36 tools reference](Tools-Reference) |
+| Issues | [GitHub Issues](https://github.com/ChiR24/Unreal_mcp/issues) |
+| Community | [Discussions](https://github.com/ChiR24/Unreal_mcp/discussions) |

@@ -1,32 +1,51 @@
 # Quick Start
 
-Get up and running with Unreal MCP in 5 minutes!
+Get up and running with Unreal MCP in **5 minutes**.
 
 ---
 
-## 1-Line Install
+## Prerequisites
 
-```bash
-npx unreal-engine-mcp-server
+| Requirement | Version |
+|-------------|---------|
+| Node.js | 18+ |
+| Unreal Engine | 5.0 - 5.7 |
+| AI Client | Claude Desktop, Cursor, Windsurf, etc. |
+
+---
+
+## Step 1: Copy Plugin to Your Project
+
+The plugin is located at `plugins/McpAutomationBridge` in the repository.
+
+```
+Copy:  Unreal_mcp/plugins/McpAutomationBridge/
+To:    YourProject/Plugins/McpAutomationBridge/
 ```
 
----
+Regenerate project files after copying.
 
-## 3-Step Setup
-
-### Step 1: Install Plugin (2 min)
-
-1. Copy `plugins/McpAutomationBridge` to your project's `Plugins/` folder
-2. Regenerate project files
-3. Enable plugin in Unreal Editor
+> **First-time tip:** If you see "Plugin failed to load" when opening the project, just close and reopen. This is normal UE behavior.
 
 ---
 
-### Step 2: Configure MCP Client (2 min)
+## Step 2: Enable Plugin in Unreal
 
-**Claude Desktop:**
+1. Open your project in Unreal Editor
+2. Go to **Edit → Plugins**
+3. Search for **"MCP Automation Bridge"**
+4. Enable it
+5. Restart the editor
 
-Edit `%APPDATA%/Claude/claude_desktop_config.json`:
+---
+
+## Step 3: Add MCP Config to Your AI Client
+
+**Just copy-paste this into your config file:**
+
+### Claude Desktop
+
+Config file location: `%APPDATA%/Claude/claude_desktop_config.json`
 
 ```json
 {
@@ -42,39 +61,87 @@ Edit `%APPDATA%/Claude/claude_desktop_config.json`:
 }
 ```
 
----
+### Cursor
 
-### Step 3: Test (1 min)
+Config file location: `~/.cursor/mcp.json`
 
-Ask your AI assistant:
-```
-List all assets in the /Game folder
-```
-
----
-
-## First Commands
-
-### Spawn an Actor
-```
-Spawn a cube at location 0, 0, 100
-```
-
-### Create a Blueprint
-```
-Create a new Actor Blueprint called BP_MyActor in /Game/Blueprints
+```json
+{
+  "mcpServers": {
+    "unreal-engine": {
+      "command": "npx",
+      "args": ["unreal-engine-mcp-server"],
+      "env": {
+        "UE_PROJECT_PATH": "C:/Path/To/YourProject"
+      }
+    }
+  }
+}
 ```
 
-### Import Asset
-```
-Import the FBX file at C:/Models/character.fbx to /Game/Characters
-```
+### Windsurf
+
+Config file location: `~/.config/windsurf/mcp.json`
+
+Same as Cursor config above.
 
 ---
 
-## Next Steps
+## What You Need to Change
 
-- [[Installation]] - Detailed setup guide
-- [[Tools Reference]] - All available tools
-- [[Configuration]] - Environment variables
-- [[Troubleshooting]] - Common issues
+Only **one line** needs to be changed:
+
+```json
+"UE_PROJECT_PATH": "C:/Path/To/YourProject"
+```
+
+Replace `C:/Path/To/YourProject` with your actual Unreal project folder path.
+
+**Examples:**
+- Windows: `"C:/Users/John/Documents/Unreal/MyGame"`
+- Mac: `"/Users/john/Unreal/MyGame"`
+- Linux: `"/home/john/Unreal/MyGame"`
+
+---
+
+## How It Works
+
+| Part | What It Does |
+|------|--------------|
+| `npx` | Downloads and runs the MCP server automatically (no install needed) |
+| `unreal-engine-mcp-server` | The package name from NPM |
+| `UE_PROJECT_PATH` | Tells the server where your Unreal project is |
+
+---
+
+## Step 4: Test It
+
+1. Open your Unreal project
+2. Start Claude Desktop (or your AI client)
+3. Ask:
+
+```
+List all assets in /Game
+```
+
+If you see your assets listed, it's working!
+
+---
+
+## Example Commands
+
+| Task | Ask Your AI |
+|------|-------------|
+| Spawn actor | "Spawn a cube at location 0, 0, 100" |
+| Create Blueprint | "Create an Actor Blueprint called BP_Enemy in /Game/Blueprints" |
+| Add light | "Spawn a point light at 100, 200, 300" |
+| Create material | "Create a material called M_Glow in /Game/Materials" |
+| Screenshot | "Take a screenshot of the viewport" |
+
+---
+
+## Need Help?
+
+- [Installation](Installation) - Detailed setup
+- [Configuration](Configuration) - All settings
+- [Troubleshooting](Troubleshooting) - Common issues
