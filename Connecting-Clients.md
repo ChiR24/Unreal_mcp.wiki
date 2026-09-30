@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/headers/Connecting-Clients.svg" alt="Get started · Connecting Clients: two routes, one tool" width="100%"></p>
+
 Two ways for an MCP client to reach the editor. Both expose the same single `unreal` tool, so pick whichever your client handles best, and give each client **one** of them, not both.
 
 ```mermaid
@@ -132,6 +134,8 @@ Any client that supports **Streamable HTTP** and custom request headers works wi
 </details>
 
 ### 4. Check it
+
+<p align="center"><img src="assets/screenshots/status-bar.png" alt="Unreal Editor status bar showing MCP :3000 (1): the native MCP server on port 3000 with one client connected" width="620"></p>
 
 - ✅ The status bar count goes up when the client connects: **`MCP :3000 (1)`**.
 - ✅ The Output Log shows `MCP session initialized (active sessions: 1)`, then a `tools/call: …` line for each call. Filter it by `LogMcpNativeTransport`.

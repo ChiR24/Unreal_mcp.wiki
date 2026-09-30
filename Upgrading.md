@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/headers/Upgrading.svg" alt="Help · Upgrading: from 0.5.x to one tool" width="100%"></p>
+
 Moving from 0.5.x to the 0.6 line. Your old action names keep working, but they now go through a single tool.
 
 <table>

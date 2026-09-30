@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="200" viewBox="0 0 1280 200" role="img" aria-label="Development: Records in, everything generated">
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+      .kicker { font-size: 13px; font-weight: 600; letter-spacing: 2.4px; fill: #ff9bce; }
+      .head { font-size: 38px; font-weight: 700; fill: #f0f6fc; }
+      .nt { font-size: 13px; font-weight: 700; fill: #ffffff; }
+      .pl { font-size: 12px; fill: #c9d1d9; }
+    </style>
+    <pattern id="gMinor" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#fff" stroke-opacity="0.035"/></pattern>
+    <pattern id="gMajor" width="128" height="128" patternUnits="userSpaceOnUse"><path d="M128 0H0V128" fill="none" stroke="#fff" stroke-opacity="0.07"/></pattern>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#db61a2" stop-opacity="0.32"/><stop offset="1" stop-color="#db61a2" stop-opacity="0"/></radialGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d1117" stop-opacity="0.92"/><stop offset="0.6" stop-color="#0d1117" stop-opacity="0.5"/><stop offset="1" stop-color="#0d1117" stop-opacity="0"/></linearGradient>
+    <clipPath id="card"><rect width="1280" height="200" rx="16"/></clipPath>
+  </defs>
+  <g clip-path="url(#card)">
+    <rect width="1280" height="200" fill="#161b22"/>
+    <rect width="1280" height="200" fill="url(#gMinor)"/>
+    <rect width="1280" height="200" fill="url(#gMajor)"/>
+    <ellipse cx="985" cy="100" rx="320" ry="150" fill="url(#glow)"/>
+    <rect width="720" height="200" fill="url(#fade)"/>
+    <rect x="0" y="0" width="6" height="200" fill="#db61a2"/>
+    <path d="M849 107 C 880 107, 880 107, 911 107" fill="none" stroke="#3dd6f5" stroke-width="2.2" stroke-linecap="round"/><path d="M1019 129 C 1044.5 129, 1044.5 31, 1070 31" fill="none" stroke="#3dd6f5" stroke-width="2.2" stroke-linecap="round"/><path d="M1019 129 C 1044.5 129, 1044.5 83, 1070 83" fill="none" stroke="#3dd6f5" stroke-width="2.2" stroke-linecap="round"/><path d="M1019 129 C 1044.5 129, 1044.5 135, 1070 135" fill="none" stroke="#3dd6f5" stroke-width="2.2" stroke-linecap="round"/><rect x="730" y="64" width="130" height="60" rx="8" fill="#1b2027" fill-opacity="0.95" stroke="#30363d"/><path d="M730 72a8 8 0 0 1 8 -8h114a8 8 0 0 1 8 8v18h-130z" fill="#a3326f"/><text class="nt" x="741" y="81.5">Records</text><circle cx="849" cy="107" r="4.5" fill="#3dd6f5"/><text class="pl" x="838" y="111.2" text-anchor="end">contracts</text><rect x="900" y="64" width="130" height="82" rx="8" fill="#1b2027" fill-opacity="0.95" stroke="#30363d"/><path d="M900 72a8 8 0 0 1 8 -8h114a8 8 0 0 1 8 8v18h-130z" fill="#4b5563"/><text class="nt" x="911" y="81.5">Generator</text><circle cx="911" cy="107" r="4.5" fill="#3dd6f5"/><text class="pl" x="922" y="111.2">records</text><circle cx="1019" cy="129" r="4.5" fill="#3dd6f5"/><text class="pl" x="1008" y="133.2" text-anchor="end">outputs</text><rect x="1070" y="18" width="160" height="26" rx="8" fill="#1b2027" fill-opacity="0.95" stroke="#30363d"/><path d="M1070 26a8 8 0 0 1 8 -8h144a8 8 0 0 1 8 8v18h-160z" fill="#2f7d4f"/><path d="M1070 36h160v0a8 8 0 0 1 -8 8h-144a8 8 0 0 1 -8 -8z" fill="#2f7d4f"/><text class="nt" x="1081" y="35.5">TS definitions</text><rect x="1070" y="70" width="160" height="26" rx="8" fill="#1b2027" fill-opacity="0.95" stroke="#30363d"/><path d="M1070 78a8 8 0 0 1 8 -8h144a8 8 0 0 1 8 8v18h-160z" fill="#2f7d4f"/><path d="M1070 88h160v0a8 8 0 0 1 -8 8h-144a8 8 0 0 1 -8 -8z" fill="#2f7d4f"/><text class="nt" x="1081" y="87.5">Plugin shards</text><rect x="1070" y="122" width="160" height="26" rx="8" fill="#1b2027" fill-opacity="0.95" stroke="#30363d"/><path d="M1070 130a8 8 0 0 1 8 -8h144a8 8 0 0 1 8 8v18h-160z" fill="#2f7d4f"/><path d="M1070 140h160v0a8 8 0 0 1 -8 8h-144a8 8 0 0 1 -8 -8z" fill="#2f7d4f"/><text class="nt" x="1081" y="139.5">Action Reference</text>
+    <text class="kicker" x="56" y="78">CONTRIBUTE · DEVELOPMENT</text>
+    <text class="head" x="54" y="128">Records in, everything generated</text>
+  </g>
+</svg>

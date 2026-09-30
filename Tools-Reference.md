@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/headers/Tools-Reference.svg" alt="Use it · Tools Reference: everything the editor can do" width="100%"></p>
+
 What the server can do, and how it's organized. You never need this page to use it, because `search` finds capabilities from plain words. It's here to show what exists and where.
 
 The catalog holds **389 capabilities** (at the time of writing), organized three ways:

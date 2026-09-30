@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/headers/Troubleshooting.svg" alt="Help · Troubleshooting: find the symptom, follow the fix" width="100%"></p>
+
 Find your symptom, follow the steps. The logs usually name the problem, so the [first section](#where-to-look) says where they are.
 
 | Symptom | Go to |
@@ -20,6 +22,8 @@ Find your symptom, follow the steps. The logs usually name the problem, so the [
 | **Plugin log** | **Window › Output Log**, filtered by `LogMcp`. The native HTTP server logs as `LogMcpNativeTransport`. The same lines are in `<YourProject>/Saved/Logs/<YourProject>.log`. |
 | **stdio server log** | stderr, which your client shows in its MCP server log. Claude Desktop writes it under `%APPDATA%\Claude\logs\` (Windows) or `~/Library/Logs/Claude/` (macOS); in Claude Code, use `claude --debug` or `/mcp`. Set `LOG_LEVEL=debug` for connection details. |
 | **The failing call** | The reply's `errorCode`, `message` and `nextCall`. Its `receipt.correlationId` matches log lines. |
+
+<p align="center"><img src="assets/screenshots/status-bar.png" alt="Unreal Editor status bar showing MCP :3000 (1): the native MCP server on port 3000 with one client connected" width="620"></p>
 
 ## Connecting
 

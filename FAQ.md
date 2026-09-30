@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/headers/FAQ.svg" alt="Help · FAQ: short answers" width="100%"></p>
+
 Short answers. Click a question to open it.
 
 ## 🌟 General

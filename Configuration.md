@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/headers/Configuration.svg" alt="Set it up · Configuration: every setting and its default" width="100%"></p>
+
 Every setting the plugin and the server read, with its default.
 
 > [!TIP]

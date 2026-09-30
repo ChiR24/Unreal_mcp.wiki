@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/headers/Using-the-Gateway.svg" alt="Use it · Using the Gateway: search, describe, execute" width="100%"></p>
+
 The server exposes exactly one MCP tool, **`unreal`**. Everything the editor can do sits behind it, reached through four operations:
 
 <table>

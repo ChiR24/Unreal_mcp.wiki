@@ -22,6 +22,14 @@
   <a href="Troubleshooting"><b>🩺 Troubleshooting</b></a>
 </p>
 
+## 🖥️ See it in action
+
+<p align="center">
+  <a href="assets/screenshots/editor.webp"><img src="assets/screenshots/editor.webp" alt="Unreal Editor 5.8 showing a platformer level built with the MCP; the status bar reads MCP :3000 (1)" width="100%"></a>
+</p>
+
+<p align="center"><sub>A platformer level built with the MCP, open in Unreal Editor 5.8. Bottom right: the plugin's status, <code>MCP :3000 (1)</code>, meaning the native server is running on port 3000 with one client connected. Click to enlarge.</sub></p>
+
 ## ✨ What it can do
 
 <table>

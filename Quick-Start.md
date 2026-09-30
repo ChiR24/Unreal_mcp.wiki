@@ -1,11 +1,6 @@
-From an empty project to an AI assistant working in your editor, in about ten minutes.
+<p align="center"><img src="assets/headers/Quick-Start.svg" alt="Get started · Quick Start: ten minutes to your first prompt" width="100%"></p>
 
-```mermaid
-flowchart LR
-    s1["① Add the plugin"] --> s2["② Open the project"] --> s3["③ Connect a client"] --> s4["④ Try it"]
-    classDef step fill:#1f6feb,stroke:#58a6ff,color:#ffffff
-    class s1,s2,s3,s4 step
-```
+From an empty project to an AI assistant working in your editor, in about ten minutes: ① add the plugin, ② open the project, ③ connect a client, ④ try it.
 
 ## Before you start
 
@@ -95,6 +90,10 @@ Your client launches a small Node.js server.
    ```
 
    Cursor, VS Code and the rest: [🔌 Connecting Clients](Connecting-Clients#route-a-native-http).
+
+**✅ Checkpoint:** when the client connects, the count in the status bar goes up:
+
+<p align="center"><img src="assets/screenshots/status-bar.png" alt="Unreal Editor status bar showing MCP :3000 (1): the native MCP server on port 3000 with one client connected" width="620"></p>
 
 > [!IMPORTANT]
 > Treat the token like a password. Anyone who has it can drive your editor. See [🔐 Security](Security#capability-tokens).

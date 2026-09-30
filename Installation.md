@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/headers/Installation.svg" alt="Get started · Installation: add the plugin, build once" width="100%"></p>
+
 Getting the **MCP Automation Bridge** plugin into your project and building it. Connecting an AI client comes next, in [🔌 Connecting Clients](Connecting-Clients).
 
 **On this page** · [Requirements](#requirements) · [Get the plugin](#get-the-plugin) · [First build](#first-build) · [Engine plugins](#engine-plugins-it-uses) · [Versions](#keep-the-server-and-the-plugin-on-the-same-version) · [Updating](#updating) · [Removing](#removing)

@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/headers/Resources-and-Prompts.svg" alt="Use it · Resources and Prompts: beyond the tool" width="100%"></p>
+
 Besides the `unreal` tool, the server offers the other MCP building blocks. Client support for them varies, and everything the editor can *do* goes through the tool, so none of this is required.
 
 <table>

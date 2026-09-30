@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/headers/Security.svg" alt="Set it up · Security: local, tokened, deliberate" width="100%"></p>
+
 This server lets a program drive your editor: create, change and delete assets, run console commands, even run Python. The defaults keep that to your own machine and to clients that hold your project's token.
 
 **On this page** · [Defaults](#defaults) · [How a request is checked](#how-a-request-is-checked) · [Capability tokens](#capability-tokens) · [LAN access](#lan-access) · [Scopes](#scopes-and-scoped-tokens) · [Consent](#consent) · [Other safeguards](#other-safeguards) · [Refusal codes](#refusal-codes) · [Reporting](#reporting-a-vulnerability)
