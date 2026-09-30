@@ -2,7 +2,7 @@ Two ways for an MCP client to reach the editor. Both expose the same single `unr
 
 ```mermaid
 flowchart LR
-    q{"Can your client connect to an HTTP MCP server<br/>and send a custom request header?"}
+    q["Can your client connect to an HTTP MCP server<br/>and send a custom request header?"]
     q -- "Yes" --> A["Route A · Native HTTP"]
     q -- "No, or not sure" --> B["Route B · stdio"]
     classDef ask fill:#30363d,stroke:#8b949e,color:#f0f6fc

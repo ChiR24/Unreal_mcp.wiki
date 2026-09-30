@@ -8,47 +8,63 @@ For contributors: how the code is organized, how to build and test it, and how a
 sequenceDiagram
     autonumber
     participant C as MCP client
-    participant G as Gateway<br/>(TypeScript or C++)
-    participant P as Plugin security gate
-    participant Q as Editor queue<br/>(game thread)
+    participant G as Gateway
+    participant P as Plugin
     participant H as Domain handler
-    C->>G: execute {capability, params}
-    G->>G: resolve record · validate params · check options, scope, consent
+    C->>G: execute
+    G->>G: validate against the record
     G->>P: { action, ...params }
-    P->>P: re-check scope, consent, paths, console policy, quota
-    P->>Q: queue the request
-    Q->>H: up to 16 requests per tick
-    H-->>G: result
-    G-->>C: data projected on the output schema + receipt
+    P->>P: re-check security, then queue
+    P->>H: run on the game thread
+    H-->>P: result
+    P-->>G: result
+    G-->>C: data + receipt
 ```
 
-- The gateway runs in TypeScript on the stdio route and in C++ inside the plugin on the native route. Both validate against the same generated records.
-- There is no TypeScript action layer: `execute` forwards `{ action, ...params }` to the record's internal tool, and the plugin does the work. Only `manage_tools` runs inside the Node.js process.
+1. **The gateway** validates the call against the capability's generated record: parameters, options, scope and consent. It runs in TypeScript on the stdio route and in C++ inside the plugin on the native route.
+2. **The request** is forwarded as `{ action, ...params }` to the record's internal tool. There is no TypeScript action layer; only `manage_tools` runs inside the Node.js process.
+3. **The plugin** re-checks scope, consent, paths, console policy and quota, then queues the request. The game thread drains the queue, up to 16 requests per tick.
+4. **A domain handler** does the work. The reply is projected onto the capability's declared output schema and returned with a receipt.
 
 ## Repository layout
 
-```text
-src/                                  TypeScript stdio server (Node.js 20.19+, strict NodeNext ESM)
-  server/                             SDK server, stdio lifecycle, tools/list and tools/call
-  server/gateway/                     search / describe / execute routing, idempotency ledger
-  server/mcp-primitives/              prompts, completions, progress
-  tools/catalog/capabilities/records/ capability records: the contract source of truth
-  tools/handlers/foundation/          the validated boundary that sends requests to the plugin
-  automation/                         WebSocket client: handshake, token, request tracking
-  resources/, handlers/               MCP resources (providers, registration)
-plugins/McpAutomationBridge/          the Unreal editor plugin (C++)
-  Source/McpAutomationBridge/Private/
-    Core/                             request queue, game-thread drain, handler table, security gate
-    Domains/                          the editor work, one folder per domain
-    MCP/                              native MCP server and gateway; MCP/Generated is generated
-    Foundation/                       shared helpers: reflection, paths, auth predicates, responses
-    Safety/                           wrappers for hazardous editor operations (save, load, delete)
-    Transport/                        WebSocket listener, TLS, token auth, rate limits
-  Source/McpAutomationBridgeFab/      optional Fab adapter module
-scripts/                              generators, plugin packaging and sync, smoke test
-tests/                                unit (Vitest), integration (needs an editor), eval (search ranking)
-docs/                                 protocol, security, gateway guide, generated action reference
-```
+<table>
+<tr>
+<th width="50%">🟦 TypeScript server · <code>src/</code></th>
+<th width="50%">🎮 Unreal plugin · <code>plugins/McpAutomationBridge/</code></th>
+</tr>
+<tr>
+<td valign="top">
+
+| Folder | Holds |
+| --- | --- |
+| `server/` | SDK server, stdio lifecycle, `tools/list` and `tools/call` |
+| `server/gateway/` | search, describe and execute routing; idempotency ledger |
+| `server/mcp-primitives/` | Prompts, completions, progress |
+| `tools/catalog/…/records/` | **Capability records**, the contract source of truth |
+| `tools/handlers/foundation/` | The validated boundary that sends requests to the plugin |
+| `automation/` | WebSocket client: handshake, token, request tracking |
+| `resources/`, `handlers/` | MCP resources: providers and registration |
+
+</td>
+<td valign="top">
+
+| Folder (`Source/McpAutomationBridge/Private/`) | Holds |
+| --- | --- |
+| `Core/` | Request queue, game-thread drain, handler table, security gate |
+| `Domains/` | The editor work, one folder per domain |
+| `MCP/` | Native MCP server and gateway. `MCP/Generated/` is generated. |
+| `Foundation/` | Shared helpers: reflection, paths, auth predicates, responses |
+| `Safety/` | Wrappers for hazardous editor operations: save, load, delete |
+| `Transport/` | WebSocket listener, TLS, token auth, rate limits |
+
+The optional Fab adapter lives in `Source/McpAutomationBridgeFab/`.
+
+</td>
+</tr>
+</table>
+
+Also at the root: `scripts/` (generators, plugin packaging and sync, smoke test), `tests/` (unit, integration, search-ranking eval) and `docs/` (protocol, security, gateway guide, generated action reference).
 
 ## Build and run
 

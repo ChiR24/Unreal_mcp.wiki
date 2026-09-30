@@ -18,16 +18,16 @@ This server lets a program drive your editor: create, change and delete assets, 
 The plugin is the authority. The Node.js server checks requests early so it can fail fast, but the plugin re-checks every request, whichever route it came from, **before** it reaches the editor's queue. A refused request does no editor work at all.
 
 ```mermaid
-flowchart LR
-    req(["Request"]) --> tok{"Token"}
-    tok -- "missing or wrong" --> r1["Refused · 401"]
-    tok -- "ok" --> sc{"Scope"}
+flowchart TB
+    req(["Request from a client"]) --> tok["① Capability token"]
+    tok -- "ok" --> sc["② Scope"]
+    sc -- "ok" --> con["③ Consent"]
+    con -- "ok" --> pol["④ Project · paths · console · quota"]
+    pol -- "ok" --> q[["Editor queue · game thread"]]
+    tok -- "missing or wrong" --> r1["401 Invalid capability token"]
     sc -- "not held" --> r2["SCOPE_NOT_GRANTED"]
-    sc -- "ok" --> con{"Consent"}
-    con -- "missing" --> r3["CONSENT_REQUIRED"]
-    con -- "ok" --> pol{"Project · paths<br/>console · quota"}
-    pol -- "refused" --> r4["PATH_NOT_PERMITTED<br/>COMMAND_BLOCKED …"]
-    pol -- "ok" --> q[["Editor queue"]]
+    con -- "no grant" --> r3["CONSENT_REQUIRED"]
+    pol -- "outside the rules" --> r4["PATH_NOT_PERMITTED<br/>COMMAND_BLOCKED · QUOTA_EXCEEDED"]
     classDef check fill:#30363d,stroke:#8b949e,color:#f0f6fc
     classDef bad fill:#da3633,stroke:#f85149,color:#ffffff
     classDef good fill:#238636,stroke:#3fb950,color:#ffffff

@@ -72,7 +72,7 @@ Nearly 400 capabilities in all. The assistant finds them by searching in plain w
 ## 🧭 How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
     client["AI client<br/>Claude Code · Cursor · VS Code · …"]
     node["unreal-engine-mcp-server<br/>Node.js, optional"]
     subgraph ue["Unreal Editor"]
@@ -80,9 +80,9 @@ flowchart LR
         apis["Editor APIs<br/>game thread"]
         plugin --> apis
     end
-    client -- "Route A · HTTP<br/>127.0.0.1:3000/mcp" --> plugin
+    client -- "Route A · HTTP :3000/mcp" --> plugin
     client -- "Route B · stdio" --> node
-    node -- "WebSocket<br/>127.0.0.1:8090" --> plugin
+    node -- "WebSocket :8090" --> plugin
     classDef ext fill:#30363d,stroke:#8b949e,color:#f0f6fc
     classDef ours fill:#1f6feb,stroke:#58a6ff,color:#ffffff
     classDef engine fill:#238636,stroke:#3fb950,color:#ffffff
