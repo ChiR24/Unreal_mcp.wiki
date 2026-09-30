@@ -110,11 +110,12 @@ Typical uses: a read-only token for an assistant that should only look, a token 
 62 capabilities declare a consent mode: `explicit`, or `elevated` for the most destructive, such as bulk deletes. A call to one of them must carry a grant that names that capability:
 
 ```json
-"consent": { "capability": "control_actor.delete", "acknowledge": "explicit" }
+"consent": { "capability": "control_actor.delete", "acknowledge": "explicit", "nonce": "62A12661-4F6A-1C97-339E-69921EE9E2A7" }
 ```
 
-- `describe` returns the exact grant, as `consentGrant`.
-- A grant covers one call to one capability. It is never inferred from localhost, from earlier calls, or from an idempotency key.
+- `describe` returns the exact grant, as `consentGrant`. Send it back unchanged.
+- A grant covers one call to one capability. On the native route its `nonce` makes it single-use: a replay is refused with `CONSENT_REUSED`. The stdio route issues grants without a nonce.
+- It is never inferred from localhost, from earlier calls, or from an idempotency key.
 - `elevated` also satisfies an `explicit` requirement, not the other way round.
 - Consent is not permission: the caller still needs the capability's scope.
 - The plugin checks consent itself, on both routes.

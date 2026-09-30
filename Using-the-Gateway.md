@@ -31,12 +31,12 @@ Enable or disable groups of internal tools. Never touches the editor.
 </tr>
 </table>
 
-Your assistant drives all of this by itself; the tool description and the server's instructions tell it the order. This page is for understanding what it does, writing better prompts, debugging a failed call, or building your own client. The replies shown are real, trimmed for length.
-
-**On this page** · [Workflow](#the-workflow) · [search](#search) · [describe](#describe) · [execute](#execute) · [configure](#configure) · [Errors](#when-a-call-fails) · [Old direct calls](#old-direct-tool-calls) · [Tips](#getting-good-results)
+Your assistant drives all of this by itself; the tool description and the server's instructions tell it the order. This page is for understanding what it does, writing better prompts, debugging a failed call, or building your own client.
 
 > [!NOTE]
-> **Why only one tool?** Listing about 400 actions with full schemas would fill a model's context before it did anything. With one tool, the model loads only the contract it is about to use.
+> The replies on this page are real, trimmed for length, taken from the **native HTTP** route. The stdio route carries the same information with a few differences in field names and browsing; they are listed in [Differences between the routes](#differences-between-the-routes).
+
+**On this page** · [Workflow](#the-workflow) · [search](#search) · [describe](#describe) · [execute](#execute) · [configure](#configure) · [Errors](#when-a-call-fails) · [Old direct calls](#old-direct-tool-calls) · [Route differences](#differences-between-the-routes) · [Tips](#getting-good-results)
 
 ## The workflow
 
@@ -48,9 +48,9 @@ sequenceDiagram
     participant E as Unreal Editor
     M->>G: search · "spawn actor"
     G-->>M: matching rows, each with a nextCall
-    M->>G: describe · the chosen row's nextCall
-    G-->>M: exact contract + nextCall for execute
-    M->>G: execute · nextCall with params filled in
+    M->>G: describe · tool + action from the row
+    G-->>M: the exact contract
+    M->>G: execute · tool + action + params
     G->>E: validated request
     E-->>G: result
     G-->>M: data + receipt
@@ -58,45 +58,48 @@ sequenceDiagram
 
 1. **search** with 2-4 words naming a verb and an object.
 2. **describe** the row that fits, by sending that row's `nextCall` unchanged.
-3. **execute** by sending describe's `nextCall` with `params` filled in, using only the parameter names describe listed.
+3. **execute** with the same `tool` and `action`, plus `params` that use only the parameter names describe listed.
 
 > [!TIP]
-> Every reply carries a **`nextCall`**, a ready-to-send request for the next step. Errors carry one too, so a model that follows `nextCall` rarely gets lost.
+> Search rows and errors carry a **`nextCall`**, a ready-to-send request for the next step. A model that follows `nextCall` rarely gets lost. Nothing is built from guessed names.
 
 ## search
 
 ```json
-{ "operation": "search", "query": "spawn actor", "limit": 3 }
+{ "operation": "search", "query": "spawn actor", "limit": 2 }
 ```
 
-<details>
-<summary><b>Reply</b> (first two rows)</summary>
+<details open>
+<summary><b>Reply</b></summary>
 
 ```json
 {
   "success": true,
   "operation": "search",
-  "catalogRevision": "bb9099d0d0217b0c",
+  "query": "spawn actor",
+  "catalogRevision": "fbe48b864b6054b5",
+  "total": 95,
+  "hasMore": true,
+  "nextCursor": "2",
   "results": [
     {
       "capability": "control_actor.spawn",
-      "parentTool": "control_actor",
-      "action": "spawn",
+      "parent": "control_actor",
       "domain": "actor",
       "family": "spawn",
-      "summary": "Spawn an actor from a class or mesh path, or from a Blueprint, or many actors in one batch.",
       "effect": "write",
-      "availability": { "status": "available", "requiredPlugins": [], "editorStates": ["edit"] },
-      "policy": { "requiredScope": "write", "consent": "none" },
-      "runnable": true,
-      "nextCall": { "operation": "describe", "capability": "control_actor.spawn" }
+      "available": true,
+      "summary": "Spawn an actor from a class or mesh path, or from a Blueprint, or many actors in one batch.",
+      "score": 452,
+      "matchReasons": ["id-exact", "id", "family", "domain", "topic", "summary", "parent"],
+      "nextCall": { "operation": "describe", "tool": "control_actor", "action": "spawn" }
     },
     {
       "capability": "control_actor.delete",
-      "summary": "Delete actors by name, or every actor carrying a tag.",
+      "parent": "control_actor",
       "effect": "destructive",
-      "policy": { "requiredScope": "destructive", "consent": "explicit" },
-      "nextCall": { "operation": "describe", "capability": "control_actor.delete" }
+      "summary": "Delete actors by name, or every actor carrying a tag.",
+      "nextCall": { "operation": "describe", "tool": "control_actor", "action": "delete" }
     }
   ]
 }
@@ -104,7 +107,7 @@ sequenceDiagram
 
 </details>
 
-Each row says whether the capability reads, writes or destroys (`effect`), which scope and consent it needs (`policy`), and which engine plugins and editor states it expects (`availability`).
+Each row names the capability, the internal tool it belongs to (`parent`), whether it reads, writes or destroys (`effect`), and a one-line summary.
 
 | Field | Use |
 | --- | --- |
@@ -119,7 +122,7 @@ Each row says whether the capability reads, writes or destroys (`effect`), which
 Send the row's `nextCall`:
 
 ```json
-{ "operation": "describe", "capability": "control_actor.spawn" }
+{ "operation": "describe", "tool": "control_actor", "action": "spawn" }
 ```
 
 <details>
@@ -129,48 +132,53 @@ Send the row's `nextCall`:
 {
   "success": true,
   "operation": "describe",
+  "scope": "capability",
   "capability": "control_actor.spawn",
+  "tool": "control_actor",
+  "action": "spawn",
   "summary": "Spawn an actor from a class or mesh path, or from a Blueprint, or many actors in one batch.",
   "parameters": [
     { "name": "classPath", "type": "string", "required": false, "description": "Unreal class path (e.g. /Script/Engine.PointLight) for the actor to spawn.", "variants": ["class"] },
     { "name": "blueprintPath", "type": "string", "required": false, "description": "Canonical /Game Blueprint asset path to spawn from.", "variants": ["blueprint"] },
     { "name": "actors", "type": "array", "required": false, "description": "Actors to spawn, 1-500. ...", "variants": ["batch"] }
   ],
-  "parameterCount": 12,
   "inputSchema": { "...": "JSON Schema of exactly these parameters" },
   "outputSchema": { "...": "what a successful reply contains" },
   "examples": [ { "title": "...", "input": { "...": "..." }, "output": { "...": "..." } } ],
-  "policy": { "requiredScope": "write", "consent": "none" },
-  "nextCall": { "operation": "execute", "capability": "control_actor.spawn", "tool": "control_actor", "action": "spawn", "params": {} }
+  "policy": { "requiredScope": "write", "consent": "none", "dataAccess": "project-write" },
+  "availability": { "requiredPlugins": [], "editorStates": ["edit"] },
+  "whenToUse": ["..."],
+  "whenNotToUse": ["..."]
 }
 ```
 
 </details>
 
-The reply is the whole contract for that one capability and nothing else: parameters, input and output schemas, a worked example, policy, and the `nextCall` for execute.
+The reply is the whole contract for that one capability and nothing else: parameters, input and output schemas, a worked example, policy, availability, and when to use it or not.
 
 `variants` shows up when a capability is a **family**: one capability whose selector parameter picks the variant. Here `spawnKind` is `class` (the default), `blueprint` or `batch`, and `actors` is only read by the batch variant. More in [🧰 Tools Reference](Tools-Reference#folded-families).
 
 ### Browsing instead of searching
 
-`describe` with fewer selectors walks the catalog one level per call:
+`describe` with fewer selectors walks the catalog:
 
 | Request | Returns |
 | --- | --- |
-| `{ "operation": "describe" }` | The 40 domains, each with a capability count and a `nextCall` |
-| `{ "operation": "describe", "domain": "actor" }` | That domain's families |
-| `{ "operation": "describe", "domain": "actor", "family": "spawn" }` | The capabilities in one family |
-| `{ "operation": "describe", "capability": "control_actor.spawn" }` | One exact contract |
-| `{ "operation": "describe", "capability": "control_actor.spawn", "param": "actors" }` | One parameter's full schema |
-| `{ "operation": "describe", "tool": "manage_asset" }` | One internal tool's action names, plus a `browse` call that searches inside it |
-| `{ "operation": "describe", "tool": "manage_asset", "action": "create_noise_texture" }` | The contract an old name resolves to. Here that is the `texture.create_texture` family with `kind: "noise"`, and `migratedFrom` shows the old name. |
+| `{ "operation": "describe" }` | The 23 internal tools, each with its action count and a `nextCall` |
+| `{ "operation": "describe", "tool": "control_actor" }` | That tool's action names, its domains and families, and a `drillDown` call |
+| `{ "operation": "describe", "tool": "control_actor", "action": "spawn" }` | One exact contract |
+| `{ "operation": "describe", "tool": "control_actor", "action": "spawn", "param": "actors" }` | One parameter's full schema, plus the consent grant when the capability needs one |
+| `{ "operation": "describe", "tool": "manage_asset", "action": "create_noise_texture" }` | The contract an old name resolves to: the `texture.create_texture` family. Executing the old name fills in `kind: "noise"` for you. |
+
+The stdio route also browses by domain and family; see [Differences between the routes](#differences-between-the-routes).
 
 ## execute
 
 ```json
 {
   "operation": "execute",
-  "capability": "control_actor.spawn",
+  "tool": "control_actor",
+  "action": "spawn",
   "params": {
     "classPath": "/Script/Engine.PointLight",
     "actorName": "KeyLight",
@@ -183,10 +191,10 @@ The gateway checks four things before anything reaches the editor:
 
 | Rule | Detail |
 | --- | --- |
-| ✅ **Only declared parameters** | An unknown name is refused with `UNDECLARED_PARAMETER`, the allowed list, and the closest matches. Casing matters. |
+| ✅ **Only declared parameters** | An unknown name is refused with `UNDECLARED_PARAMETER` and the list of allowed names. Casing matters. |
 | ✅ **Types as described** | Use the shapes `describe` lists. `control_actor.spawn` takes `location` as `[x, y, z]`, for example. |
 | ✅ **No control fields in `params`** | `action`, `subAction`, `operation` and `consent` are envelope fields, not parameters. |
-| ✅ **One target** | `"capability": "control_actor.spawn"` is preferred. The older `"tool": "control_actor", "action": "spawn"` pair also works; sending both is fine only if they agree, otherwise the call gets `FORM_CONFLICT`. |
+| ✅ **Name the target by `tool` + `action`** | Exactly as the search row and describe gave them. The stdio route also accepts the capability id as `"capability": "control_actor.spawn"`; sending both is fine only when they agree, otherwise the call gets `FORM_CONFLICT`. |
 
 ### What comes back
 
@@ -200,37 +208,43 @@ A successful reply has `success: true`, the payload in `data` (checked against t
 | `handles` | Typed references to what it created or touched, for follow-up calls |
 | `warnings` | Things that worked but deserve a look |
 | `timingMs` | How long the editor took |
+| `validation` | Whether the reply passed the capability's output schema |
+| `liveRevisions` | Selection, level, asset-registry and package counters after the call |
 | `catalogRevision` · `capabilityRevision` · `schemaRevision` | Which contract version validated the call |
 | `correlationId` · `requestId` | For matching the call to log lines |
-| `error` | On failure: `kind`, `code`, `message`, `retryable` |
+| `error` | On failure: `kind`, `code`, `message`, and `pointer` for validation errors |
 
 Replies report what actually happened. A partial result is a failure (`DELETE_PARTIAL`, `PARTIAL_FAILURE`) that lists what did and didn't happen, rather than a quiet success.
 
 ### Consent
 
-62 capabilities require a consent grant: all 29 destructive ones, plus 33 writes such as duplicating an asset. `describe` returns the exact grant:
-
-**① `describe` returns it:**
+62 capabilities require a consent grant: all 29 destructive ones, plus 33 writes such as duplicating an asset. `describe` returns the exact grant, here from `{ "operation": "describe", "tool": "control_actor", "action": "delete", "param": "actorName" }`:
 
 ```json
 {
-  "policy": { "requiredScope": "destructive", "consent": "explicit" },
-  "consentGrant": { "capability": "control_actor.delete", "acknowledge": "explicit" }
+  "consentGrant": {
+    "capability": "control_actor.delete",
+    "acknowledge": "explicit",
+    "nonce": "62A12661-4F6A-1C97-339E-69921EE9E2A7"
+  }
 }
 ```
 
-**② `execute` sends it back as `consent`:**
+Send it back, unchanged, as a top-level `consent` field next to `params`:
 
 ```json
 {
   "operation": "execute",
-  "capability": "control_actor.delete",
+  "tool": "control_actor",
+  "action": "delete",
   "params": { "actorName": "OldLight" },
-  "consent": { "capability": "control_actor.delete", "acknowledge": "explicit" }
+  "consent": { "capability": "control_actor.delete", "acknowledge": "explicit", "nonce": "62A12661-4F6A-1C97-339E-69921EE9E2A7" }
 }
 ```
 
-Without it, the call is refused with `CONSENT_REQUIRED`. A grant covers one call to one capability. It is never inferred from earlier calls or from running on localhost, and the plugin checks it itself whatever the client sends. More in [🔐 Security](Security#consent).
+- Without a grant, the call is refused with `CONSENT_REQUIRED`.
+- The `nonce` makes a grant single-use: sending it a second time is refused with `CONSENT_REUSED`, so run `describe` again for the next call. The stdio route issues grants without a nonce.
+- A grant is never inferred from earlier calls or from running on localhost, and the plugin checks it itself whatever the client sends. More in [🔐 Security](Security#consent).
 
 ### Execution options
 
@@ -240,10 +254,10 @@ Optional controls go in a top-level `options` object, never inside `params`:
 | --- | --- |
 | `idempotencyKey` | 1-128 characters. Repeating an execute with the same key and parameters returns the first receipt instead of running again, so retries are safe. |
 | `expectedCatalogRevision` | Refuse with `STALE_STATE` if the catalog changed since you read it |
-| `expectedRevisions` | `{ selection, level, assetRegistry, package }` counters from the `ue://state/revisions` resource. Refuse with `STALE_STATE` if any moved. |
+| `expectedRevisions` | `{ selection, level, assetRegistry, package }` counters from a receipt's `liveRevisions` or the `ue://state/revisions` resource. Refuse with `STALE_STATE` if any moved. |
 | `timeoutMs` | Deadline for this call, 1 to 600,000 ms |
 
-Anything else is refused with `UNSUPPORTED_OPTION`. Without `timeoutMs`, each capability gets a budget from its declared cost, from 15 seconds for quick reads to several minutes for long jobs. [⚙️ Configuration › Timeouts](Configuration#timeouts) has the details, including the 5-minute ceiling per call.
+Anything else is refused with `UNSUPPORTED_OPTION`. Without `timeoutMs`, each capability gets a budget from its declared cost. [⚙️ Configuration › Timeouts](Configuration#timeouts) has the details, including the 5-minute ceiling per call.
 
 ## configure
 
@@ -260,27 +274,31 @@ Anything else is refused with `UNSUPPORTED_OPTION`. Without `timeoutMs`, each ca
 | `enable_category` · `disable_category` | `category`: `core`, `world`, `gameplay`, `utility` or `all` |
 | `reset` | none. Re-enables everything. |
 
-All 23 tools start enabled. `inspect` and `manage_tools` can't be disabled, so the `core` category can't be switched off as a whole. A disabled tool's capabilities still show up in `search` with `availability.status: "disabled"`, and `execute` refuses them with `TOOL_DISABLED`. On the native route, turning off **Load All Tools on Start** starts with only the `core` tools enabled.
+All 23 tools start enabled. `inspect` and `manage_tools` can't be disabled, so the `core` category can't be switched off as a whole. A disabled tool's capabilities still show up in `search`, marked unavailable, and `execute` refuses them with `TOOL_DISABLED`. On the native route, turning off **Load All Tools on Start** starts with only the `core` tools enabled.
 
 ## When a call fails
 
-Every failure carries `errorCode`, `message`, usually `suggestions`, and an executable `nextCall`. Validation errors add `pointer` (the offending field) and `allowedParameters`. A misspelled parameter, for example:
+Every failure carries `errorCode`, `message` and an executable `nextCall`; validation errors add `pointer`, naming the offending field. A misspelled parameter on a read-only call, for example:
+
+```json
+{ "operation": "execute", "tool": "control_actor", "action": "list", "params": { "colour": "red" } }
+```
 
 ```json
 {
   "success": false,
   "errorCode": "UNDECLARED_PARAMETER",
-  "message": "Undeclared parameter 'colour' (allowed: actorClass, actorName, actors, blueprintPath, classPath, defaults, location, meshPath, report, rotation, scale, spawnKind) for control_actor.spawn. Call describe before execution.",
+  "message": "Undeclared parameter 'colour' (allowed: className, filter, folder, limit, near, offset, propertyNames, radius, summary, tag)",
   "pointer": "/colour",
-  "nextCall": { "operation": "describe", "tool": "control_actor", "action": "spawn", "param": "actors" }
+  "nextCall": { "operation": "describe", "tool": "control_actor", "action": "list" }
 }
 ```
 
 | | Code | Meaning | What to do |
 | :---: | --- | --- | --- |
-| 🔤 | `UNKNOWN_CAPABILITY` · `UNKNOWN_TOOL` · `UNKNOWN_ACTION` | A name was guessed | `search` again |
-| 🧾 | `UNDECLARED_PARAMETER` · `MISSING_REQUIRED_PARAMETER` · `MISSING_REQUIRED_ONEOF` · `INVALID_PARAMETER_VALUE` · `INVALID_PARAMETER_TYPE` | Parameters don't match the contract | Read `pointer` and `allowedParameters`, or `describe` again |
-| ✋ | `CONSENT_REQUIRED` | The capability needs a consent grant | Send the grant from `describe` |
+| 🔤 | `UNKNOWN_TOOL` · `UNKNOWN_ACTION` · `UNKNOWN_CAPABILITY` | A name was guessed | `search` again |
+| 🧾 | `UNDECLARED_PARAMETER` · `MISSING_REQUIRED_PARAMETER` · `MISSING_REQUIRED_ONEOF` · `INVALID_PARAMETER_VALUE` · `INVALID_PARAMETER_TYPE` | Parameters don't match the contract | Read `pointer` and the message, or `describe` again |
+| ✋ | `CONSENT_REQUIRED` · `CONSENT_REUSED` | The capability needs a (fresh) consent grant | `describe` for a grant, send it once |
 | 🔌 | `NOT_CONNECTED` | The editor isn't reachable | Start the editor; see [🩺 Troubleshooting](Troubleshooting) |
 | 🚫 | `TOOL_DISABLED` | Switched off with `configure` | `configure` › `enable_tools` or `reset` |
 | 🔐 | `SCOPE_NOT_GRANTED` · `PATH_NOT_PERMITTED` · `PROJECT_NOT_PERMITTED` · `COMMAND_BLOCKED` · `QUOTA_EXCEEDED` | Refused by the security policy | See [🔐 Security](Security#refusal-codes) |
@@ -292,7 +310,7 @@ Every failure carries `errorCode`, `message`, usually `suggestions`, and an exec
 
 ## Old direct tool calls
 
-Before 0.6, clients called `manage_asset`, `control_actor` and the rest directly. Such a call is no longer executed. It returns a receipt whose `nextCall` is the same request through the gateway:
+Before 0.6, clients called `manage_asset`, `control_actor` and the rest directly. Such a call is no longer executed, on either route. It returns a receipt whose `nextCall` is the same request through the gateway:
 
 ```json
 {
@@ -305,6 +323,19 @@ Before 0.6, clients called `manage_asset`, `control_actor` and the rest directly
 ```
 
 More in [⬆️ Upgrading](Upgrading).
+
+## Differences between the routes
+
+Both routes serve the same catalog and enforce the same rules; they differ in a few shapes. Following `nextCall` works on both.
+
+| | 🌐 Native HTTP | 🧩 stdio |
+| --- | --- | --- |
+| **Name a capability** | `tool` + `action` | `tool` + `action`, or `capability` (the id, e.g. `control_actor.spawn`) |
+| **`describe` with no selector** | Lists the 23 internal tools | Lists the 40 domains; `domain` and `family` then browse one level at a time |
+| **`describe` reply** | The contract | The contract, plus a `nextCall` for execute |
+| **Search row fields** | `parent`, `available`, `score`, `matchReasons` | `parentTool`, `availability`, `policy`, `runnable`, `reasons` |
+| **Consent grant** | Includes a single-use `nonce` | `capability` + `acknowledge` |
+| **Validation errors** | `pointer` | `pointer`, plus `suggestions` and `allowedParameters` |
 
 ## Getting good results
 

@@ -138,8 +138,15 @@ Any client that supports **Streamable HTTP** and custom request headers works wi
 <p align="center"><img src="assets/screenshots/status-bar.png" alt="Unreal Editor status bar showing MCP :3000 (1): the native MCP server on port 3000 with one client connected" width="620"></p>
 
 - ✅ The status bar count goes up when the client connects: **`MCP :3000 (1)`**.
-- ✅ The Output Log shows `MCP session initialized (active sessions: 1)`, then a `tools/call: …` line for each call. Filter it by `LogMcpNativeTransport`.
 - ✅ The client lists exactly one tool from this server: `unreal`.
+- ✅ The Output Log, filtered by `LogMcpNativeTransport`, shows the session and then two lines per call. Each call is logged under the internal tool and action it was routed to:
+
+```text
+LogMcpNativeTransport: MCP session initialized (active sessions: 1)
+LogMcpNativeTransport: Received notification: notifications/initialized
+LogMcpNativeTransport: tools/call: control_editor [play] (RequestId=DF2B071B48E19342B5BC1D92188B5605)
+LogMcpNativeTransport: tools/call completed: DF2B071B48E19342B5BC1D92188B5605 (tool=control_editor, success=true)
+```
 
 ## Route B: stdio through Node.js
 

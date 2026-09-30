@@ -71,8 +71,8 @@ The full list of changes is in the [changelog](https://github.com/ChiR24/Unreal_
 }
 ```
 
-- `"capability": "control_actor.spawn"` can replace the `tool` and `action` pair.
 - The parameters move into `params`, and `action` never goes inside `params`.
+- `tool` and `action` keep their old values, so existing action names carry over. The stdio route also accepts the capability id instead, as `"capability": "control_actor.spawn"`.
 
 An old-style call isn't executed. It answers with a migration receipt whose `nextCall` is the converted request, ready to send:
 

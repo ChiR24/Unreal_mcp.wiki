@@ -118,13 +118,14 @@ Every capability declares three things:
 
 ## Ids, aliases and legacy names
 
-`describe` and `execute` accept every name a capability answers to:
+A capability answers to several names:
 
-| Name | Example |
-| --- | --- |
-| **Canonical id** (preferred) | `control_actor.spawn` |
-| **Alias**: lets a caller's verb find the right capability when the action name uses another word | declared per capability |
-| **Legacy `{tool, action}` pair**: the pre-0.6 spelling | `{ "tool": "control_actor", "action": "spawn" }` |
+| Name | Example | Accepted by |
+| --- | --- | --- |
+| **`{tool, action}` pair**: what search rows and `nextCall` use | `{ "tool": "control_actor", "action": "spawn" }` | Both routes |
+| **Legacy pair**: a pre-0.6 or pre-fold action name | `{ "tool": "manage_asset", "action": "create_noise_texture" }` | Both routes |
+| **Canonical id** | `"capability": "control_actor.spawn"` | The stdio route |
+| **Alias**: lets a caller's verb find the right capability when the action name uses another word | declared per capability | Search on both routes; as an id on stdio |
 
 If an alias ever matched two capabilities, the call would be refused with `ALIAS_CONFLICT` rather than guessed.
 
