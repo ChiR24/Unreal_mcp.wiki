@@ -1,5 +1,3 @@
-# Using the Gateway
-
 The server exposes exactly one MCP tool, **`unreal`**. Everything the editor can do sits behind it, reached through four operations:
 
 | Operation | What it does |

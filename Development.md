@@ -1,5 +1,3 @@
-# Development
-
 For contributors: how the code is organized, how to build and test it, and how a new capability is added. The repository's `AGENTS.md` files hold the detailed rules for each area; this page is the map.
 
 ## How a call flows

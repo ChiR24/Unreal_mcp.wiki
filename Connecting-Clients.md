@@ -1,5 +1,3 @@
-# Connecting Clients
-
 There are two ways for an MCP client to reach the editor. Both expose the same single `unreal` tool, so pick whichever your client supports best. Give a client **one** of them, not both, or it will see the tool twice.
 
 | | Route A: native HTTP | Route B: stdio through Node.js |

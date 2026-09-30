@@ -1,5 +1,3 @@
-# Quick Start
-
 The shortest route from nothing to an AI assistant working in your editor. Every step links to the full page if you need more.
 
 **You need:**

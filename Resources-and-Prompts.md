@@ -1,5 +1,3 @@
-# Resources and Prompts
-
 Besides the `unreal` tool, the server offers the other MCP building blocks: **resources** (read-only context a client can attach), **prompts** (workflow templates), **completions** for their arguments, plus progress and cancellation. Client support for these varies. Everything the editor can *do* goes through the tool, so none of this is required.
 
 Both routes advertise the same capabilities at `initialize`:

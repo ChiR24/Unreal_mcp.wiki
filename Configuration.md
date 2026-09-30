@@ -1,5 +1,3 @@
-# Configuration
-
 Settings live in three places:
 
 1. **Plugin settings**, in the editor under **Edit > Project Settings > Plugins > MCP Automation Bridge**. They are saved to `Config/DefaultGame.ini`, so they are per project and can be committed.

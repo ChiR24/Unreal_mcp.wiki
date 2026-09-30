@@ -1,5 +1,3 @@
-# FAQ
-
 ### What is MCP?
 
 The [Model Context Protocol](https://modelcontextprotocol.io) is an open standard that lets AI applications use external tools. This project is an MCP server for the Unreal Editor, so any MCP client can use it.

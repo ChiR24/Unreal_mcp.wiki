@@ -1,5 +1,3 @@
-# Security
-
 This server lets a program drive your editor: create, change and delete assets, run console commands, even run Python. The defaults limit that to your own machine and to clients that hold your project's token. This page explains those defaults and what changes when you loosen them.
 
 The plugin is the authority. The Node.js server checks requests early to fail fast, but the plugin re-checks every request before it reaches the editor, whichever route it came from.

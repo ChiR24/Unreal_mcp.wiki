@@ -1,5 +1,3 @@
-# Tools Reference
-
 Clients see one tool, `unreal`. Behind it, the catalog holds **389 capabilities** (at the time of writing), organized three ways:
 
 - **Internal tools**: 23 of them, such as `manage_asset` and `control_actor`. This is how requests are routed to the plugin. It is also how 0.5.x clients called things, and why old `{tool, action}` names still resolve.

@@ -1,4 +1,4 @@
-# Upgrading from 0.5.x
+How to move from 0.5.x to the 0.6 line.
 
 In 0.5.x each of the 23 tools (`manage_asset`, `control_actor`, ...) was its own MCP tool, and a client called them directly. In 0.6 a client sees a single tool, `unreal`, and those 23 became internal. Your old action names still work, but they now travel through `unreal`.
 

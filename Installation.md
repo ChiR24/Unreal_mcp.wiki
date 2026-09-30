@@ -1,5 +1,3 @@
-# Installation
-
 This page covers getting the **MCP Automation Bridge** plugin into a project and building it. Connecting an AI client is the next step: [Connecting Clients](Connecting-Clients).
 
 ## Requirements

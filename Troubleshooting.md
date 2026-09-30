@@ -1,5 +1,3 @@
-# Troubleshooting
-
 Organized by symptom. Start with the logs; they usually name the problem.
 
 ## Where to look
