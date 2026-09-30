@@ -208,45 +208,25 @@ Replies report what actually happened. A partial result is a failure (`DELETE_PA
 
 62 capabilities require a consent grant: all 29 destructive ones, plus 33 writes such as duplicating an asset. `describe` returns the exact grant:
 
-<table>
-<tr>
-<td width="50%" valign="top">
-
-**describe** returns:
+**① `describe` returns it:**
 
 ```json
 {
-  "policy": {
-    "requiredScope": "destructive",
-    "consent": "explicit"
-  },
-  "consentGrant": {
-    "capability": "control_actor.delete",
-    "acknowledge": "explicit"
-  }
+  "policy": { "requiredScope": "destructive", "consent": "explicit" },
+  "consentGrant": { "capability": "control_actor.delete", "acknowledge": "explicit" }
 }
 ```
 
-</td>
-<td width="50%" valign="top">
-
-**execute** sends it back as `consent`:
+**② `execute` sends it back as `consent`:**
 
 ```json
 {
   "operation": "execute",
   "capability": "control_actor.delete",
   "params": { "actorName": "OldLight" },
-  "consent": {
-    "capability": "control_actor.delete",
-    "acknowledge": "explicit"
-  }
+  "consent": { "capability": "control_actor.delete", "acknowledge": "explicit" }
 }
 ```
-
-</td>
-</tr>
-</table>
 
 Without it, the call is refused with `CONSENT_REQUIRED`. A grant covers one call to one capability. It is never inferred from earlier calls or from running on localhost, and the plugin checks it itself whatever the client sends. More in [🔐 Security](Security#consent).
 

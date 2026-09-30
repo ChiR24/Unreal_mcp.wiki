@@ -39,13 +39,7 @@ The full list of changes is in the [changelog](https://github.com/ChiR24/Unreal_
 
 ## Calls: before and after
 
-<table>
-<tr>
-<th width="50%">0.5.x: a direct tool call</th>
-<th width="50%">0.6: the same call through <code>unreal</code></th>
-</tr>
-<tr>
-<td valign="top">
+**❌ 0.5.x:** a direct call to a tool
 
 ```json
 {
@@ -58,8 +52,7 @@ The full list of changes is in the [changelog](https://github.com/ChiR24/Unreal_
 }
 ```
 
-</td>
-<td valign="top">
+**✅ 0.6:** the same call through `unreal`
 
 ```json
 {
@@ -75,10 +68,6 @@ The full list of changes is in the [changelog](https://github.com/ChiR24/Unreal_
   }
 }
 ```
-
-</td>
-</tr>
-</table>
 
 - `"capability": "control_actor.spawn"` can replace the `tool` and `action` pair.
 - The parameters move into `params`, and `action` never goes inside `params`.

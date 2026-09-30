@@ -154,8 +154,7 @@ It can change and delete things; that is the point. The safeguards:
 - `control_editor.undo` steps back through editor transactions;
 - partial failures are reported, not hidden.
 
-> [!TIP]
-> Use source control anyway, and commit before letting an assistant loose on a big task.
+💡 **Use source control anyway**, and commit before letting an assistant loose on a big task.
 
 </details>
 
