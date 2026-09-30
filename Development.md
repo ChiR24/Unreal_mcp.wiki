@@ -28,28 +28,21 @@ sequenceDiagram
 
 ## Repository layout
 
-<table>
-<tr>
-<th width="50%">🟦 TypeScript server · <code>src/</code></th>
-<th width="50%">🎮 Unreal plugin · <code>plugins/McpAutomationBridge/</code></th>
-</tr>
-<tr>
-<td valign="top">
+**🟦 TypeScript server**, in `src/`:
 
 | Folder | Holds |
 | --- | --- |
 | `server/` | SDK server, stdio lifecycle, `tools/list` and `tools/call` |
 | `server/gateway/` | search, describe and execute routing; idempotency ledger |
 | `server/mcp-primitives/` | Prompts, completions, progress |
-| `tools/catalog/…/records/` | **Capability records**, the contract source of truth |
+| `tools/catalog/capabilities/records/` | **Capability records**, the contract source of truth |
 | `tools/handlers/foundation/` | The validated boundary that sends requests to the plugin |
 | `automation/` | WebSocket client: handshake, token, request tracking |
 | `resources/`, `handlers/` | MCP resources: providers and registration |
 
-</td>
-<td valign="top">
+**🎮 Unreal plugin**, in `plugins/McpAutomationBridge/Source/McpAutomationBridge/Private/`:
 
-| Folder (`Source/McpAutomationBridge/Private/`) | Holds |
+| Folder | Holds |
 | --- | --- |
 | `Core/` | Request queue, game-thread drain, handler table, security gate |
 | `Domains/` | The editor work, one folder per domain |
@@ -58,13 +51,7 @@ sequenceDiagram
 | `Safety/` | Wrappers for hazardous editor operations: save, load, delete |
 | `Transport/` | WebSocket listener, TLS, token auth, rate limits |
 
-The optional Fab adapter lives in `Source/McpAutomationBridgeFab/`.
-
-</td>
-</tr>
-</table>
-
-Also at the root: `scripts/` (generators, plugin packaging and sync, smoke test), `tests/` (unit, integration, search-ranking eval) and `docs/` (protocol, security, gateway guide, generated action reference).
+The optional Fab adapter lives in `Source/McpAutomationBridgeFab/`. Also at the root: `scripts/` (generators, plugin packaging and sync, smoke test), `tests/` (unit, integration, search-ranking eval) and `docs/` (protocol, security, gateway guide, generated action reference).
 
 ## Build and run
 
