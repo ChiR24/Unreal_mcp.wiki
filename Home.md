@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="Unreal Engine MCP Server: let any AI assistant work inside the Unreal Editor" width="100%">
+  <img src="https://github.com/ChiR24/Unreal_mcp/wiki/assets/banner.svg" alt="Unreal Engine MCP Server: let any AI assistant work inside the Unreal Editor" width="100%">
 </p>
 
 <p align="center">
@@ -25,7 +25,7 @@
 ## 🖥️ See it in action
 
 <p align="center">
-  <a href="assets/screenshots/editor.webp"><img src="assets/screenshots/editor.webp" alt="Unreal Editor 5.8 showing a platformer level built with the MCP; the status bar reads MCP :3000 (1)" width="100%"></a>
+  <a href="https://github.com/ChiR24/Unreal_mcp/wiki/assets/screenshots/editor.webp"><img src="https://github.com/ChiR24/Unreal_mcp/wiki/assets/screenshots/editor.webp" alt="Unreal Editor 5.8 showing a platformer level built with the MCP; the status bar reads MCP :3000 (1)" width="100%"></a>
 </p>
 
 <p align="center"><sub>A platformer level built with the MCP, open in Unreal Editor 5.8. Bottom right: the plugin's status, <code>MCP :3000 (1)</code>, meaning the native server is running on port 3000 with one client connected. Click to enlarge.</sub></p>
