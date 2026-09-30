@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="t d">
+  <title id="t">Unreal Engine MCP Server</title>
+  <desc id="d">Let any AI assistant work inside the Unreal Editor. A Blueprint-style graph wires an AI assistant through the unreal tool into the Unreal Editor.</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+      .kicker { font-size: 13px; font-weight: 600; letter-spacing: 2.4px; fill: #8b949e; }
+      .title { font-size: 56px; font-weight: 700; fill: #f0f6fc; }
+      .tag { font-size: 21px; fill: #c9d1d9; }
+      .chip { font-size: 15px; font-weight: 600; fill: #e6edf3; }
+      .nodeTitle { font-size: 14px; font-weight: 700; fill: #ffffff; }
+      .pin { font-size: 12.5px; fill: #c9d1d9; }
+    </style>
+    <pattern id="gridMinor" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M16 0H0V16" fill="none" stroke="#ffffff" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+    <pattern id="gridMajor" width="128" height="128" patternUnits="userSpaceOnUse">
+      <path d="M128 0H0V128" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#2f81f7" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#2f81f7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#58a6ff"/>
+      <stop offset="1" stop-color="#bc8cff"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0d1117" stop-opacity="0.92"/>
+      <stop offset="0.5" stop-color="#0d1117" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#0d1117" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="card"><rect width="1280" height="320" rx="18"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#card)">
+    <rect width="1280" height="320" fill="#161b22"/>
+    <rect width="1280" height="320" fill="url(#gridMinor)"/>
+    <rect width="1280" height="320" fill="url(#gridMajor)"/>
+    <ellipse cx="990" cy="178" rx="330" ry="190" fill="url(#glow)"/>
+    <rect width="760" height="320" fill="url(#fade)"/>
+
+    <g transform="translate(0 18)">
+    <!-- Wires, drawn under the nodes -->
+    <path d="M872 124 C 896 124, 886 88, 910 88" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M872 168 C 896 168, 886 124, 910 124" fill="none" stroke="#e05bd0" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M1052 88 C 1076 88, 1066 124, 1090 124" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M1052 196 C 1076 196, 1066 168, 1090 168" fill="none" stroke="#3dd6f5" stroke-width="2.6" stroke-linecap="round"/>
+
+    <!-- Node: AI Assistant (event) -->
+    <g>
+      <rect x="730" y="106" width="142" height="84" rx="9" fill="#1b2027" fill-opacity="0.94" stroke="#30363d"/>
+      <path d="M730 115a9 9 0 0 1 9 -9h124a9 9 0 0 1 9 9v21h-142z" fill="#a8343a"/>
+      <text class="nodeTitle" x="742" y="129">AI Assistant</text>
+      <path d="M858 118h7l5 6l-5 6h-7z" fill="#ffffff"/>
+      <text class="pin" x="822" y="172" text-anchor="end">prompt</text>
+      <circle cx="864" cy="168" r="5" fill="#e05bd0"/>
+    </g>
+
+    <!-- Node: unreal (function) -->
+    <g>
+      <rect x="910" y="70" width="142" height="150" rx="9" fill="#1b2027" fill-opacity="0.94" stroke="#30363d"/>
+      <path d="M910 79a9 9 0 0 1 9 -9h124a9 9 0 0 1 9 9v21h-142z" fill="#1c64b0"/>
+      <path d="M917 82h7l5 6l-5 6h-7z" fill="#ffffff"/>
+      <text class="nodeTitle" x="936" y="93">unreal</text>
+      <path d="M1038 82h7l5 6l-5 6h-7z" fill="#ffffff"/>
+      <circle cx="918" cy="124" r="5" fill="#e05bd0"/>
+      <text class="pin" x="930" y="128">search</text>
+      <circle cx="918" cy="152" r="5" fill="none" stroke="#3dd6f5" stroke-width="2"/>
+      <text class="pin" x="930" y="156">describe</text>
+      <circle cx="918" cy="180" r="5" fill="none" stroke="#3dd6f5" stroke-width="2"/>
+      <text class="pin" x="930" y="184">execute</text>
+      <text class="pin" x="1036" y="200" text-anchor="end">params</text>
+      <circle cx="1044" cy="196" r="5" fill="#3dd6f5"/>
+    </g>
+
+    <!-- Node: Unreal Editor -->
+    <g>
+      <rect x="1090" y="106" width="142" height="84" rx="9" fill="#1b2027" fill-opacity="0.94" stroke="#30363d"/>
+      <path d="M1090 115a9 9 0 0 1 9 -9h124a9 9 0 0 1 9 9v21h-142z" fill="#2f7d4f"/>
+      <path d="M1097 118h7l5 6l-5 6h-7z" fill="#ffffff"/>
+      <text class="nodeTitle" x="1116" y="129">Unreal Editor</text>
+      <circle cx="1098" cy="168" r="5" fill="#3dd6f5"/>
+      <text class="pin" x="1110" y="172">request</text>
+    </g>
+    </g>
+
+    <!-- Text block -->
+    <text class="kicker" x="64" y="74">MODEL CONTEXT PROTOCOL · UNREAL ENGINE 5</text>
+    <text class="title" x="62" y="134">Unreal Engine</text>
+    <text class="title" x="62" y="194" fill="url(#accent)" style="fill: url(#accent)">MCP Server</text>
+    <text class="tag" x="64" y="234">Let any AI assistant work inside the Unreal Editor.</text>
+
+    <g transform="translate(64 254)">
+      <rect width="132" height="34" rx="17" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.14"/>
+      <text class="chip" x="66" y="22.5" text-anchor="middle">UE 5.0 – 5.8</text>
+      <rect x="144" width="206" height="34" rx="17" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.14"/>
+      <text class="chip" x="247" y="22.5" text-anchor="middle">Native HTTP or stdio</text>
+      <rect x="362" width="272" height="34" rx="17" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.14"/>
+      <text class="chip" x="498" y="22.5" text-anchor="middle">One tool · ~400 capabilities</text>
+    </g>
+  </g>
+</svg>
