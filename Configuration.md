@@ -34,6 +34,17 @@ An environment variable for the *editor* process that overrides the native HTTP 
 
 Most connection and security settings are read when the listeners start, so restart the editor after changing them.
 
+<details open>
+<summary><b>📸 The settings page in Unreal Editor 5.8</b></summary>
+
+<br>
+
+<p align="center"><img src="assets/screenshots/settings.png" alt="The MCP Automation Bridge page in Project Settings: Connection, Security, Heartbeat, Debug and Native MCP sections" width="432"></p>
+
+<p align="center"><sub>The label and value columns are shown closer together than in the editor. This project has <b>Require Capability Token</b> switched off; it is on by default.</sub></p>
+
+</details>
+
 ### Native MCP
 
 | Setting | ini key | Default | Meaning |

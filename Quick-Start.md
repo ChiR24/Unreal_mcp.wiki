@@ -72,6 +72,9 @@ Your client launches a small Node.js server.
 ### Route A · Native HTTP
 
 1. In the editor, open **Edit › Project Settings › Plugins › MCP Automation Bridge**. Under **Native MCP**, tick **Enable Native MCP Server**. The port defaults to `3000`.
+
+   <img src="assets/screenshots/settings-native-mcp.png" alt="The Native MCP section of the plugin settings, with Enable Native MCP Server ticked and the port set to 3000" width="560">
+
 2. Restart the editor. **✅ Checkpoint:** the status bar reads **`MCP :3000 (0)`**, meaning the port and the number of connected clients.
 3. Read the capability token the plugin generated for your project:
 

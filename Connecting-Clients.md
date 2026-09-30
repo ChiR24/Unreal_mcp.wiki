@@ -32,6 +32,8 @@ In **Edit › Project Settings › Plugins › MCP Automation Bridge › Native 
 - tick **Enable Native MCP Server** (it's off by default);
 - leave **Native MCP Port** at `3000` unless something else uses it.
 
+<p align="center"><img src="assets/screenshots/settings-native-mcp.png" alt="The Native MCP section of the plugin settings, with Enable Native MCP Server ticked and the port set to 3000" width="560"></p>
+
 Restart the editor. **✅ Checkpoint:** the status bar shows **`MCP :3000 (0)`**, and the Output Log contains:
 
 ```text
