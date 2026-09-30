@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="330" viewBox="0 0 1280 330">
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+      .nt { font-size: 19px; font-weight: 700; fill: #ffffff; }
+      .ns { font-size: 14px; font-weight: 600; fill: #ffffffcc; }
+      .pl { font-size: 16px; fill: #c9d1d9; }
+      .pt { font-size: 16px; fill: #e6edf3; }
+      .pv { font-size: 16px; fill: #e6edf3; font-family: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace; }
+      .tag { font-size: 14px; font-weight: 700; fill: #ffffff; }
+      .frame { font-size: 15px; font-weight: 700; letter-spacing: 2px; fill: #8b949e; }
+      .cap { font-size: 15px; fill: #8b949e; }
+    </style>
+    <pattern id="gMinor" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#fff" stroke-opacity="0.035"/></pattern>
+    <pattern id="gMajor" width="128" height="128" patternUnits="userSpaceOnUse"><path d="M128 0H0V128" fill="none" stroke="#fff" stroke-opacity="0.07"/></pattern>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#a371f7" stop-opacity="0.28"/><stop offset="1" stop-color="#a371f7" stop-opacity="0"/></radialGradient>
+    <clipPath id="card"><rect width="1280" height="330" rx="18"/></clipPath>
+  </defs>
+  <g clip-path="url(#card)">
+    <rect width="1280" height="330" fill="#161b22"/>
+    <rect width="1280" height="330" fill="url(#gMinor)"/>
+    <rect width="1280" height="330" fill="url(#gMajor)"/>
+    <ellipse cx="640" cy="170" rx="460.79999999999995" ry="198" fill="url(#glow)"/>
+    <path d="M310 107 C 350 107, 310 107, 350 107" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/><path d="M620 107 C 660 107, 620 107, 660 107" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/><path d="M930 107 C 970 107, 930 107, 970 107" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/><path d="M295 214 C 335 214, 325 150, 365 150" fill="none" stroke="#3dd6f5" stroke-width="3" stroke-linecap="round"/><path d="M605 214 C 645 214, 635 150, 675 150" fill="none" stroke="#3dd6f5" stroke-width="3" stroke-linecap="round"/><path d="M915 214 C 955 214, 945 150, 985 150" fill="none" stroke="#3dd6f5" stroke-width="3" stroke-linecap="round"/><rect x="40" y="88" width="270" height="152" rx="11" fill="#1b2027" fill-opacity="0.96" stroke="#3d444d"/><path d="M40 99a11 11 0 0 1 11 -11h248a11 11 0 0 1 11 11v27h-270z" fill="#1c64b0"/><path d="M284 100h9l6 7l-6 7h-9z" fill="#fff"/><text class="nt" x="55" y="113.5">search</text><circle cx="55" cy="150" r="6.5" fill="#e05bd0"/><text class="pl" x="70" y="155.5">query</text><text class="pv" x="70" y="187.5">"spawn actor"</text><circle cx="295" cy="214" r="6.5" fill="#3dd6f5"/><text class="pl" x="280" y="219.5" text-anchor="end">nextCall</text><rect x="350" y="88" width="270" height="152" rx="11" fill="#1b2027" fill-opacity="0.96" stroke="#3d444d"/><path d="M350 99a11 11 0 0 1 11 -11h248a11 11 0 0 1 11 11v27h-270z" fill="#6e40c9"/><path d="M360 100h9l6 7l-6 7h-9z" fill="#fff"/><path d="M594 100h9l6 7l-6 7h-9z" fill="#fff"/><text class="nt" x="384" y="113.5">describe</text><circle cx="365" cy="150" r="6.5" fill="#3dd6f5"/><text class="pl" x="380" y="155.5">tool + action</text><text class="pv" x="380" y="187.5">control_actor · spawn</text><circle cx="605" cy="214" r="6.5" fill="#3dd6f5"/><text class="pl" x="590" y="219.5" text-anchor="end">contract</text><rect x="660" y="88" width="270" height="152" rx="11" fill="#1b2027" fill-opacity="0.96" stroke="#3d444d"/><path d="M660 99a11 11 0 0 1 11 -11h248a11 11 0 0 1 11 11v27h-270z" fill="#a8343a"/><path d="M670 100h9l6 7l-6 7h-9z" fill="#fff"/><path d="M904 100h9l6 7l-6 7h-9z" fill="#fff"/><text class="nt" x="694" y="113.5">execute</text><circle cx="675" cy="150" r="6.5" fill="#3dd6f5"/><text class="pl" x="690" y="155.5">params</text><circle cx="675" cy="182" r="6" fill="none" stroke="#e05bd0" stroke-width="2.4"/><text class="pl" x="690" y="187.5">consent (if needed)</text><circle cx="915" cy="214" r="6.5" fill="#3dd6f5"/><text class="pl" x="900" y="219.5" text-anchor="end">result</text><rect x="970" y="88" width="270" height="152" rx="11" fill="#1b2027" fill-opacity="0.96" stroke="#3d444d"/><path d="M970 99a11 11 0 0 1 11 -11h248a11 11 0 0 1 11 11v27h-270z" fill="#2f7d4f"/><path d="M980 100h9l6 7l-6 7h-9z" fill="#fff"/><text class="nt" x="1004" y="113.5">data + receipt</text><circle cx="985" cy="150" r="6.5" fill="#3fb950"/><text class="pl" x="1000" y="155.5">changes</text><circle cx="985" cy="182" r="6.5" fill="#3fb950"/><text class="pl" x="1000" y="187.5">handles</text><circle cx="985" cy="214" r="6.5" fill="#3fb950"/><text class="pl" x="1000" y="219.5">warnings</text><text class="frame" x="40" y="58">ONE TOOL · FOUR OPERATIONS</text><text class="cap" x="40" y="302">Search rows and errors carry a ready-to-send nextCall. configure, the fourth operation, enables or disables internal tools.</text>
+  </g>
+</svg>
