@@ -89,6 +89,7 @@ flowchart TB
     class client ext
     class node,plugin ours
     class apis engine
+    style ue fill:#8b949e1f,stroke:#8b949e
 ```
 
 - **One plugin does the work.** The editor-only C++ plugin, *MCP Automation Bridge*, runs every request on the editor's game thread.
