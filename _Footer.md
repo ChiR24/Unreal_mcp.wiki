@@ -1,0 +1,1 @@
+This wiki describes the 0.6 line (`dev` branch, npm `@beta`). Something wrong or missing? [Open an issue](https://github.com/ChiR24/Unreal_mcp/issues/new/choose) or start a [discussion](https://github.com/ChiR24/Unreal_mcp/discussions).
