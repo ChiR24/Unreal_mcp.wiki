@@ -1,83 +1,210 @@
-# Unreal Engine MCP Server
+<p align="center">
+  <img src="assets/banner.svg" alt="Unreal Engine MCP Server: let any AI assistant work inside the Unreal Editor" width="100%">
+</p>
 
-Unreal Engine MCP Server connects AI assistants to a running Unreal Editor through the [Model Context Protocol](https://modelcontextprotocol.io). Claude Code, Claude Desktop, Cursor, VS Code and any other MCP client can then inspect and change your project: place and arrange actors, write Blueprints and their graphs, build UMG widgets, author materials, Niagara systems, sequences and sounds, run Play-In-Editor sessions and take screenshots to check the result.
+<p align="center">
+  <a href="https://github.com/ChiR24/Unreal_mcp/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/ChiR24/Unreal_mcp?include_prereleases&label=release&color=2f81f7"></a>
+  <a href="https://www.npmjs.com/package/unreal-engine-mcp-server"><img alt="npm beta version" src="https://img.shields.io/npm/v/unreal-engine-mcp-server/beta?label=npm%20%40beta&color=8957e5"></a>
+  <img alt="Unreal Engine 5.0 to 5.8" src="https://img.shields.io/badge/Unreal%20Engine-5.0%20%E2%80%93%205.8-24292f">
+  <a href="https://github.com/ChiR24/Unreal_mcp/blob/dev/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-2da44e"></a>
+  <a href="https://github.com/ChiR24/Unreal_mcp/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/ChiR24/Unreal_mcp?style=flat&color=d29922"></a>
+</p>
 
-It comes in two parts:
+<p align="center">
+  Connect <b>Claude</b>, <b>Cursor</b>, <b>VS Code</b> or any other <a href="https://modelcontextprotocol.io">MCP</a> client to a running Unreal Editor,<br>
+  and let it build levels, Blueprints, UI, materials, effects and more.
+</p>
 
-- **MCP Automation Bridge**: an editor-only C++ plugin that does the work inside Unreal. It can also serve MCP itself over HTTP, with no Node.js involved.
-- **`unreal-engine-mcp-server`**: an optional Node.js server for clients that talk to MCP servers over stdio. It forwards every call to the plugin over a local WebSocket.
+<p align="center">
+  <a href="Quick-Start"><b>🚀 Quick Start</b></a> &nbsp;·&nbsp;
+  <a href="Installation"><b>📦 Install</b></a> &nbsp;·&nbsp;
+  <a href="Connecting-Clients"><b>🔌 Connect a client</b></a> &nbsp;·&nbsp;
+  <a href="Troubleshooting"><b>🩺 Troubleshooting</b></a>
+</p>
 
-## Which version this wiki covers
+## ✨ What it can do
 
-| Release line | Status | Install | What the client sees |
-| --- | --- | --- | --- |
-| **0.6** (this wiki) | Beta. The `dev` branch, which is the repository's default branch | `unreal-engine-mcp-server@beta` (0.6.0-beta-b) and the matching plugin | One tool, `unreal`, with four operations: `search`, `describe`, `execute`, `configure` |
-| 0.5.30 | Previous stable release | `unreal-engine-mcp-server` (npm `latest`) and the v0.5.30 plugin | 23 separate tools (`manage_asset`, `control_actor`, ...) |
+<table>
+<tr>
+<td width="33%" valign="top">
 
-Moving from 0.5.x? Read [Upgrading](Upgrading) first. The main change is that direct tool calls now go through the `unreal` tool.
+**🏗️ Levels and actors**<br>
+Spawn one actor or hundreds in a single call, place and attach them, find the ones sunk into the floor, and load, stream and save levels.
 
-## How it fits together
+</td>
+<td width="33%" valign="top">
+
+**🧩 Blueprints and UI**<br>
+Create Blueprints, variables and components, build whole event graphs in one batch, and lay out UMG widgets, with a preview image to check them.
+
+</td>
+<td width="33%" valign="top">
+
+**🎨 Materials and worlds**<br>
+Material graphs and instances, procedural textures, lighting, landscapes, foliage, Niagara effects and PCG graphs.
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+**🕹️ Gameplay**<br>
+Characters and animation, Gameplay Ability System, AI (Behavior Trees, State Trees, EQS), inventory, networking and Enhanced Input.
+
+</td>
+<td width="33%" valign="top">
+
+**🎬 Cinematics and audio**<br>
+Level Sequences, cameras, Movie Render Queue and Take Recorder; Sound Cues and MetaSounds.
+
+</td>
+<td width="33%" valign="top">
+
+**🧪 Play and verify**<br>
+Run Play-In-Editor with synthetic input, take screenshots the model can see, read logs, profile, and package builds.
+
+</td>
+</tr>
+</table>
+
+Nearly 400 capabilities in all. The assistant finds them by searching in plain words, so nobody has to learn their names.
+
+## 🧭 How it works
 
 ```mermaid
 flowchart LR
-    C["AI client<br/>(Claude Code, Cursor, VS Code, ...)"]
-    S["unreal-engine-mcp-server<br/>(Node.js, stdio)"]
-    subgraph UE["Unreal Editor"]
-        P["MCP Automation Bridge plugin"]
-        E["Editor APIs<br/>(game thread)"]
-        P --> E
+    client["AI client<br/>Claude Code · Cursor · VS Code · …"]
+    node["unreal-engine-mcp-server<br/>Node.js, optional"]
+    subgraph ue["Unreal Editor"]
+        plugin["MCP Automation Bridge<br/>editor plugin"]
+        apis["Editor APIs<br/>game thread"]
+        plugin --> apis
     end
-    C -- "Streamable HTTP<br/>http://127.0.0.1:3000/mcp" --> P
-    C -- "stdio" --> S
-    S -- "WebSocket<br/>ws://127.0.0.1:8090" --> P
+    client -- "Route A · HTTP<br/>127.0.0.1:3000/mcp" --> plugin
+    client -- "Route B · stdio" --> node
+    node -- "WebSocket<br/>127.0.0.1:8090" --> plugin
+    classDef ext fill:#30363d,stroke:#8b949e,color:#f0f6fc
+    classDef ours fill:#1f6feb,stroke:#58a6ff,color:#ffffff
+    classDef engine fill:#238636,stroke:#3fb950,color:#ffffff
+    class client ext
+    class node,plugin ours
+    class apis engine
 ```
 
-- Both routes reach the same plugin and expose the same single `unreal` tool. Pick one per client; see [Connecting Clients](Connecting-Clients).
-- Everything listens on `127.0.0.1` only and requires a capability token unless you change it. See [Security](Security).
-- Requests run on the editor's game thread through a queue, so the editor stays in charge of when work happens.
+- **One plugin does the work.** The editor-only C++ plugin, *MCP Automation Bridge*, runs every request on the editor's game thread.
+- **Two ways in.** Clients reach it either over HTTP served by the plugin itself (no Node.js), or over stdio through the small Node.js server. Both expose the same single tool, `unreal`.
+- **Safe by default.** Everything listens on `127.0.0.1` and needs your project's capability token. Deletes need a consent grant in every call. See [🔐 Security](Security).
 
-## What the assistant can do
+## 🗺️ Find your way
 
-Nearly 400 capabilities, grouped into 23 internal tools. The assistant finds them by searching in plain words ("spawn actor", "add variable blueprint", "save level"), so nobody has to learn the names.
+<table>
+<tr>
+<td width="33%" valign="top">
 
-| Area | Examples |
+**[🚀 Quick Start](Quick-Start)**<br>
+From an empty project to a working assistant in about ten minutes.
+
+</td>
+<td width="33%" valign="top">
+
+**[📦 Installation](Installation)**<br>
+Every way to install the plugin, the engine plugins it uses, and first-build problems.
+
+</td>
+<td width="33%" valign="top">
+
+**[🔌 Connecting Clients](Connecting-Clients)**<br>
+Setup for Claude Code, Claude Desktop, Cursor, VS Code and others.
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+**[🧭 Using the Gateway](Using-the-Gateway)**<br>
+How the `unreal` tool works: search, describe, execute, with real requests and replies.
+
+</td>
+<td width="33%" valign="top">
+
+**[🧰 Tools Reference](Tools-Reference)**<br>
+Everything it can do, grouped into 23 internal tools and capability families.
+
+</td>
+<td width="33%" valign="top">
+
+**[📚 Resources and Prompts](Resources-and-Prompts)**<br>
+MCP resources, prompt templates, completions, progress and protocol versions.
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+**[⚙️ Configuration](Configuration)**<br>
+Plugin settings, environment variables and timeouts.
+
+</td>
+<td width="33%" valign="top">
+
+**[🔐 Security](Security)**<br>
+Capability tokens, LAN access, scopes, consent, and what gets blocked.
+
+</td>
+<td width="33%" valign="top">
+
+**[🩺 Troubleshooting](Troubleshooting)**<br>
+Fixes, sorted by symptom.
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+**[💬 FAQ](FAQ)**<br>
+Short answers to common questions.
+
+</td>
+<td width="33%" valign="top">
+
+**[⬆️ Upgrading](Upgrading)**<br>
+Moving from 0.5.x to the single-tool gateway.
+
+</td>
+<td width="33%" valign="top">
+
+**[🛠️ Development](Development)**<br>
+Build from source, run the tests, add a capability.
+
+</td>
+</tr>
+</table>
+
+## 📌 Versions
+
+| | **0.6 line** (this wiki) | 0.5.30 |
+| --- | --- | --- |
+| Status | Beta, on the `dev` branch (the repository's default) | Previous stable release |
+| npm | `unreal-engine-mcp-server@beta` | `unreal-engine-mcp-server` (`latest`) |
+| What the client sees | One tool, `unreal`, with `search` · `describe` · `execute` · `configure` | 23 separate tools (`manage_asset`, `control_actor`, …) |
+
+> [!NOTE]
+> Coming from 0.5.x? Direct calls to the old tool names now go through the `unreal` tool. [⬆️ Upgrading](Upgrading) walks through the change.
+
+## 🤝 Community
+
+| Looking for | Go to |
 | --- | --- |
-| Actors and levels | Spawn one actor or hundreds in one call, transform, attach, tag, audit placement for sunk or floating actors, load and save levels, streaming, World Partition, volumes |
-| Blueprints and UI | Create Blueprints, components, variables and functions; build whole event graphs in one batch; create and lay out UMG widgets, bind events, preview a widget as an image |
-| Assets | Import, duplicate, rename, move and delete; materials and material instances; procedural textures; data tables, structs and enums; dependency analysis |
-| Visuals | Lighting, landscapes, foliage, Niagara systems, post process, Geometry Script meshes, PCG graphs |
-| Gameplay | Characters and movement, animation Blueprints and state machines, Gameplay Ability System, AI (Behavior Trees, EQS, State Trees, Smart Objects), inventory, interaction, networking and game framework classes, Enhanced Input |
-| Media | Sound Cues, MetaSounds, audio components; Level Sequences, cameras, Movie Render Queue, Take Recorder |
-| Editor and system | Play-In-Editor with synthetic input (the real mouse is not touched), screenshots, viewport camera, console commands, CVars, logs, profiling, Python, build tools |
+| 💬 Questions and ideas | [Discussions](https://github.com/ChiR24/Unreal_mcp/discussions) |
+| 🐞 Bugs and feature requests | [Issues](https://github.com/ChiR24/Unreal_mcp/issues/new/choose) |
+| 📦 Downloads | [Releases](https://github.com/ChiR24/Unreal_mcp/releases) · [npm](https://www.npmjs.com/package/unreal-engine-mcp-server) · MCP Registry `io.github.ChiR24/unreal-engine-mcp` |
+| 📝 What changed | [Changelog](https://github.com/ChiR24/Unreal_mcp/blob/dev/CHANGELOG.md) |
+| 🗺️ What's next | [Project roadmap](https://github.com/users/ChiR24/projects/3) |
 
-The full, always-current list is the generated [Action Reference](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/action-reference.generated.md). [Tools Reference](Tools-Reference) explains how it is organized.
+---
 
-## Start here
+<div align="center">
 
-1. [Quick Start](Quick-Start): a first working setup in about ten minutes.
-2. [Installation](Installation): every way to install the plugin, required engine plugins, and build problems.
-3. [Connecting Clients](Connecting-Clients): configuration for Claude Code, Claude Desktop, Cursor, VS Code and others.
-4. [Using the Gateway](Using-the-Gateway): how the `unreal` tool works, with real requests and replies.
+[🚀 Quick Start →](Quick-Start)
 
-## Reference
-
-- [Tools Reference](Tools-Reference): the 23 internal tools, capability families, and which engine plugins each needs.
-- [Configuration](Configuration): plugin settings and environment variables.
-- [Security](Security): capability tokens, LAN access, scopes, consent, and what is blocked.
-- [Resources and Prompts](Resources-and-Prompts): the MCP resources, prompts, completions and protocol versions.
-- [Troubleshooting](Troubleshooting) and [FAQ](FAQ).
-- [Development](Development): building from source, tests, and adding a capability.
-
-## Links
-
-| | |
-| --- | --- |
-| Repository | https://github.com/ChiR24/Unreal_mcp |
-| Releases | https://github.com/ChiR24/Unreal_mcp/releases |
-| npm package | https://www.npmjs.com/package/unreal-engine-mcp-server |
-| MCP Registry | `io.github.ChiR24/unreal-engine-mcp` |
-| Issues | https://github.com/ChiR24/Unreal_mcp/issues |
-| Discussions | https://github.com/ChiR24/Unreal_mcp/discussions |
-| Changelog | https://github.com/ChiR24/Unreal_mcp/blob/dev/CHANGELOG.md |
-
-MIT licensed.
+</div>

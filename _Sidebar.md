@@ -1,27 +1,27 @@
-**[Home](Home)**
+### 🏠 [Home](Home)
 
-**Get started**
-- [Quick Start](Quick-Start)
-- [Installation](Installation)
-- [Connecting Clients](Connecting-Clients)
+**Get started**<br>
+🚀 [Quick Start](Quick-Start)<br>
+📦 [Installation](Installation)<br>
+🔌 [Connecting Clients](Connecting-Clients)
 
-**Use it**
-- [Using the Gateway](Using-the-Gateway)
-- [Tools Reference](Tools-Reference)
-- [Resources and Prompts](Resources-and-Prompts)
+**Use it**<br>
+🧭 [Using the Gateway](Using-the-Gateway)<br>
+🧰 [Tools Reference](Tools-Reference)<br>
+📚 [Resources and Prompts](Resources-and-Prompts)
 
-**Set it up**
-- [Configuration](Configuration)
-- [Security](Security)
+**Set it up**<br>
+⚙️ [Configuration](Configuration)<br>
+🔐 [Security](Security)
 
-**Help**
-- [Troubleshooting](Troubleshooting)
-- [FAQ](FAQ)
-- [Upgrading from 0.5.x](Upgrading)
+**Help**<br>
+🩺 [Troubleshooting](Troubleshooting)<br>
+💬 [FAQ](FAQ)<br>
+⬆️ [Upgrading from 0.5.x](Upgrading)
 
-**Contribute**
-- [Development](Development)
+**Contribute**<br>
+🛠️ [Development](Development)
 
 ---
 
-[Repository](https://github.com/ChiR24/Unreal_mcp) · [Releases](https://github.com/ChiR24/Unreal_mcp/releases) · [Discussions](https://github.com/ChiR24/Unreal_mcp/discussions)
+<sub>Covers the <b>0.6</b> line · <a href="https://github.com/ChiR24/Unreal_mcp/releases">Releases</a> · <a href="https://github.com/ChiR24/Unreal_mcp/discussions">Discussions</a></sub>

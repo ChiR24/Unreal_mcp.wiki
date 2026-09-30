@@ -1,45 +1,55 @@
-There are two ways for an MCP client to reach the editor. Both expose the same single `unreal` tool, so pick whichever your client supports best. Give a client **one** of them, not both, or it will see the tool twice.
+Two ways for an MCP client to reach the editor. Both expose the same single `unreal` tool, so pick whichever your client handles best, and give each client **one** of them, not both.
 
-| | Route A: native HTTP | Route B: stdio through Node.js |
+```mermaid
+flowchart LR
+    q{"Can your client connect to an HTTP MCP server<br/>and send a custom request header?"}
+    q -- "Yes" --> A["Route A · Native HTTP"]
+    q -- "No, or not sure" --> B["Route B · stdio"]
+    classDef ask fill:#30363d,stroke:#8b949e,color:#f0f6fc
+    classDef route fill:#1f6feb,stroke:#58a6ff,color:#ffffff
+    class q ask
+    class A,B route
+```
+
+| | 🌐 Route A · Native HTTP | 🧩 Route B · stdio |
 | --- | --- | --- |
-| How | The plugin serves MCP (Streamable HTTP) at `http://127.0.0.1:3000/mcp` | The client launches `unreal-engine-mcp-server`, which talks to the plugin over a WebSocket on `127.0.0.1:8090` |
-| Needs Node.js | No | Yes, 20.19 or later |
-| Capability token | The client sends it in the `X-MCP-Capability-Token` header | The server reads it from the project, given `UE_PROJECT_PATH` |
-| Several clients at once | Yes, up to 16 sessions | Each client runs its own server process |
-| Editor must be running when the client starts | Yes: the server lives in the editor | No: the server starts on its own and connects on the first call |
+| **How** | The plugin serves MCP at `http://127.0.0.1:3000/mcp` | The client launches `unreal-engine-mcp-server`, which talks to the plugin over a WebSocket on `127.0.0.1:8090` |
+| **Node.js** | ❌ Not needed | ✅ 20.19 or later |
+| **Capability token** | You put it in the `X-MCP-Capability-Token` header | Read from the project automatically, given `UE_PROJECT_PATH` |
+| **Several clients at once** | ✅ Up to 16 sessions | Each client runs its own server process |
+| **Editor must be running when the client starts** | ✅ Yes: the server lives in the editor | ❌ No: the server connects on the first call |
 
-The plugin must already be installed: [Installation](Installation).
+The plugin must already be installed: [📦 Installation](Installation).
 
 ## Route A: native HTTP
 
 ### 1. Switch it on
 
-**Edit > Project Settings > Plugins > MCP Automation Bridge > Native MCP**:
+In **Edit › Project Settings › Plugins › MCP Automation Bridge › Native MCP**:
 
-- **Enable Native MCP Server**: on (it is off by default).
-- **Native MCP Port**: `3000` unless something else uses it.
+- tick **Enable Native MCP Server** (it's off by default);
+- leave **Native MCP Port** at `3000` unless something else uses it.
 
-Restart the editor. The status bar should show **MCP :3000 (0)**, and the Output Log should contain:
+Restart the editor. **✅ Checkpoint:** the status bar shows **`MCP :3000 (0)`**, and the Output Log contains:
 
 ```text
 LogMcpNativeTransport: Native MCP server started on http://127.0.0.1:3000/mcp
 ```
 
-`GET /mcp` opens the event stream, `POST /mcp` carries JSON-RPC and `DELETE /mcp` ends a session. You don't need to know that unless you are writing your own client.
-
 ### 2. Get the capability token
 
-With default settings the endpoint answers `401 Invalid capability token` to any request that doesn't carry the project's token. The plugin creates the token the first time the editor starts, at:
+With default settings, the endpoint answers **`401 Invalid capability token`** to any request without your project's token. The plugin creates the token the first time the editor starts:
 
 ```text
 <YourProject>/Saved/MCP/capability-token
 ```
 
-It is 64 hexadecimal characters. If you set **Capability Token** in the plugin settings yourself, that value is used instead of the file. Rotating, disabling and scoped tokens are covered in [Security](Security#capability-tokens).
+It is 64 hexadecimal characters. If you type your own **Capability Token** into the plugin settings, that value is used instead. Rotation, scoped tokens and turning the token off are covered in [🔐 Security](Security#capability-tokens).
 
 ### 3. Add the server to your client
 
-#### Claude Code
+<details open>
+<summary><b>Claude Code</b></summary>
 
 ```bash
 claude mcp add --transport http unreal-engine http://127.0.0.1:3000/mcp --header "X-MCP-Capability-Token: <token>"
@@ -61,9 +71,12 @@ Or commit a project-scoped `.mcp.json` that reads the token from an environment 
 }
 ```
 
-Long editor operations (lighting builds, imports, packaging) can outlast a client's per-call time limit. In Claude Code, raise it with the `MCP_TOOL_TIMEOUT` environment variable (milliseconds).
+Long editor operations (lighting builds, imports, packaging) can outlast the client's limit per tool call. Raise it with the `MCP_TOOL_TIMEOUT` environment variable (milliseconds).
 
-#### Cursor
+</details>
+
+<details>
+<summary><b>Cursor</b></summary>
 
 `~/.cursor/mcp.json`, or `.cursor/mcp.json` in a project:
 
@@ -80,9 +93,12 @@ Long editor operations (lighting builds, imports, packaging) can outlast a clien
 }
 ```
 
-#### VS Code
+</details>
 
-`.vscode/mcp.json`. The `inputs` block makes VS Code ask for the token once and store it, instead of keeping it in the file:
+<details>
+<summary><b>VS Code</b></summary>
+
+`.vscode/mcp.json`. The `inputs` block makes VS Code ask for the token once and store it, rather than keeping it in the file:
 
 ```json
 {
@@ -106,28 +122,37 @@ Long editor operations (lighting builds, imports, packaging) can outlast a clien
 }
 ```
 
-#### Other clients
+</details>
 
-Any client that supports Streamable HTTP and custom request headers works with the URL and header above. If your client can't send headers, either use [Route B](#route-b-stdio-through-nodejs), or switch off **Require Capability Token**. The second option lets any program on your machine drive the editor; read [Security](Security#turning-the-token-off) first.
+<details>
+<summary><b>Other clients</b></summary>
+
+Any client that supports **Streamable HTTP** and custom request headers works with the URL and header above. If yours can't send headers, use [Route B](#route-b-stdio-through-nodejs) instead, or switch off **Require Capability Token**. Read [Security › Turning the token off](Security#turning-the-token-off) first: that lets any program on your machine drive the editor.
+
+</details>
 
 ### 4. Check it
 
-- The status bar count goes up when the client connects: **MCP :3000 (1)**.
-- The Output Log shows `MCP session initialized (active sessions: 1)`, then a `tools/call: ...` line for every call. Filter by `LogMcpNativeTransport`.
-- The client lists exactly one tool from this server: `unreal`.
+- ✅ The status bar count goes up when the client connects: **`MCP :3000 (1)`**.
+- ✅ The Output Log shows `MCP session initialized (active sessions: 1)`, then a `tools/call: …` line for each call. Filter it by `LogMcpNativeTransport`.
+- ✅ The client lists exactly one tool from this server: `unreal`.
 
 ## Route B: stdio through Node.js
 
-The package is `unreal-engine-mcp-server` on npm. Use the `@beta` tag for the 0.6 line: plain `unreal-engine-mcp-server` still installs 0.5.30, which does not match a 0.6 plugin.
+The package is `unreal-engine-mcp-server` on npm.
+
+> [!WARNING]
+> Use the **`@beta`** tag for the 0.6 line. Plain `unreal-engine-mcp-server` still installs 0.5.30, which doesn't match a 0.6 plugin.
 
 Two environment variables matter:
 
-- `UE_PROJECT_PATH`: your project folder or its `.uproject` file. The server reads the capability token from `Saved/MCP/capability-token` and the plugin's port from the project's `Config/DefaultGame.ini`.
-- `LOG_LEVEL` (optional): `debug`, `info` (default), `warn` or `error`. Logs go to stderr, never stdout.
+- **`UE_PROJECT_PATH`**: your project folder or its `.uproject` file. The server reads the capability token from `Saved/MCP/capability-token` and the plugin's port from `Config/DefaultGame.ini`.
+- **`LOG_LEVEL`** (optional): `debug`, `info` (default), `warn` or `error`. Logs go to stderr, never stdout.
 
-Everything else is on [Configuration](Configuration#environment-variables-stdio-server).
+Everything else is on [⚙️ Configuration](Configuration#environment-variables-stdio-server).
 
-#### Claude Desktop
+<details open>
+<summary><b>Claude Desktop</b></summary>
 
 `%APPDATA%\Claude\claude_desktop_config.json` (Windows) or `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS):
 
@@ -145,9 +170,10 @@ Everything else is on [Configuration](Configuration#environment-variables-stdio-
 }
 ```
 
-If a client on Windows reports that it cannot find `npx`, launch it through `cmd`: `"command": "cmd"` with `"args": ["/c", "npx", "-y", "unreal-engine-mcp-server@beta"]`.
+</details>
 
-#### Claude Code
+<details>
+<summary><b>Claude Code</b></summary>
 
 ```bash
 claude mcp add unreal-engine --env UE_PROJECT_PATH=C:/Path/To/MyGame -- npx -y unreal-engine-mcp-server@beta
@@ -155,13 +181,21 @@ claude mcp add unreal-engine --env UE_PROJECT_PATH=C:/Path/To/MyGame -- npx -y u
 
 On native Windows, put `cmd /c` before `npx`.
 
-#### Cursor, Windsurf and others
+</details>
+
+<details>
+<summary><b>Cursor, Windsurf, VS Code and others</b></summary>
 
 The same `command` / `args` / `env` block as Claude Desktop works in Cursor (`~/.cursor/mcp.json`), Windsurf (`~/.codeium/windsurf/mcp_config.json`) and most other clients. VS Code uses `"servers"` instead of `"mcpServers"` and needs `"type": "stdio"`.
 
-#### From a clone
+</details>
 
-After `npm install` and `npm run build` in the repository:
+> [!TIP]
+> If a Windows client reports that it can't find `npx`, launch it through `cmd`: `"command": "cmd"` with `"args": ["/c", "npx", "-y", "unreal-engine-mcp-server@beta"]`.
+
+### From a clone
+
+After `npm install` and `npm run build` in the repository, point the client at the built server:
 
 ```json
 {
@@ -177,7 +211,7 @@ After `npm install` and `npm run build` in the repository:
 }
 ```
 
-#### Docker
+### Docker
 
 The repository's `Dockerfile` builds an image that runs the stdio server:
 
@@ -205,25 +239,40 @@ Use `-i` without `-t`: a TTY corrupts the JSON-RPC stream.
 
 ### Check it
 
-- The client lists one tool from this server, `unreal`, even while the editor is closed.
-- The first call connects to the editor. If the editor isn't running, calls answer `NOT_CONNECTED` and name the address they tried, for example `ws://127.0.0.1:8090`.
-- Run with `LOG_LEVEL=debug` to see the connection attempts and the handshake in the client's server log.
+- ✅ The client lists one tool from this server, `unreal`, even while the editor is closed.
+- ✅ The first call connects to the editor. If the editor isn't running, calls answer `NOT_CONNECTED` and name the address they tried, for example `ws://127.0.0.1:8090`.
+- 🔎 Run with `LOG_LEVEL=debug` to see the connection attempts and handshake in the client's server log.
 
 ## Several editors, several clients
 
-- **Two editors at once, native route**: give each editor its own port. Set `MCP_NATIVE_PORT` in the environment that launches the editor (it overrides **Native MCP Port** without touching the project's config), then point each client entry at its port.
+| Setup | How |
+| --- | --- |
+| **Two editors, native route** | Give each editor its own port. Set `MCP_NATIVE_PORT` in the environment that launches the editor (it overrides **Native MCP Port** without touching the project's config), then point each client entry at its port. |
+| **Two editors, stdio route** | Give each project different **Listen Ports** (for example `8092,8093`) and set each client entry's `UE_PROJECT_PATH` to its project. The server dials the first port listed in that project's settings. |
+| **Several clients, one editor** | The native route serves up to 16 sessions at once, for example Claude Code and Cursor side by side. |
 
-  ```powershell
-  $env:MCP_NATIVE_PORT = "3001"; & "C:\Program Files\Epic Games\UE_5.7\Engine\Binaries\Win64\UnrealEditor.exe" "C:\Path\To\OtherGame\OtherGame.uproject"
-  ```
+Starting a second editor on port `3001` from PowerShell:
 
-- **Two editors at once, stdio route**: give each project different **Listen Ports** (for example `8092,8093`) and set each client entry's `UE_PROJECT_PATH` to its project. The server dials the first port listed in that project's settings.
-- **Several clients, one editor**: the native route serves up to 16 sessions at once, for example Claude Code and Cursor side by side.
+```powershell
+$env:MCP_NATIVE_PORT = "3001"; & "C:\Program Files\Epic Games\UE_5.7\Engine\Binaries\Win64\UnrealEditor.exe" "C:\Path\To\OtherGame\OtherGame.uproject"
+```
 
 ## Tell the assistant about your project
 
-**Server Instructions** in the Native MCP settings is free text that the plugin appends to the instructions a native-route client receives when it connects. Use it for project conventions, for example "All gameplay Blueprints live under /Game/Core/Blueprints; name widgets WBP_*". Most clients add these instructions to the model's context once per session. On the stdio route, put the same text in your client's own project instructions (for example `CLAUDE.md` for Claude Code).
+**Server Instructions**, in the Native MCP settings, is free text that the plugin appends to the instructions native clients receive when they connect. Most clients add those instructions to the model's context once per session. Use it for conventions:
+
+> *All gameplay Blueprints live under /Game/Core/Blueprints. Widgets are named WBP_\*.*
+
+On the stdio route, put the same text in your client's own project instructions, for example `CLAUDE.md` for Claude Code.
 
 ## Remote machines
 
-Both routes listen on loopback only. Reaching the editor from another machine takes deliberate settings on both sides; see [Security](Security#lan-access).
+Both routes listen on loopback only. Reaching the editor from another machine takes deliberate settings on both sides: see [🔐 Security › LAN access](Security#lan-access).
+
+---
+
+<div align="center">
+
+[← 📦 Installation](Installation) &nbsp;·&nbsp; [🏠 Home](Home) &nbsp;·&nbsp; [🧭 Using the Gateway →](Using-the-Gateway)
+
+</div>

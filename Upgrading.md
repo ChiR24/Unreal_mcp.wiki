@@ -1,32 +1,65 @@
-How to move from 0.5.x to the 0.6 line.
+Moving from 0.5.x to the 0.6 line. Your old action names keep working, but they now go through a single tool.
 
-In 0.5.x each of the 23 tools (`manage_asset`, `control_actor`, ...) was its own MCP tool, and a client called them directly. In 0.6 a client sees a single tool, `unreal`, and those 23 became internal. Your old action names still work, but they now travel through `unreal`.
+<table>
+<tr>
+<td width="33%" valign="top">
 
-0.6 also validates parameters strictly, asks for a consent grant before destructive actions, and folds related actions into families. Details below; the full list is in the [changelog](https://github.com/ChiR24/Unreal_mcp/blob/dev/CHANGELOG.md).
+**🧭 One tool**<br>
+The 23 tools (`manage_asset`, `control_actor`, …) became internal. Clients see one tool, `unreal`, and call the old actions through it.
 
-## Steps
+</td>
+<td width="33%" valign="top">
 
-1. **Update the plugin.** Close the editor, replace `Plugins/McpAutomationBridge/` with the 0.6 version, reopen and let it rebuild ([Installation](Installation#updating)).
-2. **Update the server, or drop it.** On the stdio route, change the package in your client config to `unreal-engine-mcp-server@beta`, or pin the exact version matching your plugin. Plain `unreal-engine-mcp-server` still installs 0.5.30. The native HTTP route needs no Node.js at all ([Connecting Clients](Connecting-Clients)).
-3. **Check Node.js.** The stdio server needs 20.19 or later; Node 18 is no longer supported.
-4. **Remove settings that no longer exist** (table below). They are ignored, so nothing breaks, but they mislead the next reader.
-5. **Update your own scripts, custom clients and instructions** that name the old tools. For a model, the usual fix is one line: "use the unreal tool: search, then describe, then execute".
-6. **Native HTTP clients need the token header** if you came from before 0.5.30, when tokens were off by default ([Security](Security#capability-tokens)).
+**🧾 Strict parameters**<br>
+Parameter names must match the contract exactly. Unknown ones are refused with a list of the allowed names.
 
-Don't mix versions: a 0.5.30 server with a 0.6 plugin (or the other way round) is not supported.
+</td>
+<td width="33%" valign="top">
+
+**✋ Consent for deletes**<br>
+Deletes, and some other writes, need a consent grant in each call.
+
+</td>
+</tr>
+</table>
+
+The full list of changes is in the [changelog](https://github.com/ChiR24/Unreal_mcp/blob/dev/CHANGELOG.md), under each release's **Migration** section.
+
+## Checklist
+
+- [ ] **Update the plugin.** Close the editor, replace `Plugins/McpAutomationBridge/` with the 0.6 version, reopen and let it rebuild ([📦 Installation](Installation#updating)).
+- [ ] **Update the server, or drop it.** On the stdio route, change the package in your client config to `unreal-engine-mcp-server@beta`, or to the exact version of your plugin. The native HTTP route needs no Node.js at all ([🔌 Connecting Clients](Connecting-Clients)).
+- [ ] **Check Node.js.** The stdio server needs 20.19 or later; Node 18 is no longer supported.
+- [ ] **Remove settings that no longer exist** ([table below](#settings-that-no-longer-exist)). They're ignored, so nothing breaks, but they mislead the next reader.
+- [ ] **Update your own scripts, clients and prompts** that name the old tools. For a model, one line usually does it: *"use the unreal tool: search, then describe, then execute"*.
+- [ ] **Add the token header to native HTTP clients** if you came from before 0.5.30, when tokens were off by default ([🔐 Security](Security#capability-tokens)).
+
+> [!WARNING]
+> Don't mix versions. A 0.5.30 server with a 0.6 plugin, or the other way round, is not supported.
 
 ## Calls: before and after
 
-0.5.x, a direct tool call:
+<table>
+<tr>
+<th width="50%">0.5.x: a direct tool call</th>
+<th width="50%">0.6: the same call through <code>unreal</code></th>
+</tr>
+<tr>
+<td valign="top">
 
 ```json
 {
   "name": "control_actor",
-  "arguments": { "action": "spawn", "classPath": "/Script/Engine.PointLight", "actorName": "KeyLight" }
+  "arguments": {
+    "action": "spawn",
+    "classPath": "/Script/Engine.PointLight",
+    "actorName": "KeyLight"
+  }
 }
 ```
 
-0.6, the same thing through the gateway:
+</td>
+<td valign="top">
 
 ```json
 {
@@ -35,14 +68,22 @@ Don't mix versions: a 0.5.30 server with a 0.6 plugin (or the other way round) i
     "operation": "execute",
     "tool": "control_actor",
     "action": "spawn",
-    "params": { "classPath": "/Script/Engine.PointLight", "actorName": "KeyLight" }
+    "params": {
+      "classPath": "/Script/Engine.PointLight",
+      "actorName": "KeyLight"
+    }
   }
 }
 ```
 
-`"capability": "control_actor.spawn"` can replace the `tool` and `action` pair. The parameters move into `params`, and `action` never goes inside `params`.
+</td>
+</tr>
+</table>
 
-An old-style call is not executed. It answers with a migration receipt whose `nextCall` is the converted request, ready to send:
+- `"capability": "control_actor.spawn"` can replace the `tool` and `action` pair.
+- The parameters move into `params`, and `action` never goes inside `params`.
+
+An old-style call isn't executed. It answers with a migration receipt whose `nextCall` is the converted request, ready to send:
 
 ```json
 {
@@ -53,20 +94,20 @@ An old-style call is not executed. It answers with a migration receipt whose `ne
 }
 ```
 
-An unknown tool name gets `nextCall: { "operation": "search" }`, and a known tool without an action gets a `describe` for that tool. There is no switch to bring back the 23-tool listing.
+An unknown tool name gets `nextCall: { "operation": "search" }`, and a known tool without an action gets a `describe` of that tool. There is no switch to bring the 23-tool listing back.
 
-## Behavior you will notice
+## Behavior you'll notice
 
-| 0.5.x | 0.6 |
-| --- | --- |
-| Unknown or misspelled parameters were often ignored | Refused with `UNDECLARED_PARAMETER`, listing the allowed names. Parameter names must match `describe` exactly. |
-| Deletes ran on request | 62 capabilities need a `consent` grant in the call ([Security](Security#consent)) |
-| Hundreds of separate actions | Related actions are folded into families with a selector (`kind`, `edit`, ...). Old names still resolve and fill in the selector for you ([Tools Reference](Tools-Reference#folded-families)). |
-| Some actions reported success without doing the work | Those actions were either fixed or removed. A removed action answers `UNKNOWN_ACTION` with a suggestion. |
-| Partial work could report success | Partial results are failures that list what happened (`DELETE_PARTIAL`, `PARTIAL_FAILURE`). `spawn` with a missing mesh fails with `MESH_NOT_FOUND` instead of spawning an empty actor. |
-| Tools could be listed and hidden per client | The listing is always the one `unreal` tool. `configure` still enables or disables internal tools, and all 23 start enabled. |
+| | 0.5.x | 0.6 |
+| :---: | --- | --- |
+| 🧾 | Unknown or misspelled parameters were often ignored | Refused with `UNDECLARED_PARAMETER`, listing the allowed names. Names must match `describe` exactly. |
+| ✋ | Deletes ran on request | 62 capabilities need a `consent` grant in the call ([🔐 Security](Security#consent)) |
+| 🗂️ | Hundreds of separate actions | Related actions are folded into families with a selector (`kind`, `edit`, …). Old names still resolve and fill in the selector for you ([🧰 Tools Reference](Tools-Reference#folded-families)). |
+| 🎯 | Some actions reported success without doing the work | Those actions were fixed or removed. A removed action answers `UNKNOWN_ACTION` with a suggestion. |
+| 📋 | Partial work could report success | Partial results are failures that list what happened (`DELETE_PARTIAL`, `PARTIAL_FAILURE`). `spawn` with a missing mesh fails with `MESH_NOT_FOUND` instead of spawning an empty actor. |
+| 🧰 | Tools could be listed and hidden per client | The listing is always the one `unreal` tool. `configure` still enables or disables internal tools, and all 23 start enabled. |
 
-Individual parameter renames (for example `sublevelPath` to `subLevelPath` on `manage_level`) are listed per release under **Migration** in the changelog. `describe` always shows the current names.
+Individual parameter renames (for example `sublevelPath` to `subLevelPath` on `manage_level`) are listed per release in the changelog. `describe` always shows the current names.
 
 ## Settings that no longer exist
 
@@ -80,10 +121,20 @@ Individual parameter renames (for example `sublevelPath` to `subLevelPath` on `m
 | `MCP_AUTOMATION_CLIENT_MODE`, `MCP_AUTOMATION_WS_PORTS`, `MCP_AUTOMATION_SERVER_LEGACY`, `MCP_AUTOMATION_MAX_AUTOMATION_REQUESTS_PER_MINUTE` (env) | after 0.6.0-beta-b | The plugin always listens; the stdio server always dials it |
 | Plugin: `LogVerbosity`, `bApplyLogVerbosityToAll`, `bEnableSocketTelemetry`, `HeartbeatIntervalMs`, `EndpointUrl`, `ClientPort` | after 0.6.0-beta-b | The plugin's WebSocket client mode is gone |
 
-"After 0.6.0-beta-b" means the change is on the `dev` branch and ships in the next release.
+*"After 0.6.0-beta-b"* means the change is on the `dev` branch and ships in the next release.
 
 ## Ports and defaults
 
-- The plugin still listens on `8090` and `8091`. The stdio server now dials the first port in the project's **Listen Ports** (found through `UE_PROJECT_PATH`), or `8090`. A config that pins `MCP_AUTOMATION_PORT=8091` keeps working.
-- The native HTTP server is still off by default, on port `3000`.
-- The capability token has been required by default since 0.5.30.
+| | Now |
+| --- | --- |
+| **WebSocket listener** | Still `8090` and `8091`. The stdio server dials the first port in the project's **Listen Ports** (found through `UE_PROJECT_PATH`), or `8090`. A config that pins `MCP_AUTOMATION_PORT=8091` keeps working. |
+| **Native HTTP server** | Still off by default, on port `3000` |
+| **Capability token** | Required by default since 0.5.30 |
+
+---
+
+<div align="center">
+
+[← 💬 FAQ](FAQ) &nbsp;·&nbsp; [🏠 Home](Home) &nbsp;·&nbsp; [🛠️ Development →](Development)
+
+</div>

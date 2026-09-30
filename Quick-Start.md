@@ -1,49 +1,84 @@
-The shortest route from nothing to an AI assistant working in your editor. Every step links to the full page if you need more.
+From an empty project to an AI assistant working in your editor, in about ten minutes.
 
-**You need:**
+```mermaid
+flowchart LR
+    s1["① Add the plugin"] --> s2["② Open the project"] --> s3["③ Connect a client"] --> s4["④ Try it"]
+    classDef step fill:#1f6feb,stroke:#58a6ff,color:#ffffff
+    class s1,s2,s3,s4 step
+```
 
-- Unreal Engine 5.0 to 5.8 on Windows, macOS or Linux.
-- A project with C++ code (a `Source/` folder). A Blueprint-only project cannot compile the plugin; add any C++ class through **Tools > New C++ Class**, or use prebuilt binaries ([Installation](Installation#option-c-prebuilt-binaries)).
-- An MCP client such as Claude Code, Claude Desktop, Cursor or VS Code.
-- Node.js 20.19 or later, but only if you take route B in step 3.
+## Before you start
 
-## 1. Add the plugin to your project
+| | You need |
+| :---: | --- |
+| 🎮 | **Unreal Engine 5.0 – 5.8** on Windows, macOS or Linux |
+| 🧱 | **A project with C++ code**, meaning it has a `Source/` folder. Blueprint-only? Add any class through **Tools › New C++ Class**, or use [prebuilt binaries](Installation#option-c-prebuilt-binaries). |
+| 🤖 | **An MCP client**: Claude Code, Claude Desktop, Cursor, VS Code, … |
+| 🟩 | **Node.js 20.19 or later**, only if you take Route B in step 3 |
 
-1. On the [Releases page](https://github.com/ChiR24/Unreal_mcp/releases), open the newest `v0.6` pre-release ([v0.6.0-beta-b](https://github.com/ChiR24/Unreal_mcp/releases/tag/v0.6.0-beta-b) at the time of writing) and download `McpAutomationBridge-plugin-<version>.zip`.
-2. The zip contains `plugins/McpAutomationBridge/`. Copy the `McpAutomationBridge` folder into your project:
+## ① Add the plugin
 
-   ```text
-   MyGame/
-   ├── MyGame.uproject
-   └── Plugins/
-       └── McpAutomationBridge/
-           ├── McpAutomationBridge.uplugin
-           └── Source/
-   ```
+1. On the [Releases page](https://github.com/ChiR24/Unreal_mcp/releases), open the newest **`v0.6`** pre-release ([v0.6.0-beta-b](https://github.com/ChiR24/Unreal_mcp/releases/tag/v0.6.0-beta-b) at the time of writing) and download `McpAutomationBridge-plugin-<version>.zip`.
+2. The zip contains `plugins/McpAutomationBridge/`. Copy that `McpAutomationBridge` folder into your project's `Plugins` folder:
 
-## 2. Open the project
+```text
+MyGame/
+├── MyGame.uproject
+└── Plugins/
+    └── McpAutomationBridge/
+        ├── McpAutomationBridge.uplugin
+        └── Source/
+```
 
-Open `MyGame.uproject`. Unreal asks whether to rebuild the missing modules: choose **Yes**. The plugin is large, so the first build can take several minutes.
+## ② Open the project
 
-If you get *"Engine modules cannot be compiled at runtime. Please build through your IDE"* instead, build the project once in Visual Studio, Rider or Xcode and open it again. See [Troubleshooting](Troubleshooting#the-plugin-does-not-build-or-load).
+Open `MyGame.uproject`. When Unreal asks whether to rebuild the missing modules, choose **Yes**. The plugin is large, so the first build can take several minutes.
 
-When the editor is up, the status bar in the bottom-right corner shows **MCP off**. That means the plugin loaded, and its built-in HTTP server is still switched off.
+**✅ Checkpoint:** the status bar in the editor's bottom-right corner shows **`MCP off`**. That means the plugin loaded, and its built-in HTTP server is simply switched off for now.
 
-## 3. Connect your client
+> [!TIP]
+> *"Engine modules cannot be compiled at runtime"* instead of the rebuild prompt? Build the project once in Visual Studio, Rider or Xcode, then open it again. More in [🩺 Troubleshooting](Troubleshooting#the-plugin-does-not-build-or-load).
+
+## ③ Connect a client
 
 Pick one route:
 
-| | Route A: native HTTP | Route B: stdio through Node.js |
-| --- | --- | --- |
-| Needs Node.js | No | Yes, 20.19+ |
-| Capability token | You copy it into the client config once | Read from the project automatically |
-| Good for | Claude Code, Cursor, VS Code, anything that supports Streamable HTTP with headers | Claude Desktop, and any client that only launches local commands |
+<table>
+<tr>
+<td width="50%" valign="top">
 
-### Route A: native HTTP
+**🌐 Route A · Native HTTP**
 
-1. In the editor, open **Edit > Project Settings > Plugins > MCP Automation Bridge**, and under **Native MCP** tick **Enable Native MCP Server**. The port defaults to `3000`.
-2. Restart the editor. The status bar now reads **MCP :3000 (0)**: the port, then the number of connected clients.
-3. Read the capability token the plugin generated for this project:
+The plugin serves MCP itself.
+
+- ✅ No Node.js
+- ✅ Several clients can share one editor
+- ✏️ You paste the capability token into the client once
+
+**Best for:** Claude Code, Cursor, VS Code
+
+</td>
+<td width="50%" valign="top">
+
+**🧩 Route B · stdio**
+
+Your client launches a small Node.js server.
+
+- ✅ Token picked up automatically
+- ✅ Works with any MCP client
+- ✏️ Needs Node.js 20.19+
+
+**Best for:** Claude Desktop, or clients that only launch local commands
+
+</td>
+</tr>
+</table>
+
+### Route A · Native HTTP
+
+1. In the editor, open **Edit › Project Settings › Plugins › MCP Automation Bridge**. Under **Native MCP**, tick **Enable Native MCP Server**. The port defaults to `3000`.
+2. Restart the editor. **✅ Checkpoint:** the status bar reads **`MCP :3000 (0)`**, meaning the port and the number of connected clients.
+3. Read the capability token the plugin generated for your project:
 
    ```powershell
    Get-Content "C:\Path\To\MyGame\Saved\MCP\capability-token"
@@ -53,19 +88,20 @@ Pick one route:
    cat /path/to/MyGame/Saved/MCP/capability-token
    ```
 
-4. Register the server with your client, sending the token in the `X-MCP-Capability-Token` header. For Claude Code:
+4. Add the server to your client and send the token in the `X-MCP-Capability-Token` header. For Claude Code:
 
    ```bash
    claude mcp add --transport http unreal-engine http://127.0.0.1:3000/mcp --header "X-MCP-Capability-Token: <paste token>"
    ```
 
-   Cursor, VS Code and the rest are in [Connecting Clients](Connecting-Clients#route-a-native-http).
+   Cursor, VS Code and the rest: [🔌 Connecting Clients](Connecting-Clients#route-a-native-http).
 
-Treat the token like a password: anyone who has it can drive your editor. See [Security](Security#capability-tokens).
+> [!IMPORTANT]
+> Treat the token like a password. Anyone who has it can drive your editor. See [🔐 Security](Security#capability-tokens).
 
-### Route B: stdio through Node.js
+### Route B · stdio
 
-Add this to your client's MCP configuration. For Claude Desktop the file is `%APPDATA%\Claude\claude_desktop_config.json` on Windows and `~/Library/Application Support/Claude/claude_desktop_config.json` on macOS.
+Add this to your client's MCP configuration. For Claude Desktop the file is `%APPDATA%\Claude\claude_desktop_config.json` on Windows, or `~/Library/Application Support/Claude/claude_desktop_config.json` on macOS.
 
 ```json
 {
@@ -81,28 +117,38 @@ Add this to your client's MCP configuration. For Claude Desktop the file is `%AP
 }
 ```
 
-`UE_PROJECT_PATH` is the project folder (or its `.uproject` file). The server uses it to find the capability token and the plugin's port, so there is nothing else to set.
+`UE_PROJECT_PATH` is your project folder (or its `.uproject` file). The server uses it to find the capability token and the plugin's port, so there is nothing else to set. Restart the client after editing its config.
 
-`@beta` matters: without it npm serves 0.5.30, which does not match a 0.6 plugin. Restart the client after editing its config.
+> [!WARNING]
+> Keep the `@beta` tag. Without it, npm installs 0.5.30, which doesn't match a 0.6 plugin.
 
-## 4. Try it
+## ④ Try it
 
-With the editor open, ask your assistant something small:
+With the editor open, ask your assistant:
 
-> List the actors in the current level.
+| Ask | What happens |
+| --- | --- |
+| *"List the actors in the current level."* | A read: nothing changes |
+| *"Spawn a point light 300 units above the origin."* | A write: a new actor appears in the level |
+| *"Take a screenshot of the viewport."* | The image comes back, so the model can check its own work |
 
-> Spawn a point light 300 units above the origin and take a screenshot of the viewport.
+Behind the scenes, each step is three calls to the `unreal` tool: **search** to find the capability, **describe** to read its exact parameters, and **execute** to run it. [🧭 Using the Gateway](Using-the-Gateway) shows those calls.
 
-Behind the scenes, each step is three calls to the `unreal` tool: `search` to find the capability, `describe` to read its exact parameters, and `execute` to run it. [Using the Gateway](Using-the-Gateway) shows those calls in detail.
-
-Some actions, mostly ones that delete or overwrite work, only run with a consent grant in the call. The assistant gets the grant from `describe`, so those actions take one extra step. See [Security](Security#consent).
+> [!NOTE]
+> Deletes, and some other changes such as duplicating an asset, only run with a consent grant in the call. The assistant gets the grant from `describe`, so those take one extra step. See [Security › Consent](Security#consent).
 
 ## Didn't work?
 
-| Symptom | Where to look |
+| Symptom | Go to |
 | --- | --- |
-| Client says the server failed to connect, or HTTP 401 | [Troubleshooting: native HTTP](Troubleshooting#native-http-client-cannot-connect) |
-| `NOT_CONNECTED` from every call | [Troubleshooting: stdio bridge](Troubleshooting#not_connected-from-the-stdio-server) |
-| Plugin does not build | [Troubleshooting: build](Troubleshooting#the-plugin-does-not-build-or-load) |
+| The client can't connect, or you get HTTP 401 | [Native HTTP client cannot connect](Troubleshooting#native-http-client-cannot-connect) |
+| Every call answers `NOT_CONNECTED` | [`NOT_CONNECTED` from the stdio server](Troubleshooting#not_connected-from-the-stdio-server) |
+| The plugin doesn't build | [The plugin does not build or load](Troubleshooting#the-plugin-does-not-build-or-load) |
 
-Next: [Connecting Clients](Connecting-Clients) for other clients and setups, or [Using the Gateway](Using-the-Gateway) to see how the assistant works with the editor.
+---
+
+<div align="center">
+
+[← 🏠 Home](Home) &nbsp;·&nbsp; [📦 Installation →](Installation)
+
+</div>
