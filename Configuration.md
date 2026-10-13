@@ -10,7 +10,7 @@ Every setting the plugin and the server read, with its default.
 <td width="33%" valign="top">
 
 **🧩 [Plugin settings](#plugin-settings)**<br>
-In the editor, under **Edit › Project Settings › Plugins › MCP Automation Bridge**. Saved per project in `Config/DefaultGame.ini`.
+In the editor, under **Edit › Project Settings › Plugins › EngineWire**. Saved per project in `Config/DefaultGame.ini`.
 
 </td>
 <td width="33%" valign="top">
@@ -39,9 +39,9 @@ Most connection and security settings are read when the listeners start, so rest
 
 <br>
 
-<p align="center"><img src="assets/screenshots/settings.png" alt="The MCP Automation Bridge page in Project Settings: Connection, Security, Heartbeat, Debug and Native MCP sections" width="432"></p>
+<p align="center"><img src="assets/screenshots/settings.png" alt="The plugin's page in Project Settings: Connection, Security, Heartbeat, Debug and Native MCP sections" width="432"></p>
 
-<p align="center"><sub>The label and value columns are shown closer together than in the editor. This project has <b>Require Capability Token</b> switched off; it is on by default.</sub></p>
+<p align="center"><sub>Taken before the rename, with the page title cropped off; the settings are the same under EngineWire. The label and value columns are shown closer together than in the editor. This project has <b>Require Capability Token</b> switched off; it is on by default.</sub></p>
 
 </details>
 
@@ -106,7 +106,7 @@ Console variables, executor classes, burn-in classes and Take Recorder source cl
 The same settings in `Config/DefaultGame.ini`:
 
 ```ini
-[/Script/McpAutomationBridge.McpAutomationBridgeSettings]
+[/Script/EngineWire.EngineWireSettings]
 bEnableNativeMCP=True
 NativeMCPPort=3000
 ListenPorts=8090,8091
@@ -115,6 +115,8 @@ NativeMCPInstructions=Gameplay Blueprints live under /Game/Core. Widgets are nam
 
 > [!CAUTION]
 > Close the editor before editing the file by hand, or it may write its own values back over yours.
+
+Before the rename, the section was `[/Script/McpAutomationBridge.McpAutomationBridgeSettings]`. While the new section is empty, the plugin and the stdio server's port lookup still read the old one. To move your values over, rename that header to `[/Script/EngineWire.EngineWireSettings]` with the editor closed.
 
 ## Environment variables (stdio server)
 
@@ -127,7 +129,7 @@ Set these in the client's `env` block. None is required, but without `UE_PROJECT
 | `MCP_AUTOMATION_PORT` | the project's first **Listen Ports** entry, else `8090` | Editor WebSocket port |
 | `MCP_AUTOMATION_CAPABILITY_TOKEN` | read from the token file | Token to present. Takes precedence over the file. |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error`. Logs go to stderr. |
-| `MCP_ADDITIONAL_PATH_PREFIXES` | empty | Extra content roots to allow, comma-separated, e.g. `/MyPluginContent/,/ProjectAnimation/`. Needed for plugins with their own content mount points. |
+| `MCP_ADDITIONAL_PATH_PREFIXES` | empty | Extra content roots to allow, comma-separated, e.g. `/MyPluginContent/,/ProjectAnimation/`. Content paths already accept every mount the connected editor reports (plugin content, Fab packs), so this is needed only before an editor is connected, for a mount the editor doesn't report, and for arguments the server treats as files (`filePath`, `outputPath` and a few others). |
 
 <details>
 <summary><b>Advanced variables</b></summary>
@@ -145,6 +147,7 @@ Set these in the client's `env` block. None is required, but without `UE_PROJECT
 | `MCP_AUTOMATION_WS_PROTOCOLS` | `mcp-automation` | Extra WebSocket subprotocols to offer, comma-separated |
 | `MCP_ENV_FILE` | unset | Load this `.env` file instead of searching for one |
 | `MOCK_UNREAL_CONNECTION` | `false` | Testing only: pretend an editor is connected |
+| `UNREAL_MCP_URL` · `UNREAL_MCP_PROXY_CACHE` | `http://127.0.0.1:3000/mcp` · your user cache folder | For the `proxy` command only: the endpoint it forwards to, and where it keeps the editor's tool list. See [🔌 Connecting Clients](Connecting-Clients#keep-the-session-across-editor-restarts). |
 
 Aliases, still accepted: `MCP_AUTOMATION_WS_HOST` and `MCP_AUTOMATION_CLIENT_HOST` for the host; `MCP_AUTOMATION_WS_PORT` and `MCP_AUTOMATION_CLIENT_PORT` for the port; `UNREAL_CONNECTION_TIMEOUT` for the connection timeout; `MCP_AUTOMATION_REQUEST_TIMEOUT_MS` for the request timeout; `LOGLEVEL` for the log level.
 
@@ -170,14 +173,15 @@ Set in the environment that starts the editor, it replaces **Native MCP Port** f
 | One call, stdio route | A budget from the capability's declared cost: 15 s for cheap reads, 2 minutes for unclassified actions, longer for heavy jobs. Progress reports from the editor extend it, 30 s at a time. |
 | One call, native route | 5 minutes. A Movie Render Queue render can wait up to its render deadline. |
 | **Ceiling** | **Either route stops waiting after 5 minutes for a single call**, except native renders |
-| Per call (stdio) | `options.timeoutMs` (1 to 600,000 ms) replaces the capability's budget for that call, still under the ceiling |
+| **Answer while running** | A call still open after 27 s answers with a task to read later, so the client's own limit doesn't cut it off. The server keeps waiting for the result up to the limits above. See [🧭 Long calls](Using-the-Gateway#long-calls). |
+| Per call (stdio) | `options.timeoutMs` (1 to 600,000 ms) replaces the capability's budget for that call, still under the ceiling. Such a call waits for its deadline instead of answering at 27 s. |
 | Every call (stdio) | `MCP_REQUEST_TIMEOUT_MS` pins every call to one value, still under the ceiling |
-| Your client | Clients have their own limit per tool call. In Claude Code it is `MCP_TOOL_TIMEOUT`. |
+| Your client | Clients have their own limit per tool call. In Claude Code it is `MCP_TOOL_TIMEOUT`. Anything from 30 s up works with the 27 s answer. |
 
 > [!IMPORTANT]
-> When a client or the server stops waiting, the editor keeps working on the request. Read the state again (with `inspect` or `get_summary`, for example) before retrying, or retry with the same `idempotencyKey` so the work can't run twice.
+> When a client or the server stops waiting, the editor keeps working on the request. Read a still-running call's result with `get_task_result`, or read the state again (with `inspect` or `get_summary`, for example) before retrying, or retry with the same `idempotencyKey` so the work can't run twice.
 
-An editor that stops ticking for more than 15 seconds, usually because a modal dialog is open, answers `EDITOR_BLOCKED` straight away instead of queueing requests behind the dialog.
+On the native route, an editor that stops ticking for more than 15 seconds, usually because a modal dialog is open, answers `EDITOR_BLOCKED` straight away instead of queueing requests behind the dialog.
 
 ---
 

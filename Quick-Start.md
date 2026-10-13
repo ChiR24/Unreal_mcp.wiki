@@ -13,17 +13,20 @@ From an empty project to an AI assistant working in your editor, in about ten mi
 
 ## ① Add the plugin
 
-1. On the [Releases page](https://github.com/ChiR24/Unreal_mcp/releases), open the newest **`v0.6`** pre-release ([v0.6.0-beta-b](https://github.com/ChiR24/Unreal_mcp/releases/tag/v0.6.0-beta-b) at the time of writing) and download `McpAutomationBridge-plugin-<version>.zip`.
-2. The zip contains `plugins/McpAutomationBridge/`. Copy that `McpAutomationBridge` folder into your project's `Plugins` folder:
+1. On the [Releases page](https://github.com/ChiR24/Unreal_mcp/releases), open the newest **`v0.6`** pre-release and download the plugin zip, `EngineWire-plugin-<version>.zip`.
+2. The zip contains `plugins/EngineWire/`. Copy that `EngineWire` folder into your project's `Plugins` folder:
 
 ```text
 MyGame/
 ├── MyGame.uproject
 └── Plugins/
-    └── McpAutomationBridge/
-        ├── McpAutomationBridge.uplugin
+    └── EngineWire/
+        ├── EngineWire.uplugin
         └── Source/
 ```
+
+> [!NOTE]
+> The plugin was called **MCP Automation Bridge** until the rename to EngineWire on the `dev` branch. Releases up to [v0.6.0-beta-e](https://github.com/ChiR24/Unreal_mcp/releases/tag/v0.6.0-beta-e) still ship it that way: `McpAutomationBridge-plugin-<version>.zip`, a `McpAutomationBridge` folder, and settings under **Plugins › MCP Automation Bridge**. Every step on this page works the same with the old name.
 
 ## ② Open the project
 
@@ -71,7 +74,7 @@ Your client launches a small Node.js server.
 
 ### Route A · Native HTTP
 
-1. In the editor, open **Edit › Project Settings › Plugins › MCP Automation Bridge**. Under **Native MCP**, tick **Enable Native MCP Server**. The port defaults to `3000`.
+1. In the editor, open **Edit › Project Settings › Plugins › EngineWire**. Under **Native MCP**, tick **Enable Native MCP Server**. The port defaults to `3000`.
 
    <img src="assets/screenshots/settings-native-mcp.png" alt="The Native MCP section of the plugin settings, with Enable Native MCP Server ticked and the port set to 3000" width="560">
 
@@ -100,6 +103,9 @@ Your client launches a small Node.js server.
 
 > [!IMPORTANT]
 > Treat the token like a password. Anyone who has it can drive your editor. See [🔐 Security](Security#capability-tokens).
+
+> [!TIP]
+> A session on this route ends whenever the editor closes, so the client has to reconnect. To keep one session through editor restarts, put the package's `proxy` command in between: [🔌 Connecting Clients](Connecting-Clients#keep-the-session-across-editor-restarts).
 
 ### Route B · stdio
 

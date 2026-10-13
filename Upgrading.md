@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/headers/Upgrading.svg" alt="Help · Upgrading: from 0.5.x to one tool" width="100%"></p>
 
-Moving from 0.5.x to the 0.6 line. Your old action names keep working, but they now go through a single tool.
+Moving from 0.5.x to the 0.6 line, where your old action names keep working but go through a single tool. Already on a 0.6 beta? [Skip to the plugin rename](#from-mcp-automation-bridge-to-enginewire).
 
 <table>
 <tr>
@@ -29,7 +29,7 @@ The full list of changes is in the [changelog](https://github.com/ChiR24/Unreal_
 
 ## Checklist
 
-- [ ] **Update the plugin.** Close the editor, replace `Plugins/McpAutomationBridge/` with the 0.6 version, reopen and let it rebuild ([📦 Installation](Installation#updating)).
+- [ ] **Update the plugin.** Close the editor, replace `Plugins/McpAutomationBridge/` with the 0.6 plugin, reopen and let it rebuild ([📦 Installation](Installation#updating)). From the `dev` branch it is `Plugins/EngineWire/`: follow [the rename steps](#from-mcp-automation-bridge-to-enginewire).
 - [ ] **Update the server, or drop it.** On the stdio route, change the package in your client config to `unreal-engine-mcp-server@beta`, or to the exact version of your plugin. The native HTTP route needs no Node.js at all ([🔌 Connecting Clients](Connecting-Clients)).
 - [ ] **Check Node.js.** The stdio server needs 20.19 or later; Node 18 is no longer supported.
 - [ ] **Remove settings that no longer exist** ([table below](#settings-that-no-longer-exist)). They're ignored, so nothing breaks, but they mislead the next reader.
@@ -92,7 +92,8 @@ An unknown tool name gets `nextCall: { "operation": "search" }`, and a known too
 | | 0.5.x | 0.6 |
 | :---: | --- | --- |
 | 🧾 | Unknown or misspelled parameters were often ignored | Refused with `UNDECLARED_PARAMETER`, listing the allowed names. Names must match `describe` exactly. |
-| ✋ | Deletes ran on request | 62 capabilities need a `consent` grant in the call ([🔐 Security](Security#consent)) |
+| ✋ | Deletes ran on request | 64 capabilities need a `consent` grant in the call ([🔐 Security](Security#consent)) |
+| ⏳ | A long call ran until the client gave up, and its result was lost | A call still running after 27 seconds answers with a task, and `get_task_result` reads its result later ([🧭 Long calls](Using-the-Gateway#long-calls)) |
 | 🗂️ | Hundreds of separate actions | Related actions are folded into families with a selector (`kind`, `edit`, …). Old names still resolve and fill in the selector for you ([🧰 Tools Reference](Tools-Reference#folded-families)). |
 | 🎯 | Some actions reported success without doing the work | Those actions were fixed or removed. A removed action answers `UNKNOWN_ACTION` with a suggestion. |
 | 📋 | Partial work could report success | Partial results are failures that list what happened (`DELETE_PARTIAL`, `PARTIAL_FAILURE`). `spawn` with a missing mesh fails with `MESH_NOT_FOUND` instead of spawning an empty actor. |
@@ -107,12 +108,33 @@ Individual parameter renames (for example `sublevelPath` to `subLevelPath` on `m
 | `MCP_GATEWAY_MODE` (env) | 0.6.0-beta-a | The gateway is permanent |
 | **Enable Native Gateway** (`bEnableNativeGateway`) | 0.6.0-beta-a | Same |
 | `WASM_ENABLED` (env) | 0.5.19 | WebAssembly support was removed |
-| `ASSET_LIST_TTL_MS`, `MCP_DEFAULT_CATEGORIES`, `MCP_ROUTE_STDOUT_LOGS` (env) | after 0.6.0-beta-b | Logs always go to stderr; all tool categories start enabled |
-| `MCP_METRICS_PORT` and the Prometheus endpoint | after 0.6.0-beta-b | Diagnostics are in the `ue://health` resource |
-| `MCP_AUTOMATION_CLIENT_MODE`, `MCP_AUTOMATION_WS_PORTS`, `MCP_AUTOMATION_SERVER_LEGACY`, `MCP_AUTOMATION_MAX_AUTOMATION_REQUESTS_PER_MINUTE` (env) | after 0.6.0-beta-b | The plugin always listens; the stdio server always dials it |
-| Plugin: `LogVerbosity`, `bApplyLogVerbosityToAll`, `bEnableSocketTelemetry`, `HeartbeatIntervalMs`, `EndpointUrl`, `ClientPort` | after 0.6.0-beta-b | The plugin's WebSocket client mode is gone |
+| `ASSET_LIST_TTL_MS`, `MCP_DEFAULT_CATEGORIES`, `MCP_ROUTE_STDOUT_LOGS` (env) | 0.6.0-beta-c | Logs always go to stderr; all tool categories start enabled |
+| `MCP_METRICS_PORT` and the Prometheus endpoint | 0.6.0-beta-c | Diagnostics are in the `ue://health` resource |
+| `MCP_AUTOMATION_CLIENT_MODE`, `MCP_AUTOMATION_WS_PORTS`, `MCP_AUTOMATION_SERVER_LEGACY`, `MCP_AUTOMATION_MAX_AUTOMATION_REQUESTS_PER_MINUTE` (env) | 0.6.0-beta-c | The plugin always listens; the stdio server always dials it |
+| Plugin: `LogVerbosity`, `bApplyLogVerbosityToAll`, `bEnableSocketTelemetry`, `HeartbeatIntervalMs`, `EndpointUrl`, `ClientPort` | 0.6.0-beta-c | The plugin's WebSocket client mode is gone |
 
-*"After 0.6.0-beta-b"* means the change is on the `dev` branch and ships in the next release.
+## From MCP Automation Bridge to EngineWire
+
+On the `dev` branch the editor plugin is called **EngineWire**; it was MCP Automation Bridge. Releases up to `0.6.0-beta-e` still use the old name. Only the plugin's own names changed:
+
+| | Before | Now |
+| --- | --- | --- |
+| **Folder** | `Plugins/McpAutomationBridge/` with `McpAutomationBridge.uplugin` | `Plugins/EngineWire/` with `EngineWire.uplugin` |
+| **Release archive** | `McpAutomationBridge-plugin-<version>.zip` | `EngineWire-plugin-<version>.zip` |
+| **Settings page** | **Project Settings › Plugins › MCP Automation Bridge** | **Project Settings › Plugins › EngineWire** |
+| **ini section** | `[/Script/McpAutomationBridge.McpAutomationBridgeSettings]` | `[/Script/EngineWire.EngineWireSettings]` |
+| **Modules and logs** | `McpAutomationBridge`, `McpAutomationBridgeFab`; `LogMcpAutomationBridgeSubsystem` | `EngineWire`, `EngineWireFab`; `LogEngineWireSubsystem` |
+
+**Unchanged:** the `unreal` tool and every capability, the npm package `unreal-engine-mcp-server`, the MCP Registry entry, the `MCP_AUTOMATION_*` environment variables, the ports, and the capability token in `Saved/MCP/`. Clients need no change.
+
+1. Close the editor.
+2. Delete `Plugins/McpAutomationBridge/` and put `Plugins/EngineWire/` in its place. A clone referenced through `AdditionalPluginDirectories` picks up the new folder with `git pull`; the sync script now copies `EngineWire`, so delete the old copy yourself.
+3. If your `.uproject` lists the plugin under `"Plugins"`, rename that entry's `"Name"` from `McpAutomationBridge` to `EngineWire`.
+4. In `Config/DefaultGame.ini`, rename the section header to `[/Script/EngineWire.EngineWireSettings]`. Until you do, the old section keeps working: the plugin, and the stdio server's port lookup, read it while the new section is empty.
+5. Open the project and let it build. On the stdio route, use the npm version that matches the plugin.
+
+> [!WARNING]
+> Don't keep both folders. Two copies of the plugin would both start listeners on the same ports.
 
 ## Ports and defaults
 

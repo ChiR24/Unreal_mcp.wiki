@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://github.com/ChiR24/Unreal_mcp/wiki/assets/banner.svg" alt="Unreal Engine MCP Server: let any AI assistant work inside the Unreal Editor" width="100%">
+  <img src="https://github.com/ChiR24/Unreal_mcp/wiki/assets/banner.svg" alt="EngineWire: let any AI assistant work inside the Unreal Editor" width="100%">
 </p>
 
 <p align="center">
@@ -11,8 +11,8 @@
 </p>
 
 <p align="center">
-  Connect <b>Claude</b>, <b>Cursor</b>, <b>VS Code</b> or any other <a href="https://modelcontextprotocol.io">MCP</a> client to a running Unreal Editor,<br>
-  and let it build levels, Blueprints, UI, materials, effects and more.
+  <b>EngineWire</b> connects <b>Claude</b>, <b>Cursor</b>, <b>VS Code</b> or any other <a href="https://modelcontextprotocol.io">MCP</a> client to a running Unreal Editor,<br>
+  and lets it build levels, Blueprints, UI, materials, effects and more.
 </p>
 
 <p align="center">
@@ -75,7 +75,7 @@ Run Play-In-Editor with synthetic input, take screenshots the model can see, rea
 </tr>
 </table>
 
-Nearly 400 capabilities in all. The assistant finds them by searching in plain words, so nobody has to learn their names.
+Over 400 capabilities in all. The assistant finds them by searching in plain words, so nobody has to learn their names.
 
 ## 🧭 How it works
 
@@ -84,7 +84,7 @@ flowchart TB
     client["AI client<br/>Claude Code · Cursor · VS Code · …"]
     node["unreal-engine-mcp-server<br/>Node.js, optional"]
     subgraph ue["Unreal Editor"]
-        plugin["MCP Automation Bridge<br/>editor plugin"]
+        plugin["EngineWire<br/>editor plugin"]
         apis["Editor APIs<br/>game thread"]
         plugin --> apis
     end
@@ -100,8 +100,8 @@ flowchart TB
     style ue fill:#8b949e1f,stroke:#8b949e
 ```
 
-- **One plugin does the work.** The editor-only C++ plugin, *MCP Automation Bridge*, runs every request on the editor's game thread.
-- **Two ways in.** Clients reach it either over HTTP served by the plugin itself (no Node.js), or over stdio through the small Node.js server. Both expose the same single tool, `unreal`.
+- **One plugin does the work.** The editor-only C++ plugin, *EngineWire*, runs every request on the editor's game thread.
+- **Two ways in.** Clients reach it either over HTTP served by the plugin itself (no Node.js), or over stdio through the small Node.js server. Both expose the same single tool, `unreal`. The package's `proxy` command keeps an HTTP client's session alive across editor restarts.
 - **Safe by default.** Everything listens on `127.0.0.1` and needs your project's capability token. Deletes need a consent grant in every call. See [🔐 Security](Security).
 
 ## 🗺️ Find your way
@@ -177,7 +177,7 @@ Short answers to common questions.
 <td width="33%" valign="top">
 
 **[⬆️ Upgrading](Upgrading)**<br>
-Moving from 0.5.x to the single-tool gateway.
+Moving from 0.5.x to the single-tool gateway, and from MCP Automation Bridge to EngineWire.
 
 </td>
 <td width="33%" valign="top">
@@ -196,9 +196,10 @@ Build from source, run the tests, add a capability.
 | Status | Beta, on the `dev` branch (the repository's default) | Previous stable release |
 | npm | `unreal-engine-mcp-server@beta` | `unreal-engine-mcp-server` (`latest`) |
 | What the client sees | One tool, `unreal`, with `search` · `describe` · `execute` · `configure` | 23 separate tools (`manage_asset`, `control_actor`, …) |
+| Editor plugin | **EngineWire** on `dev`; releases up to 0.6.0-beta-e ship it as `McpAutomationBridge` | `McpAutomationBridge` |
 
 > [!NOTE]
-> Coming from 0.5.x? Direct calls to the old tool names now go through the `unreal` tool. [⬆️ Upgrading](Upgrading) walks through the change.
+> Coming from 0.5.x? Direct calls to the old tool names now go through the `unreal` tool. Already on a 0.6 beta? The plugin was renamed from MCP Automation Bridge to EngineWire. [⬆️ Upgrading](Upgrading) walks through both.
 
 ## 🤝 Community
 

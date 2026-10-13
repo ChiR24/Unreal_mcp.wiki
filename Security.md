@@ -10,9 +10,9 @@ This server lets a program drive your editor: create, change and delete assets, 
 | :---: | --- | --- |
 | 🏠 | **Network** | Both routes listen on `127.0.0.1` only. The WebSocket listener is on `8090` and `8091`; the native HTTP server is off, and uses port `3000` when on. |
 | 🔑 | **Capability token** | Required on both routes |
-| ✋ | **Consent** | Required in every call to 62 capabilities: all deletes, plus some other writes |
+| ✋ | **Consent** | Required in every call to 64 capabilities: all deletes, plus some other writes |
 | ⌨️ | **Console commands** | Filtered: no command chaining, no quit or crash commands |
-| 📁 | **Asset paths** | `/Game`, `/Engine`, `/Script`, `/Temp`, `/Niagara`, plus any you add |
+| 📁 | **Asset paths** | `/Game`, `/Engine`, `/Script`, `/Temp`, `/Niagara`, the content mounts the editor reports (plugin and Fab content), plus any you add |
 | 🛡️ | **The plugin's own settings** | Out of reach: automation can't read or change them, so an assistant can't lift its own limits |
 
 ## How a request is checked
@@ -107,7 +107,7 @@ Typical uses: a read-only token for an assistant that should only look, a token 
 
 ## Consent
 
-62 capabilities declare a consent mode: `explicit`, or `elevated` for the most destructive, such as bulk deletes. A call to one of them must carry a grant that names that capability:
+64 capabilities declare a consent mode: `explicit`, or `elevated` for the most destructive, such as bulk deletes. A call to one of them must carry a grant that names that capability:
 
 ```json
 "consent": { "capability": "control_actor.delete", "acknowledge": "explicit", "nonce": "62A12661-4F6A-1C97-339E-69921EE9E2A7" }
@@ -127,9 +127,10 @@ Typical uses: a read-only token for an assistant that should only look, a token 
 
 | Safeguard | What it does |
 | --- | --- |
-| 📁 **Paths** | Asset paths must fall under `/Game`, `/Engine`, `/Script`, `/Temp` or `/Niagara`, plus the prefixes in `MCP_ADDITIONAL_PATH_PREFIXES`. `/Content/...` maps to `/Game/...`. File-system paths are checked for traversal and symbolic links, once when accepted and again just before use. |
+| 📁 **Paths** | Asset paths must fall under `/Game`, `/Engine`, `/Script`, `/Temp` or `/Niagara`, a content mount the connected editor reports (a plugin's content or a Fab pack), or a prefix in `MCP_ADDITIONAL_PATH_PREFIXES`. Arguments the server treats as files (`filePath`, `outputPath` and a few others) never use the reported mounts. `/Content/...` maps to `/Game/...`. File-system paths are checked for traversal and symbolic links, once when accepted and again just before use. |
 | ⌨️ **Console commands** | Command chaining (`;`, `&&`, `\|\|`, `\|`, backticks, newlines) is refused, as are commands that quit or crash the editor (`quit`, `exit`, `shutdown`, `crash`, `gpucrash`, …) and attempts to reach Python or a shell through the console. |
 | 🐍 **Python** | `system_control.execute_python` exists. It needs `Write` scope and explicit consent per call, and scripts are limited to 1 MB. Anything that can run Python can do anything the editor can, so treat that consent as a real decision. |
+| 🧰 **Epic's editor toolsets** (UE 5.8) | `control_editor.call_editor_tool` runs a tool from Epic's Toolset Registry behind the same scopes. A tool named for deleting or resetting is refused with `DESTRUCTIVE_EDITOR_TOOL` and runs only through `call_editor_tool_destructive` (`Destructive` scope, elevated consent). A tool that would run scripts or console code, and every tool of `ConfigSettingsToolset`, which can write any settings section including this plugin's, is never called (`EDITOR_TOOL_BLOCKED`). |
 | 🚦 **Rate limits** | Native HTTP allows 16 sessions and 32 connections, and per session 600 requests and 120 tool calls a minute. The WebSocket listener has optional per-client message limits (off by default). |
 
 ## Refusal codes

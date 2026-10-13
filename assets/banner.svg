@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="t d">
-  <title id="t">Unreal Engine MCP Server</title>
-  <desc id="d">Let any AI assistant work inside the Unreal Editor. A Blueprint-style graph wires an AI assistant through the unreal tool into the Unreal Editor.</desc>
+  <title id="t">EngineWire</title>
+  <desc id="d">EngineWire: let any AI assistant work inside the Unreal Editor. A Blueprint-style graph wires an AI assistant through the unreal tool into the Unreal Editor.</desc>
   <defs>
     <style>
       text { font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; }
       .kicker { font-size: 13px; font-weight: 600; letter-spacing: 2.4px; fill: #8b949e; }
-      .title { font-size: 56px; font-weight: 700; fill: #f0f6fc; }
+      .title { font-size: 78px; letter-spacing: -1px; font-weight: 700; fill: #f0f6fc; }
       .tag { font-size: 21px; fill: #c9d1d9; }
       .chip { font-size: 15px; font-weight: 600; fill: #e6edf3; }
       .nodeTitle { font-size: 14px; font-weight: 700; fill: #ffffff; }
@@ -87,9 +87,8 @@
 
     <!-- Text block -->
     <text class="kicker" x="64" y="74">MODEL CONTEXT PROTOCOL · UNREAL ENGINE 5</text>
-    <text class="title" x="62" y="134">Unreal Engine</text>
-    <text class="title" x="62" y="194" fill="url(#accent)" style="fill: url(#accent)">MCP Server</text>
-    <text class="tag" x="64" y="234">Let any AI assistant work inside the Unreal Editor.</text>
+    <text class="title" x="60" y="166">Engine<tspan fill="url(#accent)" style="fill: url(#accent)">Wire</tspan></text>
+    <text class="tag" x="64" y="220">Let any AI assistant work inside the Unreal Editor.</text>
 
     <g transform="translate(64 254)">
       <rect width="132" height="34" rx="17" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.14"/>
@@ -97,7 +96,7 @@
       <rect x="144" width="206" height="34" rx="17" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.14"/>
       <text class="chip" x="247" y="22.5" text-anchor="middle">Native HTTP or stdio</text>
       <rect x="362" width="272" height="34" rx="17" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.14"/>
-      <text class="chip" x="498" y="22.5" text-anchor="middle">One tool · ~400 capabilities</text>
+      <text class="chip" x="498" y="22.5" text-anchor="middle">One tool · 400+ capabilities</text>
     </g>
   </g>
 </svg>

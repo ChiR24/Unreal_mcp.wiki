@@ -9,7 +9,16 @@ Short answers. Click a question to open it.
 
 <br>
 
-The [Model Context Protocol](https://modelcontextprotocol.io) is an open standard that lets AI applications use external tools. This project is an MCP server for the Unreal Editor, so any MCP client can use it.
+The [Model Context Protocol](https://modelcontextprotocol.io) is an open standard that lets AI applications use external tools. EngineWire is an MCP server for the Unreal Editor, so any MCP client can use it.
+
+</details>
+
+<details>
+<summary><b>What is EngineWire, and what happened to MCP Automation Bridge?</b></summary>
+
+<br>
+
+EngineWire is the editor plugin's name since its rename on the `dev` branch; it used to be MCP Automation Bridge. Releases up to `0.6.0-beta-e` still ship the old name. The npm package (`unreal-engine-mcp-server`), the MCP Registry entry, the `unreal` tool, the `MCP_AUTOMATION_*` variables and your capability token didn't change. [⬆️ Upgrading](Upgrading#from-mcp-automation-bridge-to-enginewire) has the steps.
 
 </details>
 
@@ -36,7 +45,7 @@ Any model your client runs that can call tools. The single-tool design is meant 
 
 <br>
 
-Listing about 400 actions, each with a full schema, would use up much of a model's context before it did anything, and would push many clients past their tool limits. With one tool, the model searches, loads the one contract it needs, and runs it. See [🧭 Using the Gateway](Using-the-Gateway).
+Listing over 400 capabilities, each with a full schema, would use up much of a model's context before it did anything, and would push many clients past their tool limits. With one tool, the model searches, loads the one contract it needs, and runs it. See [🧭 Using the Gateway](Using-the-Gateway).
 
 </details>
 
@@ -101,7 +110,16 @@ Only for the stdio route. The native HTTP route runs entirely inside the editor.
 
 <br>
 
-Yes. They are released together under the same number (for example `0.6.0-beta-b`), and the stdio route expects matching versions. The plugin's version is in **Edit › Plugins** and in `McpAutomationBridge.uplugin`.
+Yes. They are released together under the same number (for example `0.6.0-beta-e`), and the stdio route expects matching versions; when they differ, failed calls carry a `versionMismatch` note naming the fix. The plugin's version is in **Edit › Plugins** and in `EngineWire.uplugin`.
+
+</details>
+
+<details>
+<summary><b>My client loses the editor every time I restart it. Can that be avoided?</b></summary>
+
+<br>
+
+Yes. On the stdio route, the next call after a restart reconnects by itself. On the native HTTP route, connect through the package's `proxy` command: while the editor is down, calls answer `NOT_CONNECTED`, and the first call after it's back goes through, with no reconnect. See [🔌 Connecting Clients](Connecting-Clients#keep-the-session-across-editor-restarts).
 
 </details>
 
@@ -130,7 +148,16 @@ Yes. One editor serves up to 16 native HTTP sessions, for example Claude Code an
 
 <br>
 
-Yes, through `system_control.execute_python`, with explicit consent per call. The Python Editor Script Plugin is enabled together with the bridge. Most tasks have a dedicated capability, which is safer and returns structured results, so the assistant should prefer those.
+Yes, through `system_control.execute_python`, with explicit consent per call. The Python Editor Script Plugin is enabled together with EngineWire. Most tasks have a dedicated capability, which is safer and returns structured results, so the assistant should prefer those.
+
+</details>
+
+<details>
+<summary><b>A call answered "still running". Did it fail?</b></summary>
+
+<br>
+
+No. Any call still going after 27 seconds answers early, so your client's time limit doesn't cut it off, and the editor keeps working on it. Don't send it again: read its result with `get_task_result` and the `taskId` the answer gave. See [🧭 Using the Gateway › Long calls](Using-the-Gateway#long-calls).
 
 </details>
 

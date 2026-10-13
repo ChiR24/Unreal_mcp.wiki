@@ -40,9 +40,10 @@ sequenceDiagram
 | `tools/catalog/capabilities/records/` | **Capability records**, the contract source of truth |
 | `tools/handlers/foundation/` | The validated boundary that sends requests to the plugin |
 | `automation/` | WebSocket client: handshake, token, request tracking |
+| `proxy/` | The `proxy` command: a stdio server in front of the plugin's HTTP endpoint |
 | `resources/`, `handlers/` | MCP resources: providers and registration |
 
-**🎮 Unreal plugin**, in `plugins/McpAutomationBridge/Source/McpAutomationBridge/Private/`:
+**🎮 Unreal plugin**, in `plugins/EngineWire/Source/EngineWire/Private/`:
 
 | Folder | Holds |
 | --- | --- |
@@ -53,7 +54,7 @@ sequenceDiagram
 | `Safety/` | Wrappers for hazardous editor operations: save, load, delete |
 | `Transport/` | WebSocket listener, TLS, token auth, rate limits |
 
-The optional Fab adapter lives in `Source/McpAutomationBridgeFab/`. Also at the root: `scripts/` (generators, plugin packaging and sync, smoke test), `tests/` (unit, integration, search-ranking eval) and `docs/` (protocol, security, gateway guide, generated action reference).
+The optional Fab adapter lives in `Source/EngineWireFab/`. Also at the root: `scripts/` (generators, plugin packaging and sync, smoke test), `tests/` (unit, integration, search-ranking eval) and `docs/` (protocol, security, gateway guide, generated action reference).
 
 ## Build and run
 
@@ -135,6 +136,7 @@ flowchart LR
 - Blueprint components must be owned by SCS nodes (`SCS->CreateNode()`, then `SCS->AddNode()`).
 - No `ANY_PACKAGE`. Guard version-specific engine APIs so the plugin builds on every minor from 5.0 to 5.8.
 - At most 250 lines of code per plugin file and 25 source files per folder. Split into a subfolder before adding to a full one.
+- Keep file paths short: every file the plugin ships stays within 127 characters of the plugin folder, so the Fab package fits Fab's 170-character limit.
 - Security checks belong in the plugin. The TypeScript side may fail fast, but the plugin is the authority.
 
 </td>
@@ -152,7 +154,7 @@ flowchart LR
 ## Contributing
 
 - Keep pull requests small and focused, with a [Conventional Commits](https://www.conventionalcommits.org/) title (`feat: …`, `fix: …`, `docs: …`).
-- Add a line to `CHANGELOG.md` under `[Unreleased]` that describes the change from a user's point of view. Plugin changes also go in `plugins/McpAutomationBridge/CHANGELOG.md`.
+- Add a line to `CHANGELOG.md` under `[Unreleased]` that describes the change from a user's point of view. Plugin changes also go in `plugins/EngineWire/CHANGELOG.md`.
 - Run the checks above before pushing, plus a live test for anything that touches the editor.
 - Questions and ideas: [Discussions](https://github.com/ChiR24/Unreal_mcp/discussions). Bugs and feature requests: [Issues](https://github.com/ChiR24/Unreal_mcp/issues).
 
@@ -165,6 +167,7 @@ flowchart LR
 | [`docs/security-and-receipts.md`](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/security-and-receipts.md) | Scopes, consent, path gating, idempotency ledger, refusal codes |
 | [`docs/mcp-primitives.md`](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/mcp-primitives.md) | Resources, prompts, completions, progress |
 | [`docs/testing-guide.md`](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/testing-guide.md) | Test suites and how to add cases |
+| [`docs/editor-plugin-extension.md`](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/editor-plugin-extension.md) | Adding an editor action: record, handler, route and tests, plus the rules for plugin code |
 | `AGENTS.md` (root and per folder) | Area-by-area rules for contributors and coding agents |
 
 ---

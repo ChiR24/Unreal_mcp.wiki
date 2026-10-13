@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/headers/Installation.svg" alt="Get started · Installation: add the plugin, build once" width="100%"></p>
 
-Getting the **MCP Automation Bridge** plugin into your project and building it. Connecting an AI client comes next, in [🔌 Connecting Clients](Connecting-Clients).
+Getting the **EngineWire** plugin into your project and building it. Connecting an AI client comes next, in [🔌 Connecting Clients](Connecting-Clients).
 
 **On this page** · [Requirements](#requirements) · [Get the plugin](#get-the-plugin) · [First build](#first-build) · [Engine plugins](#engine-plugins-it-uses) · [Versions](#keep-the-server-and-the-plugin-on-the-same-version) · [Updating](#updating) · [Removing](#removing)
 
@@ -44,10 +44,13 @@ Compile once, share with a team. The only option for Blueprint-only projects.
 
 ### Option A: release archive
 
-Each [release](https://github.com/ChiR24/Unreal_mcp/releases) ships `McpAutomationBridge-plugin-<version>.zip` (and `.tar.gz`). The archive holds source only, with no `Binaries/` or `Intermediate/`.
+Each [release](https://github.com/ChiR24/Unreal_mcp/releases) ships `EngineWire-plugin-<version>.zip` (and `.tar.gz`). The archive holds source only, with no `Binaries/` or `Intermediate/`.
 
 1. For the 0.6 line, open the newest `v0.6` pre-release and download the plugin zip.
-2. Inside is `plugins/McpAutomationBridge/`. Copy that `McpAutomationBridge` folder to `<YourProject>/Plugins/McpAutomationBridge/`.
+2. Inside is `plugins/EngineWire/`. Copy that `EngineWire` folder to `<YourProject>/Plugins/EngineWire/`.
+
+> [!NOTE]
+> Releases up to `0.6.0-beta-e` name the plugin `McpAutomationBridge`: the archive is `McpAutomationBridge-plugin-<version>.zip` and the folder `McpAutomationBridge`. The rename to EngineWire is on the `dev` branch. Already have the old folder? [⬆️ Upgrading](Upgrading#from-mcp-automation-bridge-to-enginewire) covers the switch.
 
 > [!TIP]
 > On 0.5.30 instead? Take the `v0.5.30` release and follow its own README. This wiki describes 0.6.
@@ -85,7 +88,7 @@ On a machine with the engine and a compiler, build the plugin once:
 node scripts/package-plugin.mjs "C:/Program Files/Epic Games/UE_5.7"
 ```
 
-The script runs RunUAT `BuildPlugin` and writes `build/McpAutomationBridge-v<version>-UE5.7-<Platform>.zip` plus a SHA-256 manifest. Unzip it into `<YourProject>/Plugins/` on each target machine. No compiler is needed there.
+The script runs RunUAT `BuildPlugin` and writes `build/EngineWire-v<version>-UE5.7-<Platform>.zip` plus a SHA-256 manifest. Unzip it into `<YourProject>/Plugins/` on each target machine. No compiler is needed there.
 
 > [!WARNING]
 > Binaries only work with the engine minor and platform they were built for. A 5.7 Win64 build won't load in 5.6, in 5.8, or on macOS.
@@ -99,16 +102,16 @@ Open the `.uproject`. Unreal sees the new plugin source and asks to rebuild the 
 | You see | Do this |
 | --- | --- |
 | *"Missing Modules … Engine modules cannot be compiled at runtime. Please build through your IDE."* | Generate project files (right-click the `.uproject` › **Generate Visual Studio project files**, or your IDE's equivalent), build the `Editor` target once, then reopen the project |
-| *"Plugin 'McpAutomationBridge' failed to load"* on the very first open | Close the editor and open the project again. It loads once the build has finished. |
+| *"Plugin 'EngineWire' failed to load"* on the very first open | Close the editor and open the project again. It loads once the build has finished. |
 | No code target to compile into | The project is Blueprint-only. Add a class through **Tools › New C++ Class**, or use [prebuilt binaries](#option-c-prebuilt-binaries). |
 
 **✅ Checkpoint:** the status bar at the bottom-right of the level editor shows **`MCP off`**, or **`MCP :3000 (0)`** once the native HTTP server is on. Clicking it opens the plugin settings.
 
 ## Engine plugins it uses
 
-The bridge declares its engine-plugin dependencies in its `.uplugin`, so Unreal enables them together with it. You normally don't enable anything by hand.
+EngineWire declares its engine-plugin dependencies in its `.uplugin`, so Unreal enables them together with it. You normally don't enable anything by hand.
 
-**Always on with the bridge:** Python Editor Script Plugin · Editor Scripting Utilities · Niagara · Gameplay Abilities · Smart Objects
+**Always on with EngineWire:** Python Editor Script Plugin · Editor Scripting Utilities · Niagara · Gameplay Abilities · Smart Objects
 
 **Optional: used when present, skipped when not:**
 
@@ -119,37 +122,37 @@ The bridge declares its engine-plugin dependencies in its `.uplugin`, so Unreal 
 | Chaos Vehicles, Chaos Cloth | 🚗 Vehicles and cloth (`animation_physics`) |
 | Niagara Editor | ✨ Niagara system and emitter authoring (`manage_effect`) |
 | Behavior Tree Editor, Environment Query Editor, StateTree, Mass Gameplay | 🧠 Behavior Trees, EQS, State Trees (`manage_ai`) |
-| Geometry Scripting, Geometry Processing, Procedural Mesh Component | 🔷 Procedural meshes (`manage_geometry`) |
+| Geometry Scripting, Geometry Processing, Mesh Modeling Toolset, Procedural Mesh Component | 🔷 Procedural meshes (`manage_geometry`). Catmull-Clark, Loop and bilinear subdivision need Mesh Modeling Toolset. |
 | PCG | 🌲 PCG graphs (`manage_pcg`). Compiled in only when your project itself enables the PCG plugin. |
 | MetaSound, Synthesis | 🔊 MetaSound authoring (`manage_audio`) |
 | Enhanced Input | 🎮 Input actions and mapping contexts (`manage_networking`) |
 | Online Subsystem, Online Subsystem Utils | 🌐 Sessions and LAN play (`manage_networking`) |
 | Interchange, Interchange OpenUSD | 📥 Asset import and export |
 | Data Validation, StructUtils | ✔️ Validation and struct helpers |
-| Fab, Bridge | 🛒 Fab asset library access (optional module `McpAutomationBridgeFab`) |
+| Fab, Bridge | 🛒 Fab asset library access (optional module `EngineWireFab`) |
 
 `search` and `describe` list the engine plugins a capability needs under `availability.requiredPlugins`. If one of them is missing, that capability returns an error and everything else keeps working.
 
 ## Keep the server and the plugin on the same version
 
 > [!IMPORTANT]
-> On the stdio route, the Node.js package and the plugin must come from the same release: `unreal-engine-mcp-server@0.6.0-beta-b` with plugin `0.6.0-beta-b`, and so on. The native HTTP route has no second component to keep in step.
+> On the stdio route, the Node.js package and the plugin must come from the same release: `unreal-engine-mcp-server@0.6.0-beta-e` with plugin `0.6.0-beta-e`, and so on. The native HTTP route has no second component to keep in step; the `proxy` command only forwards, so it has none either.
 
-The plugin's version is shown in **Edit › Plugins** and in its `.uplugin` (`VersionName`).
+The plugin's version is shown in **Edit › Plugins** and in `EngineWire.uplugin` (`VersionName`). When the two differ, the stdio server says so: it logs a warning, and every failed `execute` carries `versionMismatch`, with both versions, the release page of the matching plugin, and the `npx -y unreal-engine-mcp-server@<plugin version>` pin that matches the server to the plugin instead.
 
 ## Updating
 
 1. Close the editor.
-2. Replace `<YourProject>/Plugins/McpAutomationBridge/` with the new version, or `git pull` if you referenced a clone.
+2. Replace `<YourProject>/Plugins/EngineWire/` with the new version, or `git pull` if you referenced a clone.
 3. Optionally delete the plugin's `Binaries/` and `Intermediate/` folders to force a clean build.
 4. Open the project and let it rebuild. On the stdio route, update the npm version in your client config too.
 
-Your settings (in `Config/DefaultGame.ini`) and capability token (in `Saved/MCP/`) survive updates.
+Your settings (in `Config/DefaultGame.ini`) and capability token (in `Saved/MCP/`) survive updates. Updating from a `McpAutomationBridge` folder takes two extra steps: [⬆️ Upgrading](Upgrading#from-mcp-automation-bridge-to-enginewire).
 
 ## Removing
 
-1. Delete `<YourProject>/Plugins/McpAutomationBridge/`.
-2. Remove the `[/Script/McpAutomationBridge.McpAutomationBridgeSettings]` section from `Config/DefaultGame.ini`.
+1. Delete `<YourProject>/Plugins/EngineWire/`.
+2. Remove the `[/Script/EngineWire.EngineWireSettings]` section from `Config/DefaultGame.ini`, and an old `[/Script/McpAutomationBridge.McpAutomationBridgeSettings]` section if there is one.
 3. Delete `Saved/MCP/` if you want the token gone too.
 4. Remove the server entry from your MCP clients.
 

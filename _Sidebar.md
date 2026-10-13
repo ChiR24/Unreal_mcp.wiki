@@ -17,7 +17,7 @@
 **Help**<br>
 🩺 [Troubleshooting](Troubleshooting)<br>
 💬 [FAQ](FAQ)<br>
-⬆️ [Upgrading from 0.5.x](Upgrading)
+⬆️ [Upgrading](Upgrading)
 
 **Contribute**<br>
 🛠️ [Development](Development)

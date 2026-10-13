@@ -19,7 +19,8 @@ flowchart LR
 | **Node.js** | ❌ Not needed | ✅ 20.19 or later |
 | **Capability token** | You put it in the `X-MCP-Capability-Token` header | Read from the project automatically, given `UE_PROJECT_PATH` |
 | **Several clients at once** | ✅ Up to 16 sessions | Each client runs its own server process |
-| **Editor must be running when the client starts** | ✅ Yes: the server lives in the editor | ❌ No: the server connects on the first call |
+| **Editor must be running when the client starts** | ✅ Yes: the server lives in the editor. Not with the [proxy](#keep-the-session-across-editor-restarts). | ❌ No: the server connects on the first call |
+| **After an editor restart** | The client reconnects by hand, unless it goes through the [proxy](#keep-the-session-across-editor-restarts) | The next call reconnects by itself |
 
 The plugin must already be installed: [📦 Installation](Installation).
 
@@ -27,7 +28,7 @@ The plugin must already be installed: [📦 Installation](Installation).
 
 ### 1. Switch it on
 
-In **Edit › Project Settings › Plugins › MCP Automation Bridge › Native MCP**:
+In **Edit › Project Settings › Plugins › EngineWire › Native MCP** (on releases up to 0.6.0-beta-e, **Plugins › MCP Automation Bridge**):
 
 - tick **Enable Native MCP Server** (it's off by default);
 - leave **Native MCP Port** at `3000` unless something else uses it.
@@ -75,7 +76,7 @@ Or commit a project-scoped `.mcp.json` that reads the token from an environment 
 }
 ```
 
-Long editor operations (lighting builds, imports, packaging) can outlast the client's limit per tool call. Raise it with the `MCP_TOOL_TIMEOUT` environment variable (milliseconds).
+A call still running after 27 seconds answers anyway, with a `taskId` to read its result once the editor is done ([long calls](Using-the-Gateway#long-calls)), so a client limit per tool call of 30 seconds or more is enough. In Claude Code that limit is the `MCP_TOOL_TIMEOUT` environment variable (milliseconds).
 
 </details>
 
@@ -149,6 +150,37 @@ LogMcpNativeTransport: Received notification: notifications/initialized
 LogMcpNativeTransport: tools/call: control_editor [play] (RequestId=DF2B071B48E19342B5BC1D92188B5605)
 LogMcpNativeTransport: tools/call completed: DF2B071B48E19342B5BC1D92188B5605 (tool=control_editor, success=true)
 ```
+
+### Keep the session across editor restarts
+
+A client connected straight to `/mcp` loses its session whenever the editor closes or crashes, and has to reconnect by hand (in Claude Code, through `/mcp`). The package's **`proxy`** command sits in between: your client launches it over stdio, and it forwards everything to the plugin's endpoint. It needs Node.js 20.19 or later.
+
+```json
+{
+  "mcpServers": {
+    "unreal-engine": {
+      "command": "npx",
+      "args": ["-y", "unreal-engine-mcp-server@beta", "proxy"],
+      "env": {
+        "UE_PROJECT_PATH": "C:/Path/To/MyGame"
+      }
+    }
+  }
+}
+```
+
+For Claude Code: `claude mcp add unreal-engine --env UE_PROJECT_PATH=C:/Path/To/MyGame -- npx -y unreal-engine-mcp-server@beta proxy`.
+
+- **Editor down:** every call answers `NOT_CONNECTED` instead of failing the connection, and the client stays connected.
+- **Editor back:** the next call opens a new session with the editor and runs. After an editor restart, the call that finds the old session gone is sent again once, on the new one.
+- **Tool list:** the proxy keeps the editor's last tool list and instructions in a cache file, so a client that starts before the editor still sees the real `unreal` tool.
+- **Token:** found the same way as on Route B: `MCP_AUTOMATION_CAPABILITY_TOKEN`, else the token file of the project in `UE_PROJECT_PATH`. It travels in the `X-MCP-Capability-Token` header.
+- **Progress** notifications from the editor are relayed as they arrive.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `UNREAL_MCP_URL` | `http://127.0.0.1:3000/mcp` | The endpoint to forward to. Change the port when **Native MCP Port** or `MCP_NATIVE_PORT` does. |
+| `UNREAL_MCP_PROXY_CACHE` | `unreal-mcp/proxy-<port>.json` in your user cache folder (`%LOCALAPPDATA%` on Windows, `$XDG_CACHE_HOME` or `~/.cache` elsewhere) | Where the tool list and instructions are kept |
 
 ## Route B: stdio through Node.js
 

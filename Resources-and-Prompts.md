@@ -87,7 +87,12 @@ Every read is capped at 64 KiB, and paths are normalized and redacted.
 
 ## Progress
 
-Send `_meta.progressToken` with a `tools/call`, and you receive `notifications/progress` for that call, driven by the editor's own progress events (imports, builds, renders). The token is echoed exactly as you sent it; without a token, no progress is sent. On the stdio route, progress also extends the call's deadline, 30 seconds at a time.
+Send `_meta.progressToken` with a `tools/call`, and you receive `notifications/progress` for that call, driven by the editor's own progress events (imports, builds, renders). The token is echoed exactly as you sent it.
+
+- **stdio:** a call without a token gets no progress. Progress also extends the call's deadline, 30 seconds at a time.
+- **Native HTTP:** progress is sent either way, under the server's own request id when you sent no token. A call that has gone 8 seconds without any also gets a note naming what the editor is busy with.
+
+A call still running after 27 seconds answers with a task instead: [🧭 Using the Gateway › Long calls](Using-the-Gateway#long-calls).
 
 ## Cancellation
 
@@ -104,10 +109,12 @@ A session can only cancel its own requests.
 
 | Route | Supported versions |
 | --- | --- |
-| 🌐 Native HTTP | `2025-11-25` (latest) · `2025-06-18` · `2025-03-26` |
+| 🌐 Native HTTP, and the `proxy` command in front of it | `2025-11-25` (latest) · `2025-06-18` · `2025-03-26` |
 | 🧩 stdio | The same three, plus the older `2024-11-05` and `2024-10-07` |
 
 Both negotiate the highest version the client and server share. On the native route, a request that leaves out the `MCP-Protocol-Version` header uses the session's negotiated version, and a request that names an unsupported version is refused with HTTP 400. A client stuck on a 2024 protocol version should use the stdio route.
+
+Both routes also answer `server/discover`, the discovery method of the newer `2026-07-28` revision, without a session: it lists the versions above, the capabilities, the instructions and the server's identity. That revision itself isn't served, so a client on it falls back to `initialize`.
 
 ---
 

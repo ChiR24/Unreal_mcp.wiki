@@ -34,9 +34,9 @@ Enable or disable groups of internal tools. Never touches the editor.
 Your assistant drives all of this by itself; the tool description and the server's instructions tell it the order. This page is for understanding what it does, writing better prompts, debugging a failed call, or building your own client.
 
 > [!NOTE]
-> The replies on this page are real, trimmed for length, taken from the **native HTTP** route. The stdio route carries the same information with a few differences in field names and browsing; they are listed in [Differences between the routes](#differences-between-the-routes).
+> The replies on this page follow the **native HTTP** route, trimmed for length. The stdio route carries the same information with a few differences in field names and browsing; they are listed in [Differences between the routes](#differences-between-the-routes).
 
-**On this page** · [Workflow](#the-workflow) · [search](#search) · [describe](#describe) · [execute](#execute) · [configure](#configure) · [Errors](#when-a-call-fails) · [Old direct calls](#old-direct-tool-calls) · [Route differences](#differences-between-the-routes) · [Tips](#getting-good-results)
+**On this page** · [Workflow](#the-workflow) · [search](#search) · [describe](#describe) · [execute](#execute) · [Long calls](#long-calls) · [configure](#configure) · [Errors](#when-a-call-fails) · [Old direct calls](#old-direct-tool-calls) · [Route differences](#differences-between-the-routes) · [Tips](#getting-good-results)
 
 ## The workflow
 
@@ -76,27 +76,21 @@ sequenceDiagram
 {
   "success": true,
   "operation": "search",
-  "query": "spawn actor",
-  "catalogRevision": "fbe48b864b6054b5",
-  "total": 95,
+  "catalogRevision": "770e7d3d428d320b",
   "hasMore": true,
   "nextCursor": "2",
   "results": [
     {
       "capability": "control_actor.spawn",
-      "parent": "control_actor",
       "domain": "actor",
       "family": "spawn",
       "effect": "write",
       "available": true,
       "summary": "Spawn an actor from a class or mesh path, or from a Blueprint, or many actors in one batch.",
-      "score": 452,
-      "matchReasons": ["id-exact", "id", "family", "domain", "topic", "summary", "parent"],
       "nextCall": { "operation": "describe", "tool": "control_actor", "action": "spawn" }
     },
     {
       "capability": "control_actor.delete",
-      "parent": "control_actor",
       "effect": "destructive",
       "summary": "Delete actors by name, or every actor carrying a tag.",
       "nextCall": { "operation": "describe", "tool": "control_actor", "action": "delete" }
@@ -107,7 +101,7 @@ sequenceDiagram
 
 </details>
 
-Each row names the capability, the internal tool it belongs to (`parent`), whether it reads, writes or destroys (`effect`), and a one-line summary.
+Each row names the capability, whether it reads, writes or destroys (`effect`), whether it can run right now (`available`), and a one-line summary. `total` counts every match; `hasMore` and `nextCursor` page through them.
 
 | Field | Use |
 | --- | --- |
@@ -146,15 +140,16 @@ Send the row's `nextCall`:
   "outputSchema": { "...": "what a successful reply contains" },
   "examples": [ { "title": "...", "input": { "...": "..." }, "output": { "...": "..." } } ],
   "policy": { "requiredScope": "write", "consent": "none", "dataAccess": "project-write" },
-  "availability": { "requiredPlugins": [], "editorStates": ["edit"] },
+  "availability": { "requiredPlugins": [], "editorStates": ["edit", "pie", "simulate"] },
   "whenToUse": ["..."],
-  "whenNotToUse": ["..."]
+  "whenNotToUse": ["..."],
+  "nextCall": { "operation": "execute", "tool": "control_actor", "action": "spawn", "capability": "control_actor.spawn", "params": {} }
 }
 ```
 
 </details>
 
-The reply is the whole contract for that one capability and nothing else: parameters, input and output schemas, a worked example, policy, availability, and when to use it or not.
+The reply is the whole contract for that one capability and nothing else: parameters, input and output schemas, a worked example, policy, availability, when to use it or not, and the `nextCall` to execute it with `params` filled in. `availability.editorStates` says where it runs: `edit` is the level editor, `pie` and `simulate` a running game.
 
 `variants` shows up when a capability is a **family**: one capability whose selector parameter picks the variant. Here `spawnKind` is `class` (the default), `blueprint` or `batch`, and `actors` is only read by the batch variant. More in [🧰 Tools Reference](Tools-Reference#folded-families).
 
@@ -194,31 +189,28 @@ The gateway checks four things before anything reaches the editor:
 | ✅ **Only declared parameters** | An unknown name is refused with `UNDECLARED_PARAMETER` and the list of allowed names. Casing matters. |
 | ✅ **Types as described** | Use the shapes `describe` lists. `control_actor.spawn` takes `location` as `[x, y, z]`, for example. |
 | ✅ **No control fields in `params`** | `action`, `subAction`, `operation` and `consent` are envelope fields, not parameters. |
-| ✅ **Name the target by `tool` + `action`** | Exactly as the search row and describe gave them. The stdio route also accepts the capability id as `"capability": "control_actor.spawn"`; sending both is fine only when they agree, otherwise the call gets `FORM_CONFLICT`. |
+| ✅ **Name the target by `tool` + `action`** | Exactly as the search row and describe gave them. Describe's `nextCall` also carries the capability id as `capability`; sending both is fine when they agree, otherwise the call gets `FORM_CONFLICT`. |
 
 ### What comes back
 
-A successful reply has `success: true`, the payload in `data` (checked against the capability's output schema), and a **receipt**:
+A successful reply has `success: true`, the payload in `data` (checked against the capability's output schema), and a **receipt** that says what the call did. Each receipt field appears only when it has something in it:
 
 | Receipt field | Meaning |
 | --- | --- |
-| `status` | `success` or `error` |
-| `capabilityId` | The capability that actually ran |
-| `changes` | What the call changed: assets, actors, levels |
+| `changes` | What the call changed, named once each: assets, actors, levels |
 | `handles` | Typed references to what it created or touched, for follow-up calls |
 | `warnings` | Things that worked but deserve a look |
-| `timingMs` | How long the editor took |
-| `validation` | Whether the reply passed the capability's output schema |
-| `liveRevisions` | Selection, level, asset-registry and package counters after the call |
-| `catalogRevision` · `capabilityRevision` · `schemaRevision` | Which contract version validated the call |
-| `correlationId` · `requestId` | For matching the call to log lines |
-| `error` | On failure: `kind`, `code`, `message`, and `pointer` for validation errors |
+| `nextCalls` | Calls worth making next, ready to send |
+| `task` | A call that is still running: its `taskId` and `state` ([Long calls](#long-calls)) |
+| `error` | On failure: what kind of error it was, beyond the reply's own `errorCode` and `message` |
+
+Replies leave out bookkeeping that only logs use (revision hashes, correlation ids, timings) and anything that repeats another field. When a call named its target differently, an alias or an old action name, the reply also names the `capability`, `tool` and `action` that ran.
 
 Replies report what actually happened. A partial result is a failure (`DELETE_PARTIAL`, `PARTIAL_FAILURE`) that lists what did and didn't happen, rather than a quiet success.
 
 ### Consent
 
-62 capabilities require a consent grant: all 29 destructive ones, plus 33 writes such as duplicating an asset. `describe` returns the exact grant, here from `{ "operation": "describe", "tool": "control_actor", "action": "delete", "param": "actorName" }`:
+64 capabilities require a consent grant: all 31 destructive ones, plus 33 writes such as duplicating an asset. `describe` returns the exact grant, here from `{ "operation": "describe", "tool": "control_actor", "action": "delete", "param": "actorName" }`:
 
 ```json
 {
@@ -254,10 +246,33 @@ Optional controls go in a top-level `options` object, never inside `params`:
 | --- | --- |
 | `idempotencyKey` | 1-128 characters. Repeating an execute with the same key and parameters returns the first receipt instead of running again, so retries are safe. |
 | `expectedCatalogRevision` | Refuse with `STALE_STATE` if the catalog changed since you read it |
-| `expectedRevisions` | `{ selection, level, assetRegistry, package }` counters from a receipt's `liveRevisions` or the `ue://state/revisions` resource. Refuse with `STALE_STATE` if any moved. |
+| `expectedRevisions` | `{ selection, level, assetRegistry, package }` counters, as the `ue://state/revisions` resource reports them. Refuse with `STALE_STATE` if any moved. |
 | `timeoutMs` | Deadline for this call, 1 to 600,000 ms |
 
 Anything else is refused with `UNSUPPORTED_OPTION`. Without `timeoutMs`, each capability gets a budget from its declared cost. [⚙️ Configuration › Timeouts](Configuration#timeouts) has the details, including the 5-minute ceiling per call.
+
+## Long calls
+
+Clients commonly give up on a tool call after 30 seconds, while a lighting build, an import or a render can take minutes. So a call that is still open after **27 seconds** answers anyway, with a success receipt whose `task` is still running:
+
+```json
+{ "success": true, "receipt": { "task": { "taskId": "num:12", "state": "running" } } }
+```
+
+- **The work goes on.** The answer doesn't stop it, and its message says not to send the call again. On the native route `state` is `queued` when the editor hasn't started the call yet, and `progress` (0 to 1) shows how far a call that reports progress has got.
+- **Read the result later** with `get_task_result`, through `configure`, once the editor is done:
+
+```json
+{ "operation": "configure", "action": "get_task_result", "params": { "taskId": "num:12" } }
+```
+
+```json
+{ "success": true, "taskId": "num:12", "state": "done", "outcome": { "success": true, "message": "Render finished" } }
+```
+
+- `outcome` is the reply the call would have given. The last 32 such calls are kept, per server (stdio) or per editor session (native); an unknown id answers `TASK_NOT_FOUND`.
+- A call sent with an `idempotencyKey` can also be sent again with the same key once it is done: it answers with the real result instead of running twice.
+- On the stdio route, a call that sets `options.timeoutMs` waits for its own deadline instead of answering at 27 seconds.
 
 ## configure
 
@@ -273,6 +288,7 @@ Anything else is refused with `UNSUPPORTED_OPTION`. Without `timeoutMs`, each ca
 | `enable_tools` · `disable_tools` | `tools`: array of internal tool names |
 | `enable_category` · `disable_category` | `category`: `core`, `world`, `gameplay`, `utility` or `all` |
 | `reset` | none. Re-enables everything. |
+| `get_task_result` | `taskId` from a call that answered "still running" ([Long calls](#long-calls)) |
 
 All 23 tools start enabled. `inspect` and `manage_tools` can't be disabled, so the `core` category can't be switched off as a whole. A disabled tool's capabilities still show up in `search`, marked unavailable, and `execute` refuses them with `TOOL_DISABLED`. On the native route, turning off **Load All Tools on Start** starts with only the `core` tools enabled.
 
@@ -306,6 +322,7 @@ Every failure carries `errorCode`, `message` and an executable `nextCall`; valid
 | 📏 | `RESULT_TOO_LARGE` | The reply would exceed 100,000 characters (6,000,000 for images) | Narrow the request with filters or limits |
 | ⚙️ | `UNSUPPORTED_OPTION` | Unknown key in `options` | Use only the four options above |
 | 🪟 | `EDITOR_BLOCKED` | The editor's game thread stalled for over 15 s, usually a modal dialog | Dismiss the dialog in the editor |
+| 🕒 | `TASK_NOT_FOUND` | `get_task_result` was given an id the server no longer keeps | Read the editor's state instead (`inspect`, `get_summary`) |
 | 🎮 | Handler codes: `ASSET_NOT_FOUND`, `MESH_NOT_FOUND`, `DELETE_PARTIAL`, … | The editor refused, or only partly did, the work | Read `message`; it names the cause |
 
 ## Old direct tool calls
@@ -330,10 +347,9 @@ Both routes serve the same catalog and enforce the same rules; they differ in a 
 
 | | 🌐 Native HTTP | 🧩 stdio |
 | --- | --- | --- |
-| **Name a capability** | `tool` + `action` | `tool` + `action`, or `capability` (the id, e.g. `control_actor.spawn`) |
+| **Name a capability** | `tool` + `action`; `tool` can also be a capability id's namespace, such as `asset` | The same, or `capability` (the id, e.g. `control_actor.spawn`), which only this route's input schema lists |
 | **`describe` with no selector** | Lists the 23 internal tools | Lists the 40 domains; `domain` and `family` then browse one level at a time |
-| **`describe` reply** | The contract | The contract, plus a `nextCall` for execute |
-| **Search row fields** | `parent`, `available`, `score`, `matchReasons` | `parentTool`, `availability`, `policy`, `runnable`, `reasons` |
+| **Search rows** | `available`; `nextCall` names `tool` + `action` | `parentTool`, `availability`, `policy`, `runnable`, `reasons`; `nextCall` names the `capability` |
 | **Consent grant** | Includes a single-use `nonce` | `capability` + `acknowledge` |
 | **Validation errors** | `pointer` | `pointer`, plus `suggestions` and `allowedParameters` |
 

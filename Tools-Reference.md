@@ -2,13 +2,13 @@
 
 What the server can do, and how it's organized. You never need this page to use it, because `search` finds capabilities from plain words. It's here to show what exists and where.
 
-The catalog holds **389 capabilities** (at the time of writing), organized three ways:
+The catalog holds **411 capabilities** (at the time of writing), organized three ways:
 
 | | Layer | Example | Used for |
 | :---: | --- | --- | --- |
 | 🧰 | **Internal tools**: 23 of them | `manage_asset`, `control_actor` | Routing requests to the plugin. Old `{tool, action}` names still resolve through them. |
 | 🗂️ | **Domains and families**: 40 domains | `actor`, `widget`, `material` | How `describe` browses the catalog |
-| 🔹 | **Capabilities**: 389 | `control_actor.spawn`, `texture.create_texture` | What you search for, describe and execute |
+| 🔹 | **Capabilities**: 411 | `control_actor.spawn`, `texture.create_texture` | What you search for, describe and execute |
 
 > [!TIP]
 > The full list, with each capability's effect, required scope and consent, is the generated **[Action Reference](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/action-reference.generated.md)**. It is rebuilt from the same records the gateway validates against, so it is never out of date.
@@ -49,14 +49,14 @@ mindmap
 
 | Tool | # | Covers | Examples |
 | --- | ---: | --- | --- |
-| `manage_asset` | 46 | Assets and folders: import, move, rename, duplicate, delete. Materials, material graphs and instances; procedural textures and render targets; data tables, structs, enums; metadata, dependencies, source control, Fab. | `import` `move` `create_material` `add_material_node` `create_material_instance` `create_data_table` `source_control_checkout` |
-| `manage_blueprint` | 28 | Blueprints, components, variables, functions, event graphs (node by node or a whole graph in one batch), compiling. UMG widgets: layout, fonts, bindings, animations, previews. | `create` `add_variable` `add_scs_component` `build_graph` `edit_graph` `compile` `create_widget_blueprint` `bind_text` `preview_widget` |
-| `control_actor` | 24 | Spawning (single or batch), transforms, attachment, components, materials, tags, collision, visibility, calling actor functions, placement audits | `spawn` `set_transform` `attach` `add_component` `set_material` `find_by_tag` `audit_placement` `call_actor_function` |
-| `control_editor` | 21 | Play-In-Editor, synthetic input, game speed, screenshots, viewport camera and view modes, bookmarks, opening assets, saving, undo and redo, editor preferences, restarting the editor | `play` `simulate_input` `set_game_speed` `screenshot` `set_camera` `open_asset` `save_all` `undo` `restart_editor` |
+| `manage_asset` | 47 | Assets and folders: import, export, move, rename, duplicate, delete. Materials, material graphs and instances; procedural textures and render targets; data tables, structs, enums; metadata, dependencies, source control, Fab. | `import` `move` `create_material` `add_material_node` `create_material_instance` `create_data_table` `source_control_checkout` |
+| `manage_blueprint` | 29 | Blueprints, components, variables, functions, event graphs (node by node or a whole graph in one batch), compiling. UMG widgets: layout, fonts, bindings, animations, previews. | `create` `add_variable` `add_scs_component` `build_graph` `edit_graph` `compile` `create_widget_blueprint` `bind_text` `preview_widget` |
+| `control_actor` | 25 | Spawning (single, batch, rows and grids), transforms, attachment, components, materials, tags, outliner folders, collision, visibility, calling actor functions, placement audits | `spawn` `set_transform` `attach` `add_component` `set_material` `find_by_tag` `audit_placement` `call_actor_function` |
+| `control_editor` | 24 | Play-In-Editor, synthetic input, game speed, screenshots, viewport camera and view modes, bookmarks, opening assets, saving, undo and redo, editor preferences, restarting the editor; Epic's editor toolsets on UE 5.8 | `play` `simulate_input` `set_game_speed` `screenshot` `set_camera` `open_asset` `save_all` `undo` `restart_editor` `call_editor_tool` |
 | `manage_level` | 17 | Create, load, save, duplicate, import and export levels; sublevels and streaming; world settings; lighting builds; validation | `load` `save` `create_level` `add_sublevel` `stream` `get_summary` `validate_level` |
-| `system_control` | 25 | Console commands, logs, project settings, plugins, profiling and Insights, scalability, builds and packaging, tests, asset validation, Python | `console_command` `read_log` `set_project_setting` `profile_performance` `run_build` `package_project` `execute_python` |
-| `inspect` | 16 | Read and write any UObject's properties; components, class info, Blueprint details, editor state, runtime reports | `inspect_object` `get_property` `set_property` `inspect_class` `get_components` `get_editor_state` |
-| `manage_tools` | 8 | Which internal tools are enabled. Reached through `configure`, not `execute`. | `get_status` `enable_tools` `disable_category` `reset` |
+| `system_control` | 29 | Console commands, logs, project settings, rendering methods, plugins, profiling and Insights, scalability, builds and packaging, tests, asset validation, new C++ classes, SaveGame slots, Python | `console_command` `read_log` `set_project_setting` `profile_performance` `run_build` `package_project` `create_cpp_class` `execute_python` |
+| `inspect` | 21 | Read and write any UObject's properties; components, class info, Blueprint details, editor state, runtime reports; what the viewport sees, as text or as id, depth and normal passes; ray traces; mesh soundness checks | `inspect_object` `get_property` `set_property` `inspect_class` `get_components` `get_editor_state` `describe_view` `raycast_world` |
+| `manage_tools` | 9 | Which internal tools are enabled, and the results of calls that answered "still running". Reached through `configure`, not `execute`. | `get_status` `enable_tools` `disable_category` `reset` `get_task_result` |
 
 ## 🌍 World
 
@@ -64,14 +64,14 @@ mindmap
 | --- | ---: | --- | --- |
 | `build_environment` | 40 | Landscapes (create, sculpt, paint, heightmaps), foliage, lights and sky, atmosphere, shadows and Lightmass, water, weather, splines, procedural terrain, scene captures | `create_landscape` `sculpt_landscape` `add_foliage` `create_light` `configure_sky_atmosphere` `create_spline_actor` `create_water_body_ocean` |
 | `manage_level_structure` | 8 | Levels and sublevels, World Partition, streaming, data layers, HLOD, level instances; volumes (trigger, blocking, physics, audio, post process, nav bounds) | `create_level` `configure_level_streaming` `create_volume` `set_volume_properties` |
-| `manage_geometry` | 15 | Geometry Script meshes: primitives, booleans, deformers, UVs, simplification, collision, LODs, Nanite and static-mesh conversion | `create_box` `boolean_union` `extrude` `bend` `auto_uv` `generate_collision` `convert_to_static_mesh` |
+| `manage_geometry` | 16 | Geometry Script meshes: primitives, SDF shapes, booleans, deformers, UVs, simplification, collision, LODs, splitting into parts, Nanite and static-mesh conversion | `create_box` `boolean_union` `extrude` `bend` `auto_uv` `generate_collision` `convert_to_static_mesh` |
 | `manage_pcg` | 3 | PCG graphs: create, add and connect nodes, configure, execute | `create_pcg_graph` `add_pcg_node` `execute_pcg_graph` |
 
 ## 🕹️ Gameplay
 
 | Tool | # | Covers | Examples |
 | --- | ---: | --- | --- |
-| `animation_physics` | 26 | Animation Blueprints and state machines, blend spaces, montages, skeletons and sockets, retargeting, Control Rig and IK, physics assets, ragdolls, cloth, vehicles | `create_animation_blueprint` `add_blend_sample` `add_montage_notify` `create_control_rig` `setup_ik` `setup_ragdoll` `configure_vehicle` |
+| `animation_physics` | 30 | Animation Blueprints and state machines, blend spaces, montages, skeletons and sockets, retargeting, Control Rig graphs and IK, motion analysis of an animation, physics assets, ragdolls, cloth, vehicles | `create_animation_blueprint` `add_blend_sample` `add_montage_notify` `edit_control_rig` `setup_ik` `setup_ragdoll` `configure_vehicle` |
 | `manage_character` | 10 | Character Blueprints, movement and locomotion; MetaHuman creation and export where the MetaHuman plugin is available | `create_character_blueprint` `setup_movement` `configure_movement_speeds` `create_metahuman` |
 | `manage_combat` | 5 | Weapon Blueprints, meshes, projectiles, hit detection | `create_weapon_blueprint` `configure_projectile` `configure_hit_detection` |
 | `manage_effect` | 13 | Niagara systems, emitters and modules; spawning and simulating effects; debug shapes | `create_niagara_system` `add_emitter_to_system` `add_niagara_module` `spawn_niagara` `debug_shape` |
@@ -84,7 +84,7 @@ mindmap
 
 | Tool | # | Covers | Examples |
 | --- | ---: | --- | --- |
-| `manage_audio` | 13 | Playing, stopping and fading sounds; audio actors and components; Sound Cues and MetaSounds (read and edit their graphs); attenuation, sound classes, mixes | `play_sound` `stop_sound` `create_audio_asset` `edit_metasound` `edit_sound_cue` `configure_sound_attenuation` |
+| `manage_audio` | 14 | Playing, stopping and fading sounds; audio actors and components; Sound Cues and MetaSounds (read and edit their graphs, list their node classes); attenuation, sound classes, mixes | `play_sound` `stop_sound` `create_audio_asset` `edit_metasound` `edit_sound_cue` `configure_sound_attenuation` |
 | `manage_sequence` | 19 | Level Sequences, bindings, tracks and keys, cameras; Movie Render Queue; media playback; Take Recorder; replays | `create` `edit_sequence_bindings` `edit_sequence_tracks` `play` |
 | `manage_networking` | 21 | Replication, RPCs, prediction, sessions and LAN hosting, voice, split-screen players, game framework classes (game mode, player controller, player start), Enhanced Input actions and mappings | `configure_replication` `configure_rpc` `host_lan_server` `create_framework_class` `configure_game_mode` `configure_input` `get_input_info` |
 
@@ -114,7 +114,7 @@ Every capability declares three things:
 | **scope** | `read` · `write` · `destructive` · `admin` | What the caller's token must hold |
 | **consent** | `none` · `explicit` · `elevated` | Whether each call needs a consent grant |
 
-62 capabilities need consent: every destructive one, plus 33 writes. How scopes and consent work is on [🔐 Security](Security).
+64 capabilities need consent: every destructive one, plus 33 writes. How scopes and consent work is on [🔐 Security](Security).
 
 ## Ids, aliases and legacy names
 
@@ -124,7 +124,8 @@ A capability answers to several names:
 | --- | --- | --- |
 | **`{tool, action}` pair**: what search rows and `nextCall` use | `{ "tool": "control_actor", "action": "spawn" }` | Both routes |
 | **Legacy pair**: a pre-0.6 or pre-fold action name | `{ "tool": "manage_asset", "action": "create_noise_texture" }` | Both routes |
-| **Canonical id** | `"capability": "control_actor.spawn"` | The stdio route |
+| **Canonical id** | `"capability": "control_actor.spawn"` | Both routes. Only the stdio route's input schema lists the field. |
+| **Namespace as tool**: the part of an id before the dot | `{ "tool": "asset", "action": "list" }` | Both routes |
 | **Alias**: lets a caller's verb find the right capability when the action name uses another word | declared per capability | Search on both routes; as an id on stdio |
 
 If an alias ever matched two capabilities, the call would be refused with `ALIAS_CONFLICT` rather than guessed.
