@@ -2,26 +2,26 @@
   <defs>
     <style>
       text { font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; }
-      .kicker { font-size: 13px; font-weight: 600; letter-spacing: 2.4px; fill: #e3b341; }
-      .head { font-size: 38px; font-weight: 700; fill: #f0f6fc; }
-      .nt { font-size: 13px; font-weight: 700; fill: #ffffff; }
-      .pl { font-size: 12px; fill: #c9d1d9; }
+      .kicker { font-family: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace; font-size: 13px; font-weight: 600; letter-spacing: 2.4px; fill: #ffc978; }
+      .head { font-size: 38px; font-weight: 700; fill: #f4fbe6; }
+      .nt { font-size: 13px; font-weight: 700; fill: #f4fbe6; }
+      .pl { font-size: 12px; fill: #b9c0ad; }
     </style>
-    <pattern id="gMinor" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#fff" stroke-opacity="0.035"/></pattern>
-    <pattern id="gMajor" width="128" height="128" patternUnits="userSpaceOnUse"><path d="M128 0H0V128" fill="none" stroke="#fff" stroke-opacity="0.07"/></pattern>
-    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#d29922" stop-opacity="0.32"/><stop offset="1" stop-color="#d29922" stop-opacity="0"/></radialGradient>
-    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d1117" stop-opacity="0.92"/><stop offset="0.6" stop-color="#0d1117" stop-opacity="0.5"/><stop offset="1" stop-color="#0d1117" stop-opacity="0"/></linearGradient>
+    <pattern id="gMinor" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#e8ffd0" stroke-opacity="0.035"/></pattern>
+    <pattern id="gMajor" width="128" height="128" patternUnits="userSpaceOnUse"><path d="M128 0H0V128" fill="none" stroke="#e8ffd0" stroke-opacity="0.07"/></pattern>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffb547" stop-opacity="0.2"/><stop offset="1" stop-color="#ffb547" stop-opacity="0"/></radialGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#060607" stop-opacity="0.92"/><stop offset="0.6" stop-color="#060607" stop-opacity="0.5"/><stop offset="1" stop-color="#060607" stop-opacity="0"/></linearGradient>
     <clipPath id="card"><rect width="1280" height="200" rx="16"/></clipPath>
   </defs>
   <g clip-path="url(#card)">
-    <rect width="1280" height="200" fill="#161b22"/>
+    <rect width="1280" height="200" fill="#0a0b0a"/>
     <rect width="1280" height="200" fill="url(#gMinor)"/>
     <rect width="1280" height="200" fill="url(#gMajor)"/>
     <ellipse cx="985" cy="100" rx="320" ry="150" fill="url(#glow)"/>
     <rect width="720" height="200" fill="url(#fade)"/>
-    <rect x="0" y="0" width="6" height="200" fill="#d29922"/>
-    <path d="M909 73 C 980 73, 980 101, 1051 101" fill="none" stroke="#3dd6f5" stroke-width="2.2" stroke-linecap="round"/><path d="M909 95 C 980 95, 980 101, 1051 101" fill="none" stroke="#3dd6f5" stroke-width="2.2" stroke-linecap="round"/><path d="M909 117 C 980 117, 980 101, 1051 101" fill="none" stroke="#3dd6f5" stroke-width="2.2" stroke-linecap="round"/><rect x="750" y="30" width="170" height="104" rx="8" fill="#1b2027" fill-opacity="0.95" stroke="#30363d"/><path d="M750 38a8 8 0 0 1 8 -8h154a8 8 0 0 1 8 8v18h-170z" fill="#4b5563"/><text class="nt" x="761" y="47.5">0.5.x · 23 tools</text><circle cx="909" cy="73" r="4.5" fill="#3dd6f5"/><text class="pl" x="898" y="77.2" text-anchor="end">manage_asset</text><circle cx="909" cy="95" r="4.5" fill="#3dd6f5"/><text class="pl" x="898" y="99.2" text-anchor="end">control_actor</text><circle cx="909" cy="117" r="4.5" fill="#3dd6f5"/><text class="pl" x="898" y="121.2" text-anchor="end">…</text><rect x="1040" y="58" width="170" height="82" rx="8" fill="#1b2027" fill-opacity="0.95" stroke="#30363d"/><path d="M1040 66a8 8 0 0 1 8 -8h154a8 8 0 0 1 8 8v18h-170z" fill="#1c64b0"/><text class="nt" x="1051" y="75.5">0.6 · unreal</text><circle cx="1051" cy="101" r="4.5" fill="#3dd6f5"/><text class="pl" x="1062" y="105.2">execute</text><circle cx="1199" cy="123" r="4.5" fill="#3fb950"/><text class="pl" x="1188" y="127.2" text-anchor="end">receipt</text>
-    <text class="kicker" x="56" y="78">HELP · UPGRADING</text>
+    <rect x="0" y="0" width="6" height="200" fill="#ffb547"/>
+    <path d="M909 73 C 980 73, 980 101, 1051 101" fill="none" stroke="#d4ff3a" stroke-width="2.2" stroke-linecap="round"/><path d="M909 95 C 980 95, 980 101, 1051 101" fill="none" stroke="#d4ff3a" stroke-width="2.2" stroke-linecap="round"/><path d="M909 117 C 980 117, 980 101, 1051 101" fill="none" stroke="#d4ff3a" stroke-width="2.2" stroke-linecap="round"/><rect x="750" y="30" width="170" height="104" rx="8" fill="#111311" fill-opacity="0.95" stroke="#2c3329"/><path d="M750 38a8 8 0 0 1 8 -8h154a8 8 0 0 1 8 8v18h-170z" fill="#3a4038"/><text class="nt" x="761" y="47.5">0.5.x · 23 tools</text><circle cx="909" cy="73" r="4.5" fill="#d4ff3a"/><text class="pl" x="898" y="77.2" text-anchor="end">manage_asset</text><circle cx="909" cy="95" r="4.5" fill="#d4ff3a"/><text class="pl" x="898" y="99.2" text-anchor="end">control_actor</text><circle cx="909" cy="117" r="4.5" fill="#d4ff3a"/><text class="pl" x="898" y="121.2" text-anchor="end">…</text><rect x="1040" y="58" width="170" height="82" rx="8" fill="#111311" fill-opacity="0.95" stroke="#2c3329"/><path d="M1040 66a8 8 0 0 1 8 -8h154a8 8 0 0 1 8 8v18h-170z" fill="#1f5a35"/><text class="nt" x="1051" y="75.5">0.6 · unreal</text><circle cx="1051" cy="101" r="4.5" fill="#d4ff3a"/><text class="pl" x="1062" y="105.2">execute</text><circle cx="1199" cy="123" r="4.5" fill="#3dff7a"/><text class="pl" x="1188" y="127.2" text-anchor="end">receipt</text>
+    <circle cx="61" cy="73.5" r="7.5" fill="#ffb547" fill-opacity=".2"/><circle cx="61" cy="73.5" r="3.6" fill="#ffb547"/><text class="kicker" x="76" y="78">HELP · UPGRADING</text>
     <text class="head" x="54" y="128">From 0.5.x to one tool</text>
   </g>
 </svg>

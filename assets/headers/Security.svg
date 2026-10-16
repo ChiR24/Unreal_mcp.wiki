@@ -2,26 +2,26 @@
   <defs>
     <style>
       text { font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; }
-      .kicker { font-size: 13px; font-weight: 600; letter-spacing: 2.4px; fill: #7ee787; }
-      .head { font-size: 38px; font-weight: 700; fill: #f0f6fc; }
-      .nt { font-size: 13px; font-weight: 700; fill: #ffffff; }
-      .pl { font-size: 12px; fill: #c9d1d9; }
+      .kicker { font-family: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace; font-size: 13px; font-weight: 600; letter-spacing: 2.4px; fill: #7dffa6; }
+      .head { font-size: 38px; font-weight: 700; fill: #f4fbe6; }
+      .nt { font-size: 13px; font-weight: 700; fill: #f4fbe6; }
+      .pl { font-size: 12px; fill: #b9c0ad; }
     </style>
-    <pattern id="gMinor" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#fff" stroke-opacity="0.035"/></pattern>
-    <pattern id="gMajor" width="128" height="128" patternUnits="userSpaceOnUse"><path d="M128 0H0V128" fill="none" stroke="#fff" stroke-opacity="0.07"/></pattern>
-    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#3fb950" stop-opacity="0.32"/><stop offset="1" stop-color="#3fb950" stop-opacity="0"/></radialGradient>
-    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d1117" stop-opacity="0.92"/><stop offset="0.6" stop-color="#0d1117" stop-opacity="0.5"/><stop offset="1" stop-color="#0d1117" stop-opacity="0"/></linearGradient>
+    <pattern id="gMinor" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#e8ffd0" stroke-opacity="0.035"/></pattern>
+    <pattern id="gMajor" width="128" height="128" patternUnits="userSpaceOnUse"><path d="M128 0H0V128" fill="none" stroke="#e8ffd0" stroke-opacity="0.07"/></pattern>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#3dff7a" stop-opacity="0.2"/><stop offset="1" stop-color="#3dff7a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#060607" stop-opacity="0.92"/><stop offset="0.6" stop-color="#060607" stop-opacity="0.5"/><stop offset="1" stop-color="#060607" stop-opacity="0"/></linearGradient>
     <clipPath id="card"><rect width="1280" height="200" rx="16"/></clipPath>
   </defs>
   <g clip-path="url(#card)">
-    <rect width="1280" height="200" fill="#161b22"/>
+    <rect width="1280" height="200" fill="#0a0b0a"/>
     <rect width="1280" height="200" fill="url(#gMinor)"/>
     <rect width="1280" height="200" fill="url(#gMajor)"/>
     <ellipse cx="985" cy="100" rx="320" ry="150" fill="url(#glow)"/>
     <rect width="720" height="200" fill="url(#fade)"/>
-    <rect x="0" y="0" width="6" height="200" fill="#3fb950"/>
-    <path d="M834 67 C 852 67, 840 101, 858 101" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/><path d="M962 101 C 980 101, 968 67, 986 67" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/><path d="M1090 67 C 1108 67, 1096 101, 1114 101" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/><rect x="730" y="54" width="104" height="60" rx="8" fill="#1b2027" fill-opacity="0.95" stroke="#30363d"/><path d="M730 62a8 8 0 0 1 8 -8h88a8 8 0 0 1 8 8v18h-104z" fill="#4b5563"/><path d="M816 62h6l4.5 5l-4.5 5h-6z" fill="#fff"/><text class="nt" x="741" y="71.5">Token</text><circle cx="741" cy="97" r="4" fill="none" stroke="#e5534b" stroke-width="1.8"/><text class="pl" x="752" y="101.2">check</text><rect x="858" y="88" width="104" height="60" rx="8" fill="#1b2027" fill-opacity="0.95" stroke="#30363d"/><path d="M858 96a8 8 0 0 1 8 -8h88a8 8 0 0 1 8 8v18h-104z" fill="#4b5563"/><path d="M865 96h6l4.5 5l-4.5 5h-6z" fill="#fff"/><path d="M944 96h6l4.5 5l-4.5 5h-6z" fill="#fff"/><text class="nt" x="882" y="105.5">Scope</text><circle cx="869" cy="131" r="4" fill="none" stroke="#e5534b" stroke-width="1.8"/><text class="pl" x="880" y="135.2">check</text><rect x="986" y="54" width="104" height="60" rx="8" fill="#1b2027" fill-opacity="0.95" stroke="#30363d"/><path d="M986 62a8 8 0 0 1 8 -8h88a8 8 0 0 1 8 8v18h-104z" fill="#4b5563"/><path d="M993 62h6l4.5 5l-4.5 5h-6z" fill="#fff"/><path d="M1072 62h6l4.5 5l-4.5 5h-6z" fill="#fff"/><text class="nt" x="1010" y="71.5">Consent</text><circle cx="997" cy="97" r="4" fill="none" stroke="#e5534b" stroke-width="1.8"/><text class="pl" x="1008" y="101.2">check</text><rect x="1114" y="88" width="104" height="60" rx="8" fill="#1b2027" fill-opacity="0.95" stroke="#30363d"/><path d="M1114 96a8 8 0 0 1 8 -8h88a8 8 0 0 1 8 8v18h-104z" fill="#2f7d4f"/><path d="M1121 96h6l4.5 5l-4.5 5h-6z" fill="#fff"/><text class="nt" x="1138" y="105.5">Queue</text><circle cx="1125" cy="131" r="4.5" fill="#3fb950"/><text class="pl" x="1136" y="135.2">runs</text>
-    <text class="kicker" x="56" y="78">SET IT UP · SECURITY</text>
+    <rect x="0" y="0" width="6" height="200" fill="#3dff7a"/>
+    <path d="M834 67 C 852 67, 840 101, 858 101" fill="none" stroke="#f4fbe6" stroke-width="2.2" stroke-linecap="round"/><path d="M962 101 C 980 101, 968 67, 986 67" fill="none" stroke="#f4fbe6" stroke-width="2.2" stroke-linecap="round"/><path d="M1090 67 C 1108 67, 1096 101, 1114 101" fill="none" stroke="#f4fbe6" stroke-width="2.2" stroke-linecap="round"/><rect x="730" y="54" width="104" height="60" rx="8" fill="#111311" fill-opacity="0.95" stroke="#2c3329"/><path d="M730 62a8 8 0 0 1 8 -8h88a8 8 0 0 1 8 8v18h-104z" fill="#3a4038"/><path d="M816 62h6l4.5 5l-4.5 5h-6z" fill="#fff"/><text class="nt" x="741" y="71.5">Token</text><circle cx="741" cy="97" r="4" fill="none" stroke="#ff6b5e" stroke-width="1.8"/><text class="pl" x="752" y="101.2">check</text><rect x="858" y="88" width="104" height="60" rx="8" fill="#111311" fill-opacity="0.95" stroke="#2c3329"/><path d="M858 96a8 8 0 0 1 8 -8h88a8 8 0 0 1 8 8v18h-104z" fill="#3a4038"/><path d="M865 96h6l4.5 5l-4.5 5h-6z" fill="#fff"/><path d="M944 96h6l4.5 5l-4.5 5h-6z" fill="#fff"/><text class="nt" x="882" y="105.5">Scope</text><circle cx="869" cy="131" r="4" fill="none" stroke="#ff6b5e" stroke-width="1.8"/><text class="pl" x="880" y="135.2">check</text><rect x="986" y="54" width="104" height="60" rx="8" fill="#111311" fill-opacity="0.95" stroke="#2c3329"/><path d="M986 62a8 8 0 0 1 8 -8h88a8 8 0 0 1 8 8v18h-104z" fill="#3a4038"/><path d="M993 62h6l4.5 5l-4.5 5h-6z" fill="#fff"/><path d="M1072 62h6l4.5 5l-4.5 5h-6z" fill="#fff"/><text class="nt" x="1010" y="71.5">Consent</text><circle cx="997" cy="97" r="4" fill="none" stroke="#ff6b5e" stroke-width="1.8"/><text class="pl" x="1008" y="101.2">check</text><rect x="1114" y="88" width="104" height="60" rx="8" fill="#111311" fill-opacity="0.95" stroke="#2c3329"/><path d="M1114 96a8 8 0 0 1 8 -8h88a8 8 0 0 1 8 8v18h-104z" fill="#155e63"/><path d="M1121 96h6l4.5 5l-4.5 5h-6z" fill="#fff"/><text class="nt" x="1138" y="105.5">Queue</text><circle cx="1125" cy="131" r="4.5" fill="#3dff7a"/><text class="pl" x="1136" y="135.2">runs</text>
+    <circle cx="61" cy="73.5" r="7.5" fill="#3dff7a" fill-opacity=".2"/><circle cx="61" cy="73.5" r="3.6" fill="#3dff7a"/><text class="kicker" x="76" y="78">SET IT UP · SECURITY</text>
     <text class="head" x="54" y="128">Local, tokened, deliberate</text>
   </g>
 </svg>

@@ -3,11 +3,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ChiR24/Unreal_mcp/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/ChiR24/Unreal_mcp?include_prereleases&label=release&color=2f81f7"></a>
-  <a href="https://www.npmjs.com/package/unreal-engine-mcp-server"><img alt="npm beta version" src="https://img.shields.io/npm/v/unreal-engine-mcp-server/beta?label=npm%20%40beta&color=8957e5"></a>
-  <img alt="Unreal Engine 5.0 to 5.8" src="https://img.shields.io/badge/Unreal%20Engine-5.0%20%E2%80%93%205.8-24292f">
-  <a href="https://github.com/ChiR24/Unreal_mcp/blob/dev/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-2da44e"></a>
-  <a href="https://github.com/ChiR24/Unreal_mcp/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/ChiR24/Unreal_mcp?style=flat&color=d29922"></a>
+  <a href="https://github.com/ChiR24/Unreal_mcp/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/ChiR24/Unreal_mcp?include_prereleases&label=release&color=3dff7a&labelColor=161a16"></a>
+  <a href="https://www.npmjs.com/package/unreal-engine-mcp-server"><img alt="npm beta version" src="https://img.shields.io/npm/v/unreal-engine-mcp-server/beta?label=npm%20%40beta&color=7dff4f&labelColor=161a16"></a>
+  <img alt="Unreal Engine 5.0 to 5.8" src="https://img.shields.io/badge/Unreal%20Engine-5.0%20%E2%80%93%205.8-9dff2e?labelColor=161a16">
+  <a href="https://github.com/ChiR24/Unreal_mcp/blob/dev/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-d6ff3a?labelColor=161a16"></a>
+  <a href="https://github.com/ChiR24/Unreal_mcp/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/ChiR24/Unreal_mcp?style=flat&color=f3ffc2&labelColor=161a16"></a>
 </p>
 
 <p align="center">
@@ -19,7 +19,8 @@
   <a href="Quick-Start"><b>🚀 Quick Start</b></a> &nbsp;·&nbsp;
   <a href="Installation"><b>📦 Install</b></a> &nbsp;·&nbsp;
   <a href="Connecting-Clients"><b>🔌 Connect a client</b></a> &nbsp;·&nbsp;
-  <a href="Troubleshooting"><b>🩺 Troubleshooting</b></a>
+  <a href="Troubleshooting"><b>🩺 Troubleshooting</b></a> &nbsp;·&nbsp;
+  <a href="https://enginewire.dev"><b>🌐 Website</b></a>
 </p>
 
 ## 🖥️ See it in action
