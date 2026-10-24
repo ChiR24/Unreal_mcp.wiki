@@ -34,7 +34,7 @@ Enable or disable groups of internal tools. Never touches the editor.
 Your assistant drives all of this by itself; the tool description and the server's instructions tell it the order. This page is for understanding what it does, writing better prompts, debugging a failed call, or building your own client.
 
 > [!NOTE]
-> The replies on this page follow the **native HTTP** route, trimmed for length. The stdio route carries the same information with a few differences in field names and browsing; they are listed in [Differences between the routes](#differences-between-the-routes).
+> The replies on this page come from the **native HTTP** route, trimmed for length. The stdio route answers with the same fields and the same browsing; the few places the two still differ are listed in [Differences between the routes](#differences-between-the-routes).
 
 **On this page** · [Workflow](#the-workflow) · [search](#search) · [describe](#describe) · [execute](#execute) · [Long calls](#long-calls) · [configure](#configure) · [Errors](#when-a-call-fails) · [Old direct calls](#old-direct-tool-calls) · [Route differences](#differences-between-the-routes) · [Tips](#getting-good-results)
 
@@ -48,9 +48,9 @@ sequenceDiagram
     participant E as Unreal Editor
     M->>G: search · "spawn actor"
     G-->>M: matching rows, each with a nextCall
-    M->>G: describe · tool + action from the row
+    M->>G: describe · the row's nextCall
     G-->>M: the exact contract
-    M->>G: execute · tool + action + params
+    M->>G: execute · describe's nextCall + params
     G->>E: validated request
     E-->>G: result
     G-->>M: data + receipt
@@ -58,7 +58,7 @@ sequenceDiagram
 
 1. **search** with 2-4 words naming a verb and an object.
 2. **describe** the row that fits, by sending that row's `nextCall` unchanged.
-3. **execute** with the same `tool` and `action`, plus `params` that use only the parameter names describe listed.
+3. **execute** by sending describe's `nextCall` with `params` filled in, using only the parameter names describe listed.
 
 > [!TIP]
 > Search rows and errors carry a **`nextCall`**, a ready-to-send request for the next step. A model that follows `nextCall` rarely gets lost. Nothing is built from guessed names.
@@ -76,47 +76,66 @@ sequenceDiagram
 {
   "success": true,
   "operation": "search",
-  "catalogRevision": "770e7d3d428d320b",
-  "hasMore": true,
-  "nextCursor": "2",
+  "catalogRevision": "d3eeec75edd32187",
+  "filters": {},
   "results": [
     {
       "capability": "control_actor.spawn",
+      "parentTool": "control_actor",
+      "action": "spawn",
       "domain": "actor",
       "family": "spawn",
+      "summary": "Place actors in the level, or in the running game during Play (gone when Play stops), chosen by spawnKind; ...",
       "effect": "write",
-      "available": true,
-      "summary": "Spawn an actor from a class or mesh path, or from a Blueprint, or many actors in one batch.",
-      "nextCall": { "operation": "describe", "tool": "control_actor", "action": "spawn" }
+      "availability": { "status": "available", "reasons": [], "requiredPlugins": [], "editorStates": ["edit", "pie", "simulate"] },
+      "policy": { "requiredScope": "write", "consent": "none", "dataAccess": "project-write" },
+      "outputs": ["success", "message", "details", "name", "undo", "groundZ", "..."],
+      "runnable": true,
+      "nextCall": { "operation": "describe", "capability": "control_actor.spawn" },
+      "signature": {
+        "required": {},
+        "oneOf": ["classPath", "actorClass", "meshPath", "blueprintPath", "actors"],
+        "selector": { "name": "spawnKind", "values": ["class", "blueprint", "batch"], "default": "class" },
+        "example": { "classPath": "/Script/Engine.PointLight", "actorName": "MyLight", "location": [0, 0, 100], "spawnKind": "class" }
+      },
+      "executeCall": { "operation": "execute", "tool": "control_actor", "action": "spawn", "capability": "control_actor.spawn", "params": {} }
     },
     {
-      "capability": "control_actor.delete",
-      "effect": "destructive",
-      "summary": "Delete actors by name, or every actor carrying a tag.",
-      "nextCall": { "operation": "describe", "tool": "control_actor", "action": "delete" }
+      "capability": "sequence.edit_sequence_bindings",
+      "parentTool": "manage_sequence",
+      "effect": "write",
+      "summary": "Bind actors to a Level Sequence at path, chosen by edit; ...",
+      "nextCall": { "operation": "describe", "capability": "sequence.edit_sequence_bindings" }
     }
-  ]
+  ],
+  "total": 145,
+  "offset": 0,
+  "limit": 2,
+  "maxBytes": 24576,
+  "hasMore": true,
+  "truncationReason": "limit",
+  "nextCursor": "c:2"
 }
 ```
 
 </details>
 
-Each row names the capability, whether it reads, writes or destroys (`effect`), whether it can run right now (`available`), and a one-line summary. `total` counts every match; `hasMore` and `nextCursor` page through them.
+Each row names the capability and the `parentTool` and `action` that run it, whether it reads, writes or destroys (`effect`), whether it can run right now (`runnable`, with `availability` saying why not and which plugins and editor states it needs), its `policy` (scope and consent), the fields its reply carries (`outputs`) and a one-line summary. A clear first hit that needs no consent also carries `signature` and `executeCall`: fill `params` from the signature and send `executeCall` to skip `describe`. `total` counts every match; `hasMore` and `nextCursor` page through them.
 
 | Field | Use |
 | --- | --- |
 | `query` | 2-4 plain words: `spawn actor`, `add variable blueprint`, `save level`, `set light intensity`. Full sentences and filler words rank worse. |
-| `domain` · `family` · `tool` | Narrow to one area, for example `"domain": "widget"` or `"tool": "manage_sequence"` |
+| `domain` · `family` · `tool` · `action` · `capability` | Narrow to one area, for example `"domain": "widget"` or `"tool": "manage_sequence"`, or to one capability. The reply echoes them as `filters`. |
 | `effect` | `read`, `write` or `destructive`. `"effect": "read"` is handy for "look, don't touch". |
-| `limit` · `offset` · `cursor` | Paging. `limit` defaults to 12 and caps at 25; pass `nextCursor` back as `cursor` to continue. |
-| `maxBytes` | Byte ceiling for the reply (512 to 262,144). Rows drop from the end until it fits, and `truncated` says so. |
+| `limit` · `offset` · `cursor` | Paging. `limit` defaults to 12 and caps at 25 (a value outside that is clamped, and `coercions` says so); pass `nextCursor` back as `cursor` to continue. |
+| `maxBytes` | Byte ceiling for the reply (512 to 262,144). Rows drop from the end until it fits, and `truncationReason` says `byte-budget`; when not even one row fits, `budgetExceeded` says so. |
 
 ## describe
 
 Send the row's `nextCall`:
 
 ```json
-{ "operation": "describe", "tool": "control_actor", "action": "spawn" }
+{ "operation": "describe", "capability": "control_actor.spawn" }
 ```
 
 <details>
@@ -128,9 +147,9 @@ Send the row's `nextCall`:
   "operation": "describe",
   "scope": "capability",
   "capability": "control_actor.spawn",
-  "tool": "control_actor",
+  "parentTool": "control_actor",
   "action": "spawn",
-  "summary": "Spawn an actor from a class or mesh path, or from a Blueprint, or many actors in one batch.",
+  "summary": "Place actors in the level, or in the running game during Play (gone when Play stops), chosen by spawnKind; ...",
   "parameters": [
     { "name": "classPath", "type": "string", "required": false, "description": "Unreal class path (e.g. /Script/Engine.PointLight) for the actor to spawn.", "variants": ["class"] },
     { "name": "blueprintPath", "type": "string", "required": false, "description": "Canonical /Game Blueprint asset path to spawn from.", "variants": ["blueprint"] },
@@ -140,7 +159,7 @@ Send the row's `nextCall`:
   "outputSchema": { "...": "what a successful reply contains" },
   "examples": [ { "title": "...", "input": { "...": "..." }, "output": { "...": "..." } } ],
   "policy": { "requiredScope": "write", "consent": "none", "dataAccess": "project-write" },
-  "availability": { "requiredPlugins": [], "editorStates": ["edit", "pie", "simulate"] },
+  "availability": { "status": "available", "reasons": [], "requiredPlugins": [], "editorStates": ["edit", "pie", "simulate"] },
   "whenToUse": ["..."],
   "whenNotToUse": ["..."],
   "nextCall": { "operation": "execute", "tool": "control_actor", "action": "spawn", "capability": "control_actor.spawn", "params": {} }
@@ -159,13 +178,15 @@ The reply is the whole contract for that one capability and nothing else: parame
 
 | Request | Returns |
 | --- | --- |
-| `{ "operation": "describe" }` | The 23 internal tools, each with its action count and a `nextCall` |
-| `{ "operation": "describe", "tool": "control_actor" }` | That tool's action names, its domains and families, and a `drillDown` call |
-| `{ "operation": "describe", "tool": "control_actor", "action": "spawn" }` | One exact contract |
-| `{ "operation": "describe", "tool": "control_actor", "action": "spawn", "param": "actors" }` | One parameter's full schema, plus the consent grant when the capability needs one |
-| `{ "operation": "describe", "tool": "manage_asset", "action": "create_noise_texture" }` | The contract an old name resolves to: the `texture.create_texture` family. Executing the old name fills in `kind: "noise"` for you. |
+| `{ "operation": "describe" }` | The 40 domains, each with its capability and family counts and a `nextCall` |
+| `{ "operation": "describe", "domain": "actor" }` | That domain's families |
+| `{ "operation": "describe", "domain": "actor", "family": "spawn" }` | The capabilities in that family, each with a `nextCall` to its contract. `domain` can be left out. |
+| `{ "operation": "describe", "tool": "control_actor" }` | That tool's action names (all of them unless `limit` is set), a `drillDown` call and a `browse` call: a search filtered to the tool |
+| `{ "operation": "describe", "capability": "control_actor.spawn" }` | One exact contract; `tool` + `action` work too |
+| `{ "operation": "describe", "capability": "control_actor.spawn", "param": "actors" }` | One parameter's full schema, plus the consent grant when the capability needs one |
+| `{ "operation": "describe", "tool": "manage_asset", "action": "create_noise_texture" }` | The contract an old name resolves to: the `texture.create_texture` family, with `migratedFrom` naming the old pair. Executing the old name fills in `kind: "noise"` for you. |
 
-The stdio route also browses by domain and family; see [Differences between the routes](#differences-between-the-routes).
+A listing shows 50 rows unless `limit` is set, and `offset` pages through it.
 
 ## execute
 
@@ -189,7 +210,7 @@ The gateway checks four things before anything reaches the editor:
 | ✅ **Only declared parameters** | An unknown name is refused with `UNDECLARED_PARAMETER` and the list of allowed names. Casing matters. |
 | ✅ **Types as described** | Use the shapes `describe` lists. `control_actor.spawn` takes `location` as `[x, y, z]`, for example. |
 | ✅ **No control fields in `params`** | `action`, `subAction`, `operation` and `consent` are envelope fields, not parameters. |
-| ✅ **Name the target by `tool` + `action`** | Exactly as the search row and describe gave them. Describe's `nextCall` also carries the capability id as `capability`; sending both is fine when they agree, otherwise the call gets `FORM_CONFLICT`. |
+| ✅ **Name the target as describe did** | By `capability`, or `tool` + `action`, exactly as describe's `nextCall` gives them. That `nextCall` carries both; sending both is fine when they agree, otherwise the call gets `FORM_CONFLICT`. |
 
 ### What comes back
 
@@ -290,30 +311,32 @@ Clients commonly give up on a tool call after 30 seconds, while a lighting build
 | `reset` | none. Re-enables everything. |
 | `get_task_result` | `taskId` from a call that answered "still running" ([Long calls](#long-calls)) |
 
-All 23 tools start enabled. `inspect` and `manage_tools` can't be disabled, so the `core` category can't be switched off as a whole. A disabled tool's capabilities still show up in `search`, marked unavailable, and `execute` refuses them with `TOOL_DISABLED`. On the native route, turning off **Load All Tools on Start** starts with only the `core` tools enabled.
+All 23 tools start enabled. `inspect` and `manage_tools` can't be disabled, so the `core` category can't be switched off as a whole. A disabled tool's capabilities still show up in `search`, with `runnable: false` and a `configure` `nextCall`, and `execute` refuses them with `TOOL_DISABLED`. On the native route, turning off **Load All Tools on Start** starts with only the `core` tools enabled.
 
 ## When a call fails
 
-Every failure carries `errorCode`, `message` and an executable `nextCall`; validation errors add `pointer`, naming the offending field. A misspelled parameter on a read-only call, for example:
+Every failure carries `errorCode`, `message` and an executable `nextCall`; validation errors add `pointer`, naming the offending field, the declared `allowedParameters` and the closest `suggestions`. A misspelled parameter, for example (nothing reaches the editor):
 
 ```json
-{ "operation": "execute", "tool": "control_actor", "action": "list", "params": { "colour": "red" } }
+{ "operation": "execute", "tool": "control_actor", "action": "spawn", "params": { "classPath": "/Script/Engine.StaticMeshActor", "locaton": [0, 0, 0] } }
 ```
 
 ```json
 {
   "success": false,
   "errorCode": "UNDECLARED_PARAMETER",
-  "message": "Undeclared parameter 'colour' (allowed: className, filter, folder, limit, near, offset, propertyNames, radius, summary, tag)",
-  "pointer": "/colour",
-  "nextCall": { "operation": "describe", "tool": "control_actor", "action": "list" }
+  "message": "Undeclared parameter 'locaton' (allowed: actorClass, actorName, actors, blueprintPath, classPath, defaults, folder, location, meshPath, report, rotation, scale, spawnKind, tags) for control_actor.spawn. Call describe before execution.",
+  "pointer": "/locaton",
+  "suggestions": ["location", "rotation", "actors"],
+  "allowedParameters": ["actorClass", "actorName", "actors", "blueprintPath", "classPath", "defaults", "folder", "location", "meshPath", "report", "rotation", "scale", "spawnKind", "tags"],
+  "nextCall": { "operation": "describe", "tool": "control_actor", "action": "spawn", "param": "location" }
 }
 ```
 
 | | Code | Meaning | What to do |
 | :---: | --- | --- | --- |
 | 🔤 | `UNKNOWN_TOOL` · `UNKNOWN_ACTION` · `UNKNOWN_CAPABILITY` | A name was guessed | `search` again |
-| 🧾 | `UNDECLARED_PARAMETER` · `MISSING_REQUIRED_PARAMETER` · `MISSING_REQUIRED_ONEOF` · `INVALID_PARAMETER_VALUE` · `INVALID_PARAMETER_TYPE` | Parameters don't match the contract | Read `pointer` and the message, or `describe` again |
+| 🧾 | `UNDECLARED_PARAMETER` · `MISSING_REQUIRED_PARAMETER` · `MISSING_REQUIRED_ONEOF` · `INVALID_PARAMETER_VALUE` · `INVALID_PARAMETER_TYPE` | Parameters don't match the contract | Read `pointer` and `suggestions`, or send the `nextCall` |
 | ✋ | `CONSENT_REQUIRED` · `CONSENT_REUSED` | The capability needs a (fresh) consent grant | `describe` for a grant, send it once |
 | 🔌 | `NOT_CONNECTED` | The editor isn't reachable | Start the editor; see [🩺 Troubleshooting](Troubleshooting) |
 | 🚫 | `TOOL_DISABLED` | Switched off with `configure` | `configure` › `enable_tools` or `reset` |
@@ -343,15 +366,15 @@ More in [⬆️ Upgrading](Upgrading).
 
 ## Differences between the routes
 
-Both routes serve the same catalog and enforce the same rules; they differ in a few shapes. Following `nextCall` works on both.
+Both routes serve the same catalog, take the same input schema and answer `search`, `describe` and every guided error with the same fields, so following `nextCall` works the same on both. What still differs is deliberate:
 
 | | 🌐 Native HTTP | 🧩 stdio |
 | --- | --- | --- |
-| **Name a capability** | `tool` + `action`; `tool` can also be a capability id's namespace, such as `asset` | The same, or `capability` (the id, e.g. `control_actor.spawn`), which only this route's input schema lists |
-| **`describe` with no selector** | Lists the 23 internal tools | Lists the 40 domains; `domain` and `family` then browse one level at a time |
-| **Search rows** | `available`; `nextCall` names `tool` + `action` | `parentTool`, `availability`, `policy`, `runnable`, `reasons`; `nextCall` names the `capability` |
-| **Consent grant** | Includes a single-use `nonce` | `capability` + `acknowledge` |
-| **Validation errors** | `pointer` | `pointer`, plus `suggestions` and `allowedParameters` |
+| **Consent grant** | Includes a single-use `nonce`; sending the same grant again is refused with `CONSENT_REUSED` | `capability` + `acknowledge`; a grant that carries a `nonce` is refused with `INVALID_CONSENT` |
+| **Typed error of a refused call** | `typedError` | `receipt.error` |
+| **Search ranking** | Its own rule weights | A BM25 scorer, so one query can order and match capabilities differently |
+| **`maxBytes`** | Counts the result rows | Counts the whole reply |
+| **Protocol versions** | The three current versions | Also two 2024 versions ([details](Resources-and-Prompts#protocol-versions)) |
 
 ## Getting good results
 

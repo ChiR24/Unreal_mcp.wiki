@@ -122,11 +122,11 @@ A capability answers to several names:
 
 | Name | Example | Accepted by |
 | --- | --- | --- |
-| **`{tool, action}` pair**: what search rows and `nextCall` use | `{ "tool": "control_actor", "action": "spawn" }` | Both routes |
+| **Canonical id**: what a search row's `nextCall` uses | `"capability": "control_actor.spawn"` | Both routes |
+| **`{tool, action}` pair**: what describe's `nextCall` carries beside the id | `{ "tool": "control_actor", "action": "spawn" }` | Both routes |
 | **Legacy pair**: a pre-0.6 or pre-fold action name | `{ "tool": "manage_asset", "action": "create_noise_texture" }` | Both routes |
-| **Canonical id** | `"capability": "control_actor.spawn"` | Both routes. Only the stdio route's input schema lists the field. |
 | **Namespace as tool**: the part of an id before the dot | `{ "tool": "asset", "action": "list" }` | Both routes |
-| **Alias**: lets a caller's verb find the right capability when the action name uses another word | declared per capability | Search on both routes; as an id on stdio |
+| **Alias**: lets a caller's verb find the right capability when the action name uses another word | declared per capability | Both routes, in search and as an id |
 
 If an alias ever matched two capabilities, the call would be refused with `ALIAS_CONFLICT` rather than guessed.
 
