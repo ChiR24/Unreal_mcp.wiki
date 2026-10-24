@@ -311,7 +311,7 @@ Clients commonly give up on a tool call after 30 seconds, while a lighting build
 | `reset` | none. Re-enables everything. |
 | `get_task_result` | `taskId` from a call that answered "still running" ([Long calls](#long-calls)) |
 
-All 23 tools start enabled. `inspect` and `manage_tools` can't be disabled, so the `core` category can't be switched off as a whole. A disabled tool's capabilities still show up in `search`, with `runnable: false` and a `configure` `nextCall`, and `execute` refuses them with `TOOL_DISABLED`. On the native route, turning off **Load All Tools on Start** starts with only the `core` tools enabled.
+All 23 tools start enabled. `inspect` and `manage_tools` can't be disabled, so the `core` category can't be switched off as a whole. A disabled tool's capabilities still show up in `search`, with `runnable: false`; turn the tool back on with `configure` `enable_tools`, and until then `execute` refuses them with `TOOL_DISABLED`. On the native route, turning off **Load All Tools on Start** starts with only the `core` tools enabled.
 
 ## When a call fails
 
