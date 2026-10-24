@@ -311,7 +311,7 @@ Clients commonly give up on a tool call after 30 seconds, while a lighting build
 | `reset` | none. Re-enables everything. |
 | `get_task_result` | `taskId` from a call that answered "still running" ([Long calls](#long-calls)) |
 
-All 23 tools start enabled. `inspect` and `manage_tools` can't be disabled, so the `core` category can't be switched off as a whole. A disabled tool's capabilities still show up in `search`, with `runnable: false`; turn the tool back on with `configure` `enable_tools`, and until then `execute` refuses them with `TOOL_DISABLED`. On the native route, turning off **Load All Tools on Start** starts with only the `core` tools enabled.
+All 23 tools start enabled. `inspect` and `manage_tools` can't be disabled, so the `core` category can't be switched off as a whole. A disabled tool's capabilities still show up in `search`, with `runnable: false` and a `nextCall` that turns the tool back on (`configure` `enable_tools`, which also re-enables its category). Until then `execute` refuses them with `TOOL_DISABLED` and the same `nextCall`. On the native route, turning off **Load All Tools on Start** starts with only the `core` tools enabled.
 
 ## When a call fails
 
@@ -339,7 +339,7 @@ Every failure carries `errorCode`, `message` and an executable `nextCall`; valid
 | 🧾 | `UNDECLARED_PARAMETER` · `MISSING_REQUIRED_PARAMETER` · `MISSING_REQUIRED_ONEOF` · `INVALID_PARAMETER_VALUE` · `INVALID_PARAMETER_TYPE` | Parameters don't match the contract | Read `pointer` and `suggestions`, or send the `nextCall` |
 | ✋ | `CONSENT_REQUIRED` · `CONSENT_REUSED` | The capability needs a (fresh) consent grant | `describe` for a grant, send it once |
 | 🔌 | `NOT_CONNECTED` | The editor isn't reachable | Start the editor; see [🩺 Troubleshooting](Troubleshooting) |
-| 🚫 | `TOOL_DISABLED` | Switched off with `configure` | `configure` › `enable_tools` or `reset` |
+| 🚫 | `TOOL_DISABLED` | Switched off with `configure` | Send the `nextCall` (`configure` › `enable_tools`), or `reset` |
 | 🔐 | `SCOPE_NOT_GRANTED` · `PATH_NOT_PERMITTED` · `PROJECT_NOT_PERMITTED` · `COMMAND_BLOCKED` · `QUOTA_EXCEEDED` | Refused by the security policy | See [🔐 Security](Security#refusal-codes) |
 | ⏳ | `STALE_STATE` | A revision pin in `options` no longer matches | Re-read, then retry |
 | 📏 | `RESULT_TOO_LARGE` | The reply would exceed 100,000 characters (6,000,000 for images) | Narrow the request with filters or limits |
