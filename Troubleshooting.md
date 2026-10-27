@@ -18,7 +18,7 @@ Find your symptom, follow the steps. The logs usually name the problem, so the [
 
 | What | Where |
 | --- | --- |
-| **Is the plugin loaded?** | The status bar at the bottom-right of the level editor: **`MCP off`** means loaded with native HTTP off; **`MCP :3000 (N)`** means native HTTP is on with *N* clients connected. No indicator means the plugin didn't load. |
+| **Is the plugin loaded?** | The status bar at the bottom-right of the level editor: **`MCP off`** means loaded with native HTTP off (the Fab build ships that way); **`MCP :3000 (N)`** means native HTTP is on with *N* clients connected. No indicator means the plugin didn't load. |
 | **Plugin log** | **Window › Output Log**, filtered by `LogEngineWire` and `LogMcp`. The native HTTP server logs as `LogMcpNativeTransport`, one line per call naming the internal tool and action it ran. The same lines are in `<YourProject>/Saved/Logs/<YourProject>.log`. |
 | **stdio server log** | stderr, which your client shows in its MCP server log. Claude Desktop writes it under `%APPDATA%\Claude\logs\` (Windows) or `~/Library/Logs/Claude/` (macOS); in Claude Code, use `claude --debug` or `/mcp`. Set `LOG_LEVEL=debug` for connection details. |
 | **The failing call** | The reply's `errorCode`, `message` and `nextCall` |
@@ -31,8 +31,8 @@ Find your symptom, follow the steps. The logs usually name the problem, so the [
 
 Work down the list:
 
-1. **Is the editor running** with the project open? The native server lives inside the editor, so a client started first simply fails to connect. Reconnect the client once the editor is up (in Claude Code, through `/mcp`), or connect through the [proxy](Connecting-Clients#keep-the-session-across-editor-restarts), which never needs a reconnect.
-2. **Does the status bar read `MCP :3000`?** If it reads **`MCP off`**, tick **Enable Native MCP Server** in the plugin settings and restart the editor.
+1. **Is the editor running** with the project open? The native server lives inside the editor, so a client started first simply fails to connect. Reconnect the client once the editor is up (in Claude Code, through `/mcp`), or use the [stdio route](Connecting-Clients#keep-the-session-across-editor-restarts), which never needs a reconnect.
+2. **Does the status bar read `MCP :3000`?** If it reads **`MCP off`**, tick **Enable Native MCP Server** in the plugin settings and restart the editor. The Fab build ships with it off.
 3. **Is the port free?** `Failed to start Native MCP server on port 3000` in the Output Log means another program holds it. Change **Native MCP Port** (or set `MCP_NATIVE_PORT`) and update the client URL.
 4. **Is the URL right?** It's `http://127.0.0.1:3000/mcp`, including `/mcp`, using the client's *Streamable HTTP* transport (Claude Code calls it `http`). Clients limited to the old SSE-only transport won't work.
 
@@ -51,38 +51,36 @@ Then match the HTTP status:
 
 ### `NOT_CONNECTED` from the stdio server
 
-The stdio server starts without the editor and connects on the first call, so the tool appears even when nothing is running. Every `execute` then answers like this:
+The stdio server starts without the editor and relays to it on each call, so the tool appears even when nothing is running. Every call then answers like this:
 
 ```text
-Unreal Engine is not connected: no bridge listener responded at ws://127.0.0.1:8090.
+NOT_CONNECTED: the Unreal Editor is not running (nothing answers at http://127.0.0.1:3000/mcp). Start the editor and call again; this server stays connected, no reconnect is needed.
 ```
 
-1. **Start the editor** with the plugin, and check that the status bar indicator is there.
-2. **Check the port.** The server dials `MCP_AUTOMATION_PORT`; otherwise the first **Listen Ports** entry of the project in `UE_PROJECT_PATH`; otherwise `8090`. If `UE_PROJECT_PATH` points at a different project from the one that is open, the port can be wrong.
-3. **Is port 8090 taken by another program?** The plugin skips a busy port and still listens on `8091`. Set `MCP_AUTOMATION_PORT=8091`, or change **Listen Ports**.
-4. **Was the handshake refused?** A `UE_PROJECT_PATH is not set; cannot locate the capability-token file` or `Token file not readable` warning means the server had no token to present, so the plugin refused it. Fix `UE_PROJECT_PATH` (the project folder or its `.uproject`), or set `MCP_AUTOMATION_CAPABILITY_TOKEN`.
-5. **Always Listen** must be on in the plugin settings (it is by default).
+1. **Start the editor** with the plugin, and check that the status bar reads **`MCP :3000`**. **`MCP off`** means the native server is off: tick **Enable Native MCP Server** and restart the editor (the Fab build ships with it off).
+2. **Check the URL.** The server dials `UNREAL_MCP_URL`, else `http://127.0.0.1:3000/mcp`. If you changed **Native MCP Port** or set `MCP_NATIVE_PORT`, set `UNREAL_MCP_URL` to match.
+3. **Was the token refused?** A message that ends in `initialize answered HTTP 401` means the server sent no token or the wrong one. Point `UE_PROJECT_PATH` at the project that is open (the folder or its `.uproject`), or set `MCP_AUTOMATION_CAPABILITY_TOKEN`.
 
-Through the `proxy` command, the same situation reads `NOT_CONNECTED: the Unreal Editor is not running (nothing answers at http://127.0.0.1:3000/mcp)`. Start the editor with **Enable Native MCP Server** on, and check that `UNREAL_MCP_URL` names its port; the next call goes through without a reconnect.
+Once the editor answers, the next call goes through without a reconnect.
 
 ### The client lists 23 tools instead of `unreal`
 
-That is the 0.5.30 server: npm's default tag still installs it. Use `unreal-engine-mcp-server@beta` ([⬆️ Upgrading](Upgrading)).
+That is a 0.5.x plugin or server. Update the plugin to 0.6; if `npx` still runs a cached 0.5.30, use `unreal-engine-mcp-server@latest` once ([⬆️ Upgrading](Upgrading)).
 
 If the client shows the `unreal` tool **twice**, it has both routes configured. Keep one.
 
 ### The stdio server doesn't start
 
 - `node --version` must be 20.19 or later.
-- On Windows, some clients can't launch `npx` directly. Use `"command": "cmd"` with `"args": ["/c", "npx", "-y", "unreal-engine-mcp-server@beta"]`.
-- Run the same command in a terminal to see its error: `npx -y unreal-engine-mcp-server@beta`. Started by hand, it sits waiting for MCP messages on stdin. That's normal; stop it with <kbd>Ctrl</kbd>+<kbd>C</kbd>.
+- On Windows, some clients can't launch `npx` directly. Use `"command": "cmd"` with `"args": ["/c", "npx", "-y", "unreal-engine-mcp-server"]`.
+- Run the same command in a terminal to see its error: `npx -y unreal-engine-mcp-server`. Started by hand, it sits waiting for MCP messages on stdin. That's normal; stop it with <kbd>Ctrl</kbd>+<kbd>C</kbd>.
 
 ## The plugin does not build or load
 
 | You see | Fix |
 | --- | --- |
 | *"Missing Modules … Engine modules cannot be compiled at runtime. Please build through your IDE."* | Generate project files, build the `Editor` target in Visual Studio, Rider or Xcode, then open the project |
-| No way to compile at all | The project is Blueprint-only. Add a C++ class (**Tools › New C++ Class**) or use [prebuilt binaries](Installation#option-c-prebuilt-binaries). |
+| No way to compile at all | The project is Blueprint-only. Install the prebuilt plugin from [Fab](Installation#option-a-fab), add a C++ class (**Tools › New C++ Class**), or use [prebuilt binaries](Installation#option-c-prebuilt-binaries). |
 | *"Plugin 'EngineWire' failed to load"* on the first open | Close the editor and open the project again |
 | Compile errors after an update | Delete `Plugins/EngineWire/Binaries` and `Intermediate`, then rebuild. Make sure the plugin folder was replaced, not merged with the old one. |
 | Both `McpAutomationBridge` and `EngineWire` in `Plugins/` | Delete the old `McpAutomationBridge` folder. Two copies would both start listeners on the same ports. See [⬆️ Upgrading](Upgrading#from-mcp-automation-bridge-to-enginewire). |
@@ -104,16 +102,16 @@ If the client shows the `unreal` tool **twice**, it has both routes configured. 
 | Code | Why | Fix |
 | --- | --- | --- |
 | `CONSENT_REQUIRED` | Expected for deletes and some other writes | The model should send the `consentGrant` from `describe` as `consent`; if it doesn't, tell it to ([Security › Consent](Security#consent)) |
-| `PATH_NOT_PERMITTED` | The path isn't under `/Game`, `/Engine`, `/Script`, `/Temp`, `/Niagara` or a content mount the editor reports | A plugin's or Fab pack's mount (e.g. `/MyPlugin/...`) is accepted once the editor is connected and reports it. On the stdio route, add it to `MCP_ADDITIONAL_PATH_PREFIXES` for file arguments (`filePath`, `outputPath`), for a mount the editor doesn't report, or before an editor is connected. With a [scoped token](Security#scopes-and-scoped-tokens), the path must also be inside its allowed prefixes. |
+| `PATH_NOT_PERMITTED` | The path isn't under `/Game`, `/Engine`, `/Script`, `/Temp`, `/Niagara` or a content mount the editor reports | A plugin's or Fab pack's mount (e.g. `/MyPlugin/...`) is accepted once the editor reports it. With a [scoped token](Security#scopes-and-scoped-tokens), the path must also be inside its allowed prefixes. |
 | `COMMAND_BLOCKED` | The console command chains commands (`;`, `&&`, `\|`, …) or is blocked, such as `quit` | Send one command per call |
 | `RESULT_TOO_LARGE` | The reply would exceed about 100,000 characters (6,000,000 for images) | Narrow it with a filter, a folder or a `limit` |
 
 ### Calls time out, or the client gives up
 
-- **A reply with `task.state: running`** (or `queued`, on the native route) is not a failure. The call was still going after 27 seconds, so it answered early and the editor keeps working. Don't send it again: read the result with `get_task_result` once it's done ([🧭 Long calls](Using-the-Gateway#long-calls)).
+- **A reply with `task.state: running`** (or `queued`) is not a failure. The call was still going after 27 seconds, so it answered early and the editor keeps working. Don't send it again: read the result with `get_task_result` once it's done ([🧭 Long calls](Using-the-Gateway#long-calls)).
 - A client whose own limit per tool call is under 30 seconds can still cut a call off before that answer. In Claude Code, raise `MCP_TOOL_TIMEOUT`.
 - Either route stops waiting for a single call after 5 minutes (a native Movie Render Queue render can wait longer). See [⚙️ Configuration › Timeouts](Configuration#timeouts).
-- `EDITOR_BLOCKED` (native route) means the editor's game thread hasn't ticked for over 15 seconds, almost always because a modal dialog (save prompt, restore packages, an error) is waiting in the editor. Dismiss it and retry.
+- `EDITOR_BLOCKED` means the editor's game thread hasn't ticked for over 15 seconds, almost always because a modal dialog (save prompt, restore packages, an error) is waiting in the editor. Dismiss it and retry.
 
 > [!IMPORTANT]
 > **The editor keeps working after a timeout.** Read the state again before retrying, or retry with the same `options.idempotencyKey` so the work can't run twice.

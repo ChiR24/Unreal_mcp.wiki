@@ -39,23 +39,19 @@ Both routes advertise the same capabilities at `initialize`:
 
 ## Server instructions
 
-At `initialize`, both routes send the same `instructions` text: the search › describe › execute workflow, how to recover from each kind of error, and path conventions. Most clients inject it into the model's context once per session. On the native route, the **Server Instructions** plugin setting is appended ([⚙️ Configuration](Configuration#native-mcp)).
+At `initialize`, both routes send the same `instructions` text: the search › describe › execute workflow, how to recover from each kind of error, and path conventions. Most clients inject it into the model's context once per session. The **Server Instructions** plugin setting is appended on both routes ([⚙️ Configuration](Configuration#native-mcp)).
 
 ## Resources
 
-| URI | Contents | stdio | native |
-| --- | --- | :---: | :---: |
-| `ue://capability/catalog` | Bounded summary of the capability catalog. Its revision changes when `configure` changes what is enabled. | ✅ | ✅ |
-| `ue://project` | Project name (redacted), engine version, content root | ✅ | ✅ |
-| `ue://state/revisions` | Counters for selection, level, asset registry and packages. Pin them in `options.expectedRevisions` to refuse stale writes. | ✅ | ✅ |
-| `ue://health` | Server health, readiness and diagnostics | ✅ | ✅ |
-| `ue://automation-bridge` | Bridge diagnostics and recent activity | ✅ | ✅ |
-| `ue://assets` | Project assets | ✅ | — |
-| `ue://actors` | Actors in the current level | ✅ | — |
-| `ue://editor` | PIE status and current level | ✅ | — |
-| `ue://selection` | Handles of the selected actors | ✅ | — |
+| URI | Contents |
+| --- | --- |
+| `ue://capability/catalog` | Bounded summary of the capability catalog. Its revision changes when `configure` changes what is enabled. |
+| `ue://project` | Project name (redacted), engine version, content root |
+| `ue://state/revisions` | Counters for selection, level, asset registry and packages. Pin them in `options.expectedRevisions` to refuse stale writes. |
+| `ue://health` | Server health, readiness and diagnostics |
+| `ue://automation-bridge` | Bridge diagnostics and recent activity |
 
-**Templates** (both routes):
+**Templates**:
 
 | Template | Contents |
 | --- | --- |
@@ -66,7 +62,7 @@ At `initialize`, both routes send the same `instructions` text: the search › d
 Every read is capped at 64 KiB, and paths are normalized and redacted.
 
 > [!NOTE]
-> The four live-state resources (`assets`, `actors`, `editor`, `selection`) need the editor's game thread. The stdio server fetches them through the bridge. The native server answers resource reads on its socket thread, where it can't wait for the editor, so it doesn't offer them (`RESOURCE_UNAVAILABLE`). The same information is available on both routes through capabilities such as `control_actor.list` and `inspect.get_editor_state`.
+> There are no live-state resources (assets, actors, editor state, selection): the server answers resource reads on its socket thread, where it can't wait for the editor (`RESOURCE_UNAVAILABLE`). The same information comes through capabilities such as `control_actor.list` and `inspect.get_editor_state`.
 
 ## Prompts
 
@@ -89,8 +85,7 @@ Every read is capped at 64 KiB, and paths are normalized and redacted.
 
 Send `_meta.progressToken` with a `tools/call`, and you receive `notifications/progress` for that call, driven by the editor's own progress events (imports, builds, renders). The token is echoed exactly as you sent it.
 
-- **stdio:** a call without a token gets no progress. Progress also extends the call's deadline, 30 seconds at a time.
-- **Native HTTP:** progress is sent either way, under the server's own request id when you sent no token. A call that has gone 8 seconds without any also gets a note naming what the editor is busy with.
+Progress is sent either way, under the server's own request id when you sent no token. A call that has gone 8 seconds without any also gets a note naming what the editor is busy with.
 
 A call still running after 27 seconds answers with a task instead: [🧭 Using the Gateway › Long calls](Using-the-Gateway#long-calls).
 
@@ -107,14 +102,9 @@ A session can only cancel its own requests.
 
 ## Protocol versions
 
-| Route | Supported versions |
-| --- | --- |
-| 🌐 Native HTTP, and the `proxy` command in front of it | `2025-11-25` (latest) · `2025-06-18` · `2025-03-26` |
-| 🧩 stdio | The same three, plus the older `2024-11-05` and `2024-10-07` |
+Both routes support `2025-11-25` (latest) · `2025-06-18` · `2025-03-26`, and negotiate the highest version the client and server share; a client asking for an older one is answered with `2025-11-25`. Over HTTP, a request that leaves out the `MCP-Protocol-Version` header uses the session's negotiated version, and a request that names an unsupported version is refused with HTTP 400.
 
-Both negotiate the highest version the client and server share. On the native route, a request that leaves out the `MCP-Protocol-Version` header uses the session's negotiated version, and a request that names an unsupported version is refused with HTTP 400. A client stuck on a 2024 protocol version should use the stdio route.
-
-Both routes also answer `server/discover`, the discovery method of the newer `2026-07-28` revision, without a session: it lists the versions above, the capabilities, the instructions and the server's identity. That revision itself isn't served, so a client on it falls back to `initialize`.
+Both routes also serve the newer `2026-07-28` revision per request, with no `initialize` or session, and answer its `server/discover` with the versions above, the capabilities, the instructions and the server's identity.
 
 ---
 

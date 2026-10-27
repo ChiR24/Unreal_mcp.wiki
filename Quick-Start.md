@@ -7,13 +7,17 @@ From an empty project to an AI assistant working in your editor, in about ten mi
 | | You need |
 | :---: | --- |
 | 🎮 | **Unreal Engine 5.0 – 5.8** on Windows, macOS or Linux |
-| 🧱 | **A project with C++ code**, meaning it has a `Source/` folder. Blueprint-only? Add any class through **Tools › New C++ Class**, or use [prebuilt binaries](Installation#option-c-prebuilt-binaries). |
+| 🧱 | **Any project** with the Fab build, Blueprint-only included. Building from source needs **a project with C++ code**, meaning it has a `Source/` folder; a Blueprint-only one can add any class through **Tools › New C++ Class**, or use [prebuilt binaries](Installation#option-c-prebuilt-binaries). |
 | 🤖 | **An MCP client**: Claude Code, Claude Desktop, Cursor, VS Code, … |
 | 🟩 | **Node.js 20.19 or later**, only if you take Route B in step 3 |
 
 ## ① Add the plugin
 
-1. On the [Releases page](https://github.com/ChiR24/Unreal_mcp/releases), open the newest **`v0.6`** pre-release and download the plugin zip, `EngineWire-plugin-<version>.zip`.
+**🛒 From Fab (no compiler).** Get [EngineWire on Fab](https://www.fab.com/listings/9407137f-14b3-44a8-af0e-e9c6a9c9f6fc). In the Epic Games Launcher, open **Unreal Engine › Library › Fab Library**, find **EngineWire** and click **Install to Engine** for your engine version. Open your project, enable **EngineWire** in **Edit › Plugins** and restart the editor. There is nothing to build, so go straight to the checkpoint in ②.
+
+**📦 From a release.**
+
+1. On the [Releases page](https://github.com/ChiR24/Unreal_mcp/releases), take the newest release and download the plugin zip, `EngineWire-plugin-<version>.zip`.
 2. The zip contains `plugins/EngineWire/`. Copy that `EngineWire` folder into your project's `Plugins` folder:
 
 ```text
@@ -26,13 +30,13 @@ MyGame/
 ```
 
 > [!NOTE]
-> The plugin was called **MCP Automation Bridge** until the rename to EngineWire on the `dev` branch. Releases up to [v0.6.0-beta-e](https://github.com/ChiR24/Unreal_mcp/releases/tag/v0.6.0-beta-e) still ship it that way: `McpAutomationBridge-plugin-<version>.zip`, a `McpAutomationBridge` folder, and settings under **Plugins › MCP Automation Bridge**. Every step on this page works the same with the old name.
+> The plugin was called **MCP Automation Bridge** until 0.6.0-beta-f renamed it EngineWire. Releases up to [v0.6.0-beta-e](https://github.com/ChiR24/Unreal_mcp/releases/tag/v0.6.0-beta-e) ship it that way: `McpAutomationBridge-plugin-<version>.zip`, a `McpAutomationBridge` folder, and settings under **Plugins › MCP Automation Bridge**. Every step on this page works the same with the old name.
 
 ## ② Open the project
 
-Open `MyGame.uproject`. When Unreal asks whether to rebuild the missing modules, choose **Yes**. The plugin is large, so the first build can take several minutes.
+Open `MyGame.uproject`. From a release, Unreal asks whether to rebuild the missing modules: choose **Yes**. The plugin is large, so the first build can take several minutes.
 
-**✅ Checkpoint:** the status bar in the editor's bottom-right corner shows **`MCP off`**. That means the plugin loaded, and its built-in HTTP server is simply switched off for now.
+**✅ Checkpoint:** the status bar in the editor's bottom-right corner shows **`MCP :3000 (0)`**: the plugin loaded and serves MCP on port 3000, with no client yet. The Fab build shows **`MCP off`** instead, because it ships with its HTTP server switched off; ③ turns it on.
 
 > [!TIP]
 > *"Engine modules cannot be compiled at runtime"* instead of the rebuild prompt? Build the project once in Visual Studio, Rider or Xcode, then open it again. More in [🩺 Troubleshooting](Troubleshooting#the-plugin-does-not-build-or-load).
@@ -63,7 +67,7 @@ The plugin serves MCP itself.
 Your client launches a small Node.js server.
 
 - ✅ Token picked up automatically
-- ✅ Works with any MCP client
+- ✅ Keeps the session when the editor restarts
 - ✏️ Needs Node.js 20.19+
 
 **Best for:** Claude Desktop, or clients that only launch local commands
@@ -74,11 +78,11 @@ Your client launches a small Node.js server.
 
 ### Route A · Native HTTP
 
-1. In the editor, open **Edit › Project Settings › Plugins › EngineWire**. Under **Native MCP**, tick **Enable Native MCP Server**. The port defaults to `3000`.
+1. The native server is on by default, on port `3000`. On the Fab build, open **Edit › Project Settings › Plugins › EngineWire** and, under **Native MCP**, tick **Enable Native MCP Server**.
 
    <img src="assets/screenshots/settings-native-mcp.png" alt="The Native MCP section of the plugin settings, with Enable Native MCP Server ticked and the port set to 3000" width="560">
 
-2. Restart the editor. **✅ Checkpoint:** the status bar reads **`MCP :3000 (0)`**, meaning the port and the number of connected clients.
+2. If you ticked it, restart the editor. **✅ Checkpoint:** the status bar reads **`MCP :3000 (0)`**, meaning the port and the number of connected clients.
 3. Read the capability token the plugin generated for your project:
 
    ```powershell
@@ -105,7 +109,7 @@ Your client launches a small Node.js server.
 > Treat the token like a password. Anyone who has it can drive your editor. See [🔐 Security](Security#capability-tokens).
 
 > [!TIP]
-> A session on this route ends whenever the editor closes, so the client has to reconnect. To keep one session through editor restarts, put the package's `proxy` command in between: [🔌 Connecting Clients](Connecting-Clients#keep-the-session-across-editor-restarts).
+> A session on this route ends whenever the editor closes, so the client has to reconnect. To keep one session through editor restarts, take [Route B](#route-b--stdio): its server stays up while the editor is down.
 
 ### Route B · stdio
 
@@ -116,7 +120,7 @@ Add this to your client's MCP configuration. For Claude Desktop the file is `%AP
   "mcpServers": {
     "unreal-engine": {
       "command": "npx",
-      "args": ["-y", "unreal-engine-mcp-server@beta"],
+      "args": ["-y", "unreal-engine-mcp-server"],
       "env": {
         "UE_PROJECT_PATH": "C:/Path/To/MyGame"
       }
@@ -125,10 +129,7 @@ Add this to your client's MCP configuration. For Claude Desktop the file is `%AP
 }
 ```
 
-`UE_PROJECT_PATH` is your project folder (or its `.uproject` file). The server uses it to find the capability token and the plugin's port, so there is nothing else to set. Restart the client after editing its config.
-
-> [!WARNING]
-> Keep the `@beta` tag. Without it, npm installs 0.5.30, which doesn't match a 0.6 plugin.
+`UE_PROJECT_PATH` is your project folder (or its `.uproject` file). The server reads the capability token from it and relays every call to `http://127.0.0.1:3000/mcp`, so the native server must be on (on the Fab build, tick it as in Route A step 1). Restart the client after editing its config. While the editor is closed every call answers `NOT_CONNECTED`; the first call after it is back goes through, with no reconnect.
 
 ## ④ Try it
 

@@ -18,7 +18,7 @@ The [Model Context Protocol](https://modelcontextprotocol.io) is an open standar
 
 <br>
 
-EngineWire is the editor plugin's name since its rename on the `dev` branch; it used to be MCP Automation Bridge. Releases up to `0.6.0-beta-e` still ship the old name. The npm package (`unreal-engine-mcp-server`), the MCP Registry entry, the `unreal` tool, the `MCP_AUTOMATION_*` variables and your capability token didn't change. [⬆️ Upgrading](Upgrading#from-mcp-automation-bridge-to-enginewire) has the steps.
+EngineWire is the editor plugin's name since 0.6.0-beta-f; it used to be MCP Automation Bridge. Releases up to `0.6.0-beta-e` ship the old name. The npm package (`unreal-engine-mcp-server`), the MCP Registry entry, the `unreal` tool, the `MCP_AUTOMATION_*` variables and your capability token didn't change. [⬆️ Upgrading](Upgrading#from-mcp-automation-bridge-to-enginewire) has the steps.
 
 </details>
 
@@ -83,7 +83,7 @@ No. It is an editor plugin, and its modules are never packaged into your game.
 
 <br>
 
-The plugin compiles from source, which needs a C++ project. Add any C++ class to convert the project, or build [prebuilt binaries](Installation#option-c-prebuilt-binaries) once and share them.
+Yes, through [Fab](https://www.fab.com/listings/9407137f-14b3-44a8-af0e-e9c6a9c9f6fc): the Fab build installs into the engine prebuilt. Building from source needs a C++ project: add any C++ class to convert it, or build [prebuilt binaries](Installation#option-c-prebuilt-binaries) once and share them.
 
 </details>
 
@@ -101,7 +101,7 @@ Only for the stdio route. The native HTTP route runs entirely inside the editor.
 
 <br>
 
-**Native HTTP** if your client supports Streamable HTTP with headers (Claude Code, Cursor, VS Code): no Node.js, and several clients can share one editor. **stdio** for Claude Desktop, or any client that only launches local commands; it also picks up the token by itself. Both expose exactly the same tool. Comparison: [🔌 Connecting Clients](Connecting-Clients).
+**Native HTTP** if your client supports Streamable HTTP with headers (Claude Code, Cursor, VS Code): no Node.js, and several clients can share one editor. **stdio** for Claude Desktop, or any client that only launches local commands; it also picks up the token by itself and keeps the session across editor restarts. Both expose exactly the same tool. Comparison: [🔌 Connecting Clients](Connecting-Clients).
 
 </details>
 
@@ -110,7 +110,7 @@ Only for the stdio route. The native HTTP route runs entirely inside the editor.
 
 <br>
 
-Yes. They are released together under the same number (for example `0.6.0-beta-e`), and the stdio route expects matching versions; when they differ, failed calls carry a `versionMismatch` note naming the fix. The plugin's version is in **Edit › Plugins** and in `EngineWire.uplugin`.
+They are released together under the same number, but since 0.6.0 they don't have to match: the stdio server relays to the plugin's native server, so the current npm package works with any 0.6 plugin, the Fab build included. A 0.5.x plugin serves 23 separate tools instead of `unreal`. The plugin's version is in **Edit › Plugins** and in `EngineWire.uplugin`.
 
 </details>
 
@@ -119,7 +119,7 @@ Yes. They are released together under the same number (for example `0.6.0-beta-e
 
 <br>
 
-Yes. On the stdio route, the next call after a restart reconnects by itself. On the native HTTP route, connect through the package's `proxy` command: while the editor is down, calls answer `NOT_CONNECTED`, and the first call after it's back goes through, with no reconnect. See [🔌 Connecting Clients](Connecting-Clients#keep-the-session-across-editor-restarts).
+Yes: use the stdio route. While the editor is down, calls answer `NOT_CONNECTED`, and the first call after it's back goes through, with no reconnect. A client connected straight to the native HTTP route has to reconnect by hand. See [🔌 Connecting Clients](Connecting-Clients#keep-the-session-across-editor-restarts).
 
 </details>
 
@@ -139,7 +139,7 @@ Yes. `control_editor.screenshot` returns the viewport image to the client, so a 
 
 <br>
 
-Yes. One editor serves up to 16 native HTTP sessions, for example Claude Code and Cursor together. Two editors need two ports: set `MCP_NATIVE_PORT` per editor, or give each project its own **Listen Ports** on the stdio route ([details](Connecting-Clients#several-editors-several-clients)).
+Yes. One editor serves up to 16 native HTTP sessions, for example Claude Code and Cursor together. Two editors need two ports: set `MCP_NATIVE_PORT` per editor, and point each stdio client's `UNREAL_MCP_URL` at its editor's port ([details](Connecting-Clients#several-editors-several-clients)).
 
 </details>
 
@@ -205,7 +205,7 @@ Your AI client does send tool results (asset names, property values, screenshots
 
 <br>
 
-0.6 is still a beta, but it is where development happens: new capabilities, fixes, and the single-tool gateway. [⬆️ Upgrading](Upgrading) lists what changes.
+Yes. Since 0.6.0 it is the stable release: npm `latest`, the GitHub releases and [Fab](https://www.fab.com/listings/9407137f-14b3-44a8-af0e-e9c6a9c9f6fc), with new capabilities, fixes and the single-tool gateway. [⬆️ Upgrading](Upgrading) lists what changes.
 
 </details>
 

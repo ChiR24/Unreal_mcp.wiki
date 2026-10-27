@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/headers/Upgrading.svg" alt="Help · Upgrading: from 0.5.x to one tool" width="100%"></p>
 
-Moving from 0.5.x to the 0.6 line, where your old action names keep working but go through a single tool. Already on a 0.6 beta? [Skip to the plugin rename](#from-mcp-automation-bridge-to-enginewire).
+Moving from 0.5.x to 0.6, where your old action names keep working but go through a single tool. Already on a 0.6 beta? [Skip to the plugin rename](#from-mcp-automation-bridge-to-enginewire).
 
 <table>
 <tr>
@@ -29,8 +29,8 @@ The full list of changes is in the [changelog](https://github.com/ChiR24/Unreal_
 
 ## Checklist
 
-- [ ] **Update the plugin.** Close the editor, replace `Plugins/McpAutomationBridge/` with the 0.6 plugin, reopen and let it rebuild ([📦 Installation](Installation#updating)). From the `dev` branch it is `Plugins/EngineWire/`: follow [the rename steps](#from-mcp-automation-bridge-to-enginewire).
-- [ ] **Update the server, or drop it.** On the stdio route, change the package in your client config to `unreal-engine-mcp-server@beta`, or to the exact version of your plugin. The native HTTP route needs no Node.js at all ([🔌 Connecting Clients](Connecting-Clients)).
+- [ ] **Update the plugin.** Install 0.6 from [Fab](https://www.fab.com/listings/9407137f-14b3-44a8-af0e-e9c6a9c9f6fc), or close the editor, replace `Plugins/McpAutomationBridge/` with the 0.6 plugin from a release, reopen and let it rebuild ([📦 Installation](Installation#updating)). The plugin is now `EngineWire`: follow [the rename steps](#from-mcp-automation-bridge-to-enginewire).
+- [ ] **Update the server, or drop it.** On the stdio route, use `unreal-engine-mcp-server` 0.6.0 or later (if `npx` still runs a cached 0.5.30, use `unreal-engine-mcp-server@latest` once). It relays to the plugin's native server, so turn **Enable Native MCP Server** on if your project has it off. The native HTTP route needs no Node.js at all ([🔌 Connecting Clients](Connecting-Clients)).
 - [ ] **Check Node.js.** The stdio server needs 20.19 or later; Node 18 is no longer supported.
 - [ ] **Remove settings that no longer exist** ([table below](#settings-that-no-longer-exist)). They're ignored, so nothing breaks, but they mislead the next reader.
 - [ ] **Update your own scripts, clients and prompts** that name the old tools. For a model, one line usually does it: *"use the unreal tool: search, then describe, then execute"*.
@@ -72,7 +72,7 @@ The full list of changes is in the [changelog](https://github.com/ChiR24/Unreal_
 ```
 
 - The parameters move into `params`, and `action` never goes inside `params`.
-- `tool` and `action` keep their old values, so existing action names carry over. The stdio route also accepts the capability id instead, as `"capability": "control_actor.spawn"`.
+- `tool` and `action` keep their old values, so existing action names carry over. Both routes also accept the capability id instead, as `"capability": "control_actor.spawn"`.
 
 An old-style call isn't executed. It answers with a migration receipt whose `nextCall` is the converted request, ready to send:
 
@@ -92,7 +92,7 @@ An unknown tool name gets `nextCall: { "operation": "search" }`, and a known too
 | | 0.5.x | 0.6 |
 | :---: | --- | --- |
 | 🧾 | Unknown or misspelled parameters were often ignored | Refused with `UNDECLARED_PARAMETER`, listing the allowed names. Names must match `describe` exactly. |
-| ✋ | Deletes ran on request | 64 capabilities need a `consent` grant in the call ([🔐 Security](Security#consent)) |
+| ✋ | Deletes ran on request | 69 capabilities need a `consent` grant in the call ([🔐 Security](Security#consent)) |
 | ⏳ | A long call ran until the client gave up, and its result was lost | A call still running after 27 seconds answers with a task, and `get_task_result` reads its result later ([🧭 Long calls](Using-the-Gateway#long-calls)) |
 | 🗂️ | Hundreds of separate actions | Related actions are folded into families with a selector (`kind`, `edit`, …). Old names still resolve and fill in the selector for you ([🧰 Tools Reference](Tools-Reference#folded-families)). |
 | 🎯 | Some actions reported success without doing the work | Those actions were fixed or removed. A removed action answers `UNKNOWN_ACTION` with a suggestion. |
@@ -110,12 +110,13 @@ Individual parameter renames (for example `sublevelPath` to `subLevelPath` on `m
 | `WASM_ENABLED` (env) | 0.5.19 | WebAssembly support was removed |
 | `ASSET_LIST_TTL_MS`, `MCP_DEFAULT_CATEGORIES`, `MCP_ROUTE_STDOUT_LOGS` (env) | 0.6.0-beta-c | Logs always go to stderr; all tool categories start enabled |
 | `MCP_METRICS_PORT` and the Prometheus endpoint | 0.6.0-beta-c | Diagnostics are in the `ue://health` resource |
-| `MCP_AUTOMATION_CLIENT_MODE`, `MCP_AUTOMATION_WS_PORTS`, `MCP_AUTOMATION_SERVER_LEGACY`, `MCP_AUTOMATION_MAX_AUTOMATION_REQUESTS_PER_MINUTE` (env) | 0.6.0-beta-c | The plugin always listens; the stdio server always dials it |
+| `MCP_AUTOMATION_CLIENT_MODE`, `MCP_AUTOMATION_WS_PORTS`, `MCP_AUTOMATION_SERVER_LEGACY`, `MCP_AUTOMATION_MAX_AUTOMATION_REQUESTS_PER_MINUTE` (env) | 0.6.0-beta-c | The plugin always listens |
 | Plugin: `LogVerbosity`, `bApplyLogVerbosityToAll`, `bEnableSocketTelemetry`, `HeartbeatIntervalMs`, `EndpointUrl`, `ClientPort` | 0.6.0-beta-c | The plugin's WebSocket client mode is gone |
+| `MCP_AUTOMATION_HOST`, `MCP_AUTOMATION_PORT`, `MCP_AUTOMATION_USE_TLS`, `MCP_ADDITIONAL_PATH_PREFIXES`, `MCP_CONNECTION_TIMEOUT_MS`, `MCP_REQUEST_TIMEOUT_MS` and the other stdio server settings (env), `.env` files, the `proxy` argument | 0.6.0 | The stdio server is a relay to the plugin's native server. It reads `UE_PROJECT_PATH`, `MCP_AUTOMATION_CAPABILITY_TOKEN`, `UNREAL_MCP_URL`, `UNREAL_MCP_PROXY_CACHE` and `LOG_LEVEL`; a `proxy` argument is ignored. |
 
 ## From MCP Automation Bridge to EngineWire
 
-On the `dev` branch the editor plugin is called **EngineWire**; it was MCP Automation Bridge. Releases up to `0.6.0-beta-e` still use the old name. Only the plugin's own names changed:
+Since 0.6.0-beta-f the editor plugin is called **EngineWire**; it was MCP Automation Bridge. Releases up to `0.6.0-beta-e` use the old name. Only the plugin's own names changed:
 
 | | Before | Now |
 | --- | --- | --- |
@@ -125,13 +126,13 @@ On the `dev` branch the editor plugin is called **EngineWire**; it was MCP Autom
 | **ini section** | `[/Script/McpAutomationBridge.McpAutomationBridgeSettings]` | `[/Script/EngineWire.EngineWireSettings]` |
 | **Modules and logs** | `McpAutomationBridge`, `McpAutomationBridgeFab`; `LogMcpAutomationBridgeSubsystem` | `EngineWire`, `EngineWireFab`; `LogEngineWireSubsystem` |
 
-**Unchanged:** the `unreal` tool and every capability, the npm package `unreal-engine-mcp-server`, the MCP Registry entry, the `MCP_AUTOMATION_*` environment variables, the ports, and the capability token in `Saved/MCP/`. Clients need no change.
+**Unchanged:** the `unreal` tool and every capability, the npm package `unreal-engine-mcp-server`, the MCP Registry entry, `MCP_AUTOMATION_CAPABILITY_TOKEN`, the ports, and the capability token in `Saved/MCP/`. Clients need no change.
 
 1. Close the editor.
 2. Delete `Plugins/McpAutomationBridge/` and put `Plugins/EngineWire/` in its place. A clone referenced through `AdditionalPluginDirectories` picks up the new folder with `git pull`; the sync script now copies `EngineWire`, so delete the old copy yourself.
 3. If your `.uproject` lists the plugin under `"Plugins"`, rename that entry's `"Name"` from `McpAutomationBridge` to `EngineWire`.
-4. In `Config/DefaultGame.ini`, rename the section header to `[/Script/EngineWire.EngineWireSettings]`. Until you do, the old section keeps working: the plugin, and the stdio server's port lookup, read it while the new section is empty.
-5. Open the project and let it build. On the stdio route, use the npm version that matches the plugin.
+4. In `Config/DefaultGame.ini`, rename the section header to `[/Script/EngineWire.EngineWireSettings]`. Until you do, the old section keeps working: the plugin reads it while the new section is empty.
+5. Open the project and let it build.
 
 > [!WARNING]
 > Don't keep both folders. Two copies of the plugin would both start listeners on the same ports.
@@ -140,8 +141,8 @@ On the `dev` branch the editor plugin is called **EngineWire**; it was MCP Autom
 
 | | Now |
 | --- | --- |
-| **WebSocket listener** | Still `8090` and `8091`. The stdio server dials the first port in the project's **Listen Ports** (found through `UE_PROJECT_PATH`), or `8090`. A config that pins `MCP_AUTOMATION_PORT=8091` keeps working. |
-| **Native HTTP server** | Still off by default, on port `3000` |
+| **WebSocket listener** | Still `8090` and `8091`. Since 0.6.0 neither route uses it: the stdio server relays to `/mcp`. |
+| **Native HTTP server** | On by default since 0.6.0, on port `3000`; the Fab build ships with it off |
 | **Capability token** | Required by default since 0.5.30 |
 
 ---

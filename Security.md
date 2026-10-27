@@ -8,16 +8,16 @@ This server lets a program drive your editor: create, change and delete assets, 
 
 | | Area | Default |
 | :---: | --- | --- |
-| 🏠 | **Network** | Both routes listen on `127.0.0.1` only. The WebSocket listener is on `8090` and `8091`; the native HTTP server is off, and uses port `3000` when on. |
+| 🏠 | **Network** | The plugin listens on `127.0.0.1` only. Both routes reach its native HTTP server on port `3000`, on by default (the Fab build ships with it off). The WebSocket listener, which neither route uses, is on `8090` and `8091`. |
 | 🔑 | **Capability token** | Required on both routes |
-| ✋ | **Consent** | Required in every call to 64 capabilities: all deletes, plus some other writes |
+| ✋ | **Consent** | Required in every call to 69 capabilities: all deletes, plus some other writes |
 | ⌨️ | **Console commands** | Filtered: no command chaining, no quit or crash commands |
-| 📁 | **Asset paths** | `/Game`, `/Engine`, `/Script`, `/Temp`, `/Niagara`, the content mounts the editor reports (plugin and Fab content), plus any you add |
+| 📁 | **Asset paths** | `/Game`, `/Engine`, `/Script`, `/Temp`, `/Niagara`, the content mounts the editor reports (plugin and Fab content) |
 | 🛡️ | **The plugin's own settings** | Out of reach: automation can't read or change them, so an assistant can't lift its own limits |
 
 ## How a request is checked
 
-The plugin is the authority. The Node.js server checks requests early so it can fail fast, but the plugin re-checks every request, whichever route it came from, **before** it reaches the editor's queue. A refused request does no editor work at all.
+The plugin is the only authority. The Node.js server only relays; the plugin checks every request, whichever route it came from, **before** it reaches the editor's queue. A refused request does no editor work at all.
 
 ```mermaid
 flowchart TB
@@ -49,14 +49,14 @@ The first time the editor starts with the plugin, it generates a random 32-byte 
 | Who | How the token is presented |
 | --- | --- |
 | 🌐 **Native HTTP clients** | In the `X-MCP-Capability-Token` header. Without it they get `401 Invalid capability token`. |
-| 🧩 **The stdio server** | Reads the file itself (it finds the project through `UE_PROJECT_PATH`) and presents the token in its WebSocket handshake. `MCP_AUTOMATION_CAPABILITY_TOKEN` overrides the file, for when the server can't read the project folder. |
+| 🧩 **The stdio server** | Reads the file itself (it finds the project through `UE_PROJECT_PATH`) and sends the token in the `X-MCP-Capability-Token` header, reading the file again on every request. `MCP_AUTOMATION_CAPABILITY_TOKEN` overrides the file, for when the server can't read the project folder. |
 | ✏️ **Your own token** | A value typed into **Capability Token** in the plugin settings replaces the generated file |
 
 - Tokens are compared in constant time, and never written to logs, receipts or health output.
 - A session can't switch tokens halfway through.
 - The file is readable by your OS user, like the rest of the project. If `Saved/` sits on a shared drive, tighten its permissions. `Saved/` is normally not committed; keep it that way.
 
-**To rotate the token**, delete `Saved/MCP/capability-token` (or clear **Capability Token**), restart the editor, and update your HTTP clients. The native server notices a new file immediately; WebSocket clients pick it up after the restart.
+**To rotate the token**, delete `Saved/MCP/capability-token` (or clear **Capability Token**), restart the editor, and update your HTTP clients. The native server notices a new file immediately, and the stdio server reads it on its next request.
 
 ### Turning the token off
 
@@ -67,13 +67,13 @@ Even with the token off, the native server refuses requests that come from web p
 
 ## LAN access
 
-Both routes listen on loopback only. To reach the editor from another machine:
+The plugin listens on loopback only. To reach the editor from another machine:
 
 1. **Plugin:** turn on **Allow Non Loopback** and set **Listen Host** to the editor machine's LAN address (or `0.0.0.0`). This one switch opens *both* the WebSocket listener and the native HTTP server.
 2. **Token:** keep **Require Capability Token** on. Consider giving the remote client a [scoped token](#scopes-and-scoped-tokens) rather than the main one.
 3. **Firewall:** restart the editor and allow the ports only from the machines that need them.
 4. **Client machine:**
-   - *stdio route:* set `MCP_AUTOMATION_ALLOW_NON_LOOPBACK=true`, `MCP_AUTOMATION_HOST=<editor address>` and `MCP_AUTOMATION_CAPABILITY_TOKEN=<token>`. For encryption, turn on **Enable TLS** in the plugin (PEM certificate and key) and set `MCP_AUTOMATION_USE_TLS=true`.
+   - *stdio route:* set `UNREAL_MCP_URL=http://<editor address>:3000/mcp` and `MCP_AUTOMATION_CAPABILITY_TOKEN=<token>`.
    - *native route:* point the client at `http://<editor address>:3000/mcp` with the token header.
 
 > [!CAUTION]
@@ -107,14 +107,14 @@ Typical uses: a read-only token for an assistant that should only look, a token 
 
 ## Consent
 
-64 capabilities declare a consent mode: `explicit`, or `elevated` for the most destructive, such as bulk deletes. A call to one of them must carry a grant that names that capability:
+69 capabilities declare a consent mode: `explicit`, or `elevated` for the most destructive, such as bulk deletes. A call to one of them must carry a grant that names that capability:
 
 ```json
 "consent": { "capability": "control_actor.delete", "acknowledge": "explicit", "nonce": "62A12661-4F6A-1C97-339E-69921EE9E2A7" }
 ```
 
 - `describe` returns the exact grant, as `consentGrant`. Send it back unchanged.
-- A grant covers one call to one capability. On the native route its `nonce` makes it single-use: a replay is refused with `CONSENT_REUSED`. The stdio route issues grants without a nonce.
+- A grant covers one call to one capability. Its `nonce` makes it single-use: a replay is refused with `CONSENT_REUSED`.
 - It is never inferred from localhost, from earlier calls, or from an idempotency key.
 - `elevated` also satisfies an `explicit` requirement, not the other way round.
 - Consent is not permission: the caller still needs the capability's scope.
@@ -127,7 +127,7 @@ Typical uses: a read-only token for an assistant that should only look, a token 
 
 | Safeguard | What it does |
 | --- | --- |
-| 📁 **Paths** | Asset paths must fall under `/Game`, `/Engine`, `/Script`, `/Temp` or `/Niagara`, a content mount the connected editor reports (a plugin's content or a Fab pack), or a prefix in `MCP_ADDITIONAL_PATH_PREFIXES`. Arguments the server treats as files (`filePath`, `outputPath` and a few others) never use the reported mounts. `/Content/...` maps to `/Game/...`. File-system paths are checked for traversal and symbolic links, once when accepted and again just before use. |
+| 📁 **Paths** | Asset paths must fall under `/Game`, `/Engine`, `/Script`, `/Temp` or `/Niagara`, a content mount the connected editor reports (a plugin's content or a Fab pack). Arguments the server treats as files (`filePath`, `outputPath` and a few others) never use the reported mounts. `/Content/...` maps to `/Game/...`. File-system paths are checked for traversal and symbolic links, once when accepted and again just before use. |
 | ⌨️ **Console commands** | Command chaining (`;`, `&&`, `\|\|`, `\|`, backticks, newlines) is refused, as are commands that quit or crash the editor (`quit`, `exit`, `shutdown`, `crash`, `gpucrash`, …) and attempts to reach Python or a shell through the console. |
 | 🐍 **Python** | `system_control.execute_python` exists. It needs `Write` scope and explicit consent per call, and scripts are limited to 1 MB. Anything that can run Python can do anything the editor can, so treat that consent as a real decision. |
 | 🧰 **Epic's editor toolsets** (UE 5.8) | `control_editor.call_editor_tool` runs a tool from Epic's Toolset Registry behind the same scopes. A tool named for deleting or resetting is refused with `DESTRUCTIVE_EDITOR_TOOL` and runs only through `call_editor_tool_destructive` (`Destructive` scope, elevated consent). A tool that would run scripts or console code, and every tool of `ConfigSettingsToolset`, which can write any settings section including this plugin's, is never called (`EDITOR_TOOL_BLOCKED`). |

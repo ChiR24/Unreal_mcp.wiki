@@ -10,38 +10,32 @@ For contributors: how the code is organized, how to build and test it, and how a
 sequenceDiagram
     autonumber
     participant C as MCP client
-    participant G as Gateway
-    participant P as Plugin
+    participant G as Plugin gateway
+    participant Q as Editor queue
     participant H as Domain handler
-    C->>G: execute
-    G->>G: validate against the record
-    G->>P: { action, ...params }
-    P->>P: re-check security, then queue
-    P->>H: run on the game thread
-    H-->>P: result
-    P-->>G: result
+    C->>G: execute, over HTTP or relayed by the stdio server
+    G->>G: validate against the record, check security
+    G->>Q: { action, ...params }
+    Q->>H: run on the game thread
+    H-->>G: result
     G-->>C: data + receipt
 ```
 
-1. **The gateway** validates the call against the capability's generated record: parameters, options, scope and consent. It runs in TypeScript on the stdio route and in C++ inside the plugin on the native route.
-2. **The request** is forwarded as `{ action, ...params }` to the record's internal tool. There is no TypeScript action layer; only `manage_tools` runs inside the Node.js process.
-3. **The plugin** re-checks scope, consent, paths, console policy and quota, then queues the request. The game thread drains the queue, up to 16 requests per tick.
-4. **A domain handler** does the work. The reply is projected onto the capability's declared output schema and returned with a receipt.
+1. **The gateway** validates the call against the capability's generated record: parameters, options, scope and consent. It runs in C++ inside the plugin, for both routes; the stdio server only relays.
+2. **The plugin** checks scope, consent, paths, console policy and quota, then queues the request as `{ action, ...params }` for the record's internal tool. The game thread drains the queue, up to 16 requests per tick.
+3. **A domain handler** does the work. The reply is projected onto the capability's declared output schema and returned with a receipt.
 
 ## Repository layout
 
-**🟦 TypeScript server**, in `src/`:
+**🟦 TypeScript**, in `src/`: the stdio server, plus the records every contract is generated from:
 
 | Folder | Holds |
 | --- | --- |
-| `server/` | SDK server, stdio lifecycle, `tools/list` and `tools/call` |
-| `server/gateway/` | search, describe and execute routing; idempotency ledger |
-| `server/mcp-primitives/` | Prompts, completions, progress |
+| `cli.ts`, `proxy/` | The stdio server: a relay in front of the plugin's `/mcp` |
 | `tools/catalog/capabilities/records/` | **Capability records**, the contract source of truth |
-| `tools/handlers/foundation/` | The validated boundary that sends requests to the plugin |
-| `automation/` | WebSocket client: handshake, token, request tracking |
-| `proxy/` | The `proxy` command: a stdio server in front of the plugin's HTTP endpoint |
-| `resources/`, `handlers/` | MCP resources: providers and registration |
+| `tools/catalog/capabilities/generated/`, `tools/definitions/`, `gateway/` | Generated registry, tool definitions and gateway manifest data |
+| `utils/commands/` | Console command policy rules, generated into a plugin header |
+| `utils/` | Config, logging, ordering and validation helpers |
 
 **🎮 Unreal plugin**, in `plugins/EngineWire/Source/EngineWire/Private/`:
 
@@ -82,14 +76,13 @@ node scripts/sync-mcp-plugin.js --project "C:/Path/To/TestProject/Plugins" --cle
 | `npm run lint` | — | ESLint. CI runs it with `--max-warnings=0`. |
 | `npm run type-check` | — | TypeScript, sources and tests |
 | `npm run test:unit` | — | Vitest unit and contract tests, including source-contract tests that read the C++ |
-| `npm run test:smoke` | — | Starts the built server in mock mode; exactly one tool, `unreal`, must be listed |
 | `npm run test:params` | — | Every declared parameter is covered by a test case, and no case sends an undeclared one |
 | `npm run eval:check` | — | Search-ranking corpus: plain requests must find the intended capability |
 | `npm run registry:check` · `manifest:check` · `headers:check` | — | Generated files match their sources |
 | `npm test` | ✅ | Integration suite against a live editor (`tests/integration.mjs`) |
 | `node tests/mcp-tools/<area>/<tool>.test.mjs` | ✅ | One internal tool's integration cases |
 
-CI runs, in order: lint › type-check › unit tests › `registry:check` › `manifest:check` › `headers:check` › `test:params` › `eval:check`. A separate job runs `npm audit`, and a Node 20.19 / 26 matrix adds `build` and `test:smoke`.
+CI runs, in order: lint › type-check › unit tests › `registry:check` › `manifest:check` › `headers:check` › `test:params` › `eval:check`. A separate job runs `npm audit`, and a Node 20.19 / 26 matrix adds `build`.
 
 > [!NOTE]
 > The integration suite isn't in CI, because CI has no engine. Run it before submitting anything that changes editor behavior. Its cases use an expectation grammar such as `success`, `error` or `success|not found`: the first token is the intent, the rest are acceptable alternatives.
@@ -137,14 +130,14 @@ flowchart LR
 - No `ANY_PACKAGE`. Guard version-specific engine APIs so the plugin builds on every minor from 5.0 to 5.8.
 - At most 250 lines of code per plugin file and 25 source files per folder. Split into a subfolder before adding to a full one.
 - Keep file paths short: every file the plugin ships stays within 127 characters of the plugin folder, so the Fab package fits Fab's 170-character limit.
-- Security checks belong in the plugin. The TypeScript side may fail fast, but the plugin is the authority.
+- Security checks belong in the plugin, the only authority. The stdio server only relays.
 
 </td>
 <td valign="top">
 
 - Strict types: no `as any`, no `@ts-ignore`.
 - No `console.log` at runtime: stdout carries the JSON-RPC stream. Log through `Logger`, which writes to stderr.
-- Send requests to the editor only through `executeAutomationRequest()`, never over a raw socket.
+- The npm package has no runtime dependencies and ships only the stdio server's files. Keep it that way.
 - Sort with the byte-order helpers in `src/utils/serialization/ordering.ts`, not `localeCompare`, so generated files are identical on every machine.
 
 </td>

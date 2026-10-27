@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ChiR24/Unreal_mcp/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/ChiR24/Unreal_mcp?include_prereleases&label=release&color=3dff7a&labelColor=161a16"></a>
-  <a href="https://www.npmjs.com/package/unreal-engine-mcp-server"><img alt="npm beta version" src="https://img.shields.io/npm/v/unreal-engine-mcp-server/beta?label=npm%20%40beta&color=7dff4f&labelColor=161a16"></a>
+  <a href="https://github.com/ChiR24/Unreal_mcp/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/ChiR24/Unreal_mcp?label=release&color=3dff7a&labelColor=161a16"></a>
+  <a href="https://www.npmjs.com/package/unreal-engine-mcp-server"><img alt="npm version" src="https://img.shields.io/npm/v/unreal-engine-mcp-server?label=npm&color=7dff4f&labelColor=161a16"></a>
   <img alt="Unreal Engine 5.0 to 5.8" src="https://img.shields.io/badge/Unreal%20Engine-5.0%20%E2%80%93%205.8-9dff2e?labelColor=161a16">
   <a href="https://github.com/ChiR24/Unreal_mcp/blob/dev/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-d6ff3a?labelColor=161a16"></a>
   <a href="https://github.com/ChiR24/Unreal_mcp/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/ChiR24/Unreal_mcp?style=flat&color=f3ffc2&labelColor=161a16"></a>
@@ -16,6 +16,7 @@
 </p>
 
 <p align="center">
+  <a href="https://www.fab.com/listings/9407137f-14b3-44a8-af0e-e9c6a9c9f6fc"><b>🛒 Get it on Fab</b></a> &nbsp;·&nbsp;
   <a href="Quick-Start"><b>🚀 Quick Start</b></a> &nbsp;·&nbsp;
   <a href="Installation"><b>📦 Install</b></a> &nbsp;·&nbsp;
   <a href="Connecting-Clients"><b>🔌 Connect a client</b></a> &nbsp;·&nbsp;
@@ -91,7 +92,7 @@ flowchart TB
     end
     client -- "Route A · HTTP :3000/mcp" --> plugin
     client -- "Route B · stdio" --> node
-    node -- "WebSocket :8090" --> plugin
+    node -- "HTTP :3000/mcp" --> plugin
     classDef ext fill:#30363d,stroke:#8b949e,color:#f0f6fc
     classDef ours fill:#1f6feb,stroke:#58a6ff,color:#ffffff
     classDef engine fill:#238636,stroke:#3fb950,color:#ffffff
@@ -102,7 +103,7 @@ flowchart TB
 ```
 
 - **One plugin does the work.** The editor-only C++ plugin, *EngineWire*, runs every request on the editor's game thread.
-- **Two ways in.** Clients reach it either over HTTP served by the plugin itself (no Node.js), or over stdio through the small Node.js server. Both expose the same single tool, `unreal`. The package's `proxy` command keeps an HTTP client's session alive across editor restarts.
+- **Two ways in.** Clients reach it either over HTTP served by the plugin itself (no Node.js), or over stdio through the small Node.js server, which relays to that same HTTP endpoint and keeps the session across editor restarts. Both expose the same single tool, `unreal`.
 - **Safe by default.** Everything listens on `127.0.0.1` and needs your project's capability token. Deletes need a consent grant in every call. See [🔐 Security](Security).
 
 ## 🗺️ Find your way
@@ -118,7 +119,7 @@ From an empty project to a working assistant in about ten minutes.
 <td width="33%" valign="top">
 
 **[📦 Installation](Installation)**<br>
-Every way to install the plugin, the engine plugins it uses, and first-build problems.
+Install from Fab, a release or source; the engine plugins it uses, and first-build problems.
 
 </td>
 <td width="33%" valign="top">
@@ -192,12 +193,12 @@ Build from source, run the tests, add a capability.
 
 ## 📌 Versions
 
-| | **0.6 line** (this wiki) | 0.5.30 |
+| | **0.6** (this wiki) | 0.5.30 |
 | --- | --- | --- |
-| Status | Beta, on the `dev` branch (the repository's default) | Previous stable release |
-| npm | `unreal-engine-mcp-server@beta` | `unreal-engine-mcp-server` (`latest`) |
+| Status | Stable since 0.6.0, the latest release; also [on Fab](https://www.fab.com/listings/9407137f-14b3-44a8-af0e-e9c6a9c9f6fc) | Previous stable release |
+| npm | `unreal-engine-mcp-server` (`latest`) | `unreal-engine-mcp-server@0.5.30` |
 | What the client sees | One tool, `unreal`, with `search` · `describe` · `execute` · `configure` | 23 separate tools (`manage_asset`, `control_actor`, …) |
-| Editor plugin | **EngineWire** on `dev`; releases up to 0.6.0-beta-e ship it as `McpAutomationBridge` | `McpAutomationBridge` |
+| Editor plugin | **EngineWire** (releases up to 0.6.0-beta-e ship it as `McpAutomationBridge`) | `McpAutomationBridge` |
 
 > [!NOTE]
 > Coming from 0.5.x? Direct calls to the old tool names now go through the `unreal` tool. Already on a 0.6 beta? The plugin was renamed from MCP Automation Bridge to EngineWire. [⬆️ Upgrading](Upgrading) walks through both.
@@ -208,7 +209,7 @@ Build from source, run the tests, add a capability.
 | --- | --- |
 | 💬 Questions and ideas | [Discussions](https://github.com/ChiR24/Unreal_mcp/discussions) |
 | 🐞 Bugs and feature requests | [Issues](https://github.com/ChiR24/Unreal_mcp/issues/new/choose) |
-| 📦 Downloads | [Releases](https://github.com/ChiR24/Unreal_mcp/releases) · [npm](https://www.npmjs.com/package/unreal-engine-mcp-server) · MCP Registry `io.github.ChiR24/unreal-engine-mcp` |
+| 📦 Downloads | [Fab](https://www.fab.com/listings/9407137f-14b3-44a8-af0e-e9c6a9c9f6fc) · [Releases](https://github.com/ChiR24/Unreal_mcp/releases) · [npm](https://www.npmjs.com/package/unreal-engine-mcp-server) · MCP Registry `io.github.ChiR24/unreal-engine-mcp` |
 | 📝 What changed | [Changelog](https://github.com/ChiR24/Unreal_mcp/blob/dev/CHANGELOG.md) |
 | 🗺️ What's next | [Project roadmap](https://github.com/users/ChiR24/projects/3) |
 

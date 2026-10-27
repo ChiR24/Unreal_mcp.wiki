@@ -34,9 +34,9 @@ Enable or disable groups of internal tools. Never touches the editor.
 Your assistant drives all of this by itself; the tool description and the server's instructions tell it the order. This page is for understanding what it does, writing better prompts, debugging a failed call, or building your own client.
 
 > [!NOTE]
-> The replies on this page come from the **native HTTP** route, trimmed for length. The stdio route answers with the same fields and the same browsing; the few places the two still differ are listed in [Differences between the routes](#differences-between-the-routes).
+> The replies on this page come from the plugin, trimmed for length. Both routes return them as they are: the stdio server relays them.
 
-**On this page** · [Workflow](#the-workflow) · [search](#search) · [describe](#describe) · [execute](#execute) · [Long calls](#long-calls) · [configure](#configure) · [Errors](#when-a-call-fails) · [Old direct calls](#old-direct-tool-calls) · [Route differences](#differences-between-the-routes) · [Tips](#getting-good-results)
+**On this page** · [Workflow](#the-workflow) · [search](#search) · [describe](#describe) · [execute](#execute) · [Long calls](#long-calls) · [configure](#configure) · [Errors](#when-a-call-fails) · [Old direct calls](#old-direct-tool-calls) · [Tips](#getting-good-results)
 
 ## The workflow
 
@@ -231,7 +231,7 @@ Replies report what actually happened. A partial result is a failure (`DELETE_PA
 
 ### Consent
 
-64 capabilities require a consent grant: all 31 destructive ones, plus 33 writes such as duplicating an asset. `describe` returns the exact grant, here from `{ "operation": "describe", "tool": "control_actor", "action": "delete", "param": "actorName" }`:
+69 capabilities require a consent grant: all 36 destructive ones, plus 33 writes such as duplicating an asset. `describe` returns the exact grant, here from `{ "operation": "describe", "tool": "control_actor", "action": "delete", "param": "actorName" }`:
 
 ```json
 {
@@ -256,7 +256,7 @@ Send it back, unchanged, as a top-level `consent` field next to `params`:
 ```
 
 - Without a grant, the call is refused with `CONSENT_REQUIRED`.
-- The `nonce` makes a grant single-use: sending it a second time is refused with `CONSENT_REUSED`, so run `describe` again for the next call. The stdio route issues grants without a nonce.
+- The `nonce` makes a grant single-use: sending it a second time is refused with `CONSENT_REUSED`, so run `describe` again for the next call.
 - A grant is never inferred from earlier calls or from running on localhost, and the plugin checks it itself whatever the client sends. More in [🔐 Security](Security#consent).
 
 ### Execution options
@@ -280,7 +280,7 @@ Clients commonly give up on a tool call after 30 seconds, while a lighting build
 { "success": true, "receipt": { "task": { "taskId": "num:12", "state": "running" } } }
 ```
 
-- **The work goes on.** The answer doesn't stop it, and its message says not to send the call again. On the native route `state` is `queued` when the editor hasn't started the call yet, and `progress` (0 to 1) shows how far a call that reports progress has got.
+- **The work goes on.** The answer doesn't stop it, and its message says not to send the call again. `state` is `queued` when the editor hasn't started the call yet, and `progress` (0 to 1) shows how far a call that reports progress has got.
 - **Read the result later** with `get_task_result`, through `configure`, once the editor is done:
 
 ```json
@@ -291,9 +291,8 @@ Clients commonly give up on a tool call after 30 seconds, while a lighting build
 { "success": true, "taskId": "num:12", "state": "done", "outcome": { "success": true, "message": "Render finished" } }
 ```
 
-- `outcome` is the reply the call would have given. The last 32 such calls are kept, per server (stdio) or per editor session (native); an unknown id answers `TASK_NOT_FOUND`.
+- `outcome` is the reply the call would have given. The last 32 such calls are kept per editor session; an unknown id answers `TASK_NOT_FOUND`.
 - A call sent with an `idempotencyKey` can also be sent again with the same key once it is done: it answers with the real result instead of running twice.
-- On the stdio route, a call that sets `options.timeoutMs` waits for its own deadline instead of answering at 27 seconds.
 
 ## configure
 
@@ -366,15 +365,7 @@ More in [⬆️ Upgrading](Upgrading).
 
 ## Differences between the routes
 
-Both routes serve the same catalog, take the same input schema and answer `search`, `describe` and every guided error with the same fields, so following `nextCall` works the same on both. What still differs is deliberate:
-
-| | 🌐 Native HTTP | 🧩 stdio |
-| --- | --- | --- |
-| **Consent grant** | Includes a single-use `nonce`; sending the same grant again is refused with `CONSENT_REUSED` | `capability` + `acknowledge`; a grant that carries a `nonce` is refused with `INVALID_CONSENT` |
-| **Typed error of a refused call** | `typedError` | `receipt.error` |
-| **Search ranking** | Its own rule weights | A BM25 scorer, so one query can order and match capabilities differently |
-| **`maxBytes`** | Counts the result rows | Counts the whole reply |
-| **Protocol versions** | The three current versions | Also two 2024 versions ([details](Resources-and-Prompts#protocol-versions)) |
+None since 0.6.0: the stdio server relays every call to the plugin's native server, so both routes give the same replies, search ranking, consent grants and protocol versions.
 
 ## Getting good results
 

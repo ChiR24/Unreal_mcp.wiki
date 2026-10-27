@@ -15,12 +15,12 @@ flowchart LR
 
 | | 🌐 Route A · Native HTTP | 🧩 Route B · stdio |
 | --- | --- | --- |
-| **How** | The plugin serves MCP at `http://127.0.0.1:3000/mcp` | The client launches `unreal-engine-mcp-server`, which talks to the plugin over a WebSocket on `127.0.0.1:8090` |
+| **How** | The plugin serves MCP at `http://127.0.0.1:3000/mcp` | The client launches `unreal-engine-mcp-server`, which relays every call to that same `/mcp` |
 | **Node.js** | ❌ Not needed | ✅ 20.19 or later |
 | **Capability token** | You put it in the `X-MCP-Capability-Token` header | Read from the project automatically, given `UE_PROJECT_PATH` |
 | **Several clients at once** | ✅ Up to 16 sessions | Each client runs its own server process |
-| **Editor must be running when the client starts** | ✅ Yes: the server lives in the editor. Not with the [proxy](#keep-the-session-across-editor-restarts). | ❌ No: the server connects on the first call |
-| **After an editor restart** | The client reconnects by hand, unless it goes through the [proxy](#keep-the-session-across-editor-restarts) | The next call reconnects by itself |
+| **Editor must be running when the client starts** | ✅ Yes: the server lives in the editor | ❌ No: calls answer `NOT_CONNECTED` until it is up |
+| **After an editor restart** | The client reconnects by hand | The next call goes through by itself ([details](#keep-the-session-across-editor-restarts)) |
 
 The plugin must already be installed: [📦 Installation](Installation).
 
@@ -30,12 +30,12 @@ The plugin must already be installed: [📦 Installation](Installation).
 
 In **Edit › Project Settings › Plugins › EngineWire › Native MCP** (on releases up to 0.6.0-beta-e, **Plugins › MCP Automation Bridge**):
 
-- tick **Enable Native MCP Server** (it's off by default);
+- **Enable Native MCP Server** is on by default. The Fab build ships with it off, so tick it there;
 - leave **Native MCP Port** at `3000` unless something else uses it.
 
 <p align="center"><img src="assets/screenshots/settings-native-mcp.png" alt="The Native MCP section of the plugin settings, with Enable Native MCP Server ticked and the port set to 3000" width="560"></p>
 
-Restart the editor. **✅ Checkpoint:** the status bar shows **`MCP :3000 (0)`**, and the Output Log contains:
+Restart the editor after changing either. **✅ Checkpoint:** the status bar shows **`MCP :3000 (0)`**, and the Output Log contains:
 
 ```text
 LogMcpNativeTransport: Native MCP server started on http://127.0.0.1:3000/mcp
@@ -151,47 +151,16 @@ LogMcpNativeTransport: tools/call: control_editor [play] (RequestId=DF2B071B48E1
 LogMcpNativeTransport: tools/call completed: DF2B071B48E19342B5BC1D92188B5605 (tool=control_editor, success=true)
 ```
 
-### Keep the session across editor restarts
-
-A client connected straight to `/mcp` loses its session whenever the editor closes or crashes, and has to reconnect by hand (in Claude Code, through `/mcp`). The package's **`proxy`** command sits in between: your client launches it over stdio, and it forwards everything to the plugin's endpoint. It needs Node.js 20.19 or later.
-
-```json
-{
-  "mcpServers": {
-    "unreal-engine": {
-      "command": "npx",
-      "args": ["-y", "unreal-engine-mcp-server@beta", "proxy"],
-      "env": {
-        "UE_PROJECT_PATH": "C:/Path/To/MyGame"
-      }
-    }
-  }
-}
-```
-
-For Claude Code: `claude mcp add unreal-engine --env UE_PROJECT_PATH=C:/Path/To/MyGame -- npx -y unreal-engine-mcp-server@beta proxy`.
-
-- **Editor down:** every call answers `NOT_CONNECTED` instead of failing the connection, and the client stays connected.
-- **Editor back:** the next call opens a new session with the editor and runs. After an editor restart, the call that finds the old session gone is sent again once, on the new one.
-- **Tool list:** the proxy keeps the editor's last tool list and instructions in a cache file, so a client that starts before the editor still sees the real `unreal` tool.
-- **Token:** found the same way as on Route B: `MCP_AUTOMATION_CAPABILITY_TOKEN`, else the token file of the project in `UE_PROJECT_PATH`. It travels in the `X-MCP-Capability-Token` header.
-- **Progress** notifications from the editor are relayed as they arrive.
-
-| Variable | Default | Meaning |
-| --- | --- | --- |
-| `UNREAL_MCP_URL` | `http://127.0.0.1:3000/mcp` | The endpoint to forward to. Change the port when **Native MCP Port** or `MCP_NATIVE_PORT` does. |
-| `UNREAL_MCP_PROXY_CACHE` | `unreal-mcp/proxy-<port>.json` in your user cache folder (`%LOCALAPPDATA%` on Windows, `$XDG_CACHE_HOME` or `~/.cache` elsewhere) | Where the tool list and instructions are kept |
+> [!TIP]
+> A client connected straight to `/mcp` loses its session whenever the editor closes or crashes, and has to reconnect by hand (in Claude Code, through `/mcp`). Route B keeps it: see [Keep the session across editor restarts](#keep-the-session-across-editor-restarts).
 
 ## Route B: stdio through Node.js
 
-The package is `unreal-engine-mcp-server` on npm.
-
-> [!WARNING]
-> Use the **`@beta`** tag for the 0.6 line. Plain `unreal-engine-mcp-server` still installs 0.5.30, which doesn't match a 0.6 plugin.
+The package is `unreal-engine-mcp-server` on npm: a small stdio proxy in front of the plugin's native server. It relays every call to `http://127.0.0.1:3000/mcp`, so the native server must be on ([step 1 of Route A](#1-switch-it-on); the Fab build ships with it off).
 
 Two environment variables matter:
 
-- **`UE_PROJECT_PATH`**: your project folder or its `.uproject` file. The server reads the capability token from `Saved/MCP/capability-token` and the plugin's port from `Config/DefaultGame.ini`.
+- **`UE_PROJECT_PATH`**: your project folder or its `.uproject` file. The server reads the capability token from `Saved/MCP/capability-token`.
 - **`LOG_LEVEL`** (optional): `debug`, `info` (default), `warn` or `error`. Logs go to stderr, never stdout.
 
 Everything else is on [⚙️ Configuration](Configuration#environment-variables-stdio-server).
@@ -206,7 +175,7 @@ Everything else is on [⚙️ Configuration](Configuration#environment-variables
   "mcpServers": {
     "unreal-engine": {
       "command": "npx",
-      "args": ["-y", "unreal-engine-mcp-server@beta"],
+      "args": ["-y", "unreal-engine-mcp-server"],
       "env": {
         "UE_PROJECT_PATH": "C:/Path/To/MyGame"
       }
@@ -221,7 +190,7 @@ Everything else is on [⚙️ Configuration](Configuration#environment-variables
 <summary><b>Claude Code</b></summary>
 
 ```bash
-claude mcp add unreal-engine --env UE_PROJECT_PATH=C:/Path/To/MyGame -- npx -y unreal-engine-mcp-server@beta
+claude mcp add unreal-engine --env UE_PROJECT_PATH=C:/Path/To/MyGame -- npx -y unreal-engine-mcp-server
 ```
 
 On native Windows, put `cmd /c` before `npx`.
@@ -236,7 +205,22 @@ The same `command` / `args` / `env` block as Claude Desktop works in Cursor (`~/
 </details>
 
 > [!TIP]
-> If a Windows client reports that it can't find `npx`, launch it through `cmd`: `"command": "cmd"` with `"args": ["/c", "npx", "-y", "unreal-engine-mcp-server@beta"]`.
+> If a Windows client reports that it can't find `npx`, launch it through `cmd`: `"command": "cmd"` with `"args": ["/c", "npx", "-y", "unreal-engine-mcp-server"]`.
+
+### Keep the session across editor restarts
+
+The server stays up while the editor is down, so the client never has to reconnect:
+
+- **Editor down:** every call answers `NOT_CONNECTED` instead of failing the connection, and the client stays connected.
+- **Editor back:** the next call opens a new session with the editor and runs. After an editor restart, the call that finds the old session gone is sent again once, on the new one.
+- **Tool list:** the server keeps the editor's last tool list and instructions in a cache file, so a client that starts before the editor still sees the real `unreal` tool.
+- **Token:** `MCP_AUTOMATION_CAPABILITY_TOKEN`, else the token file of the project in `UE_PROJECT_PATH`, read on every request. It travels in the `X-MCP-Capability-Token` header.
+- **Progress** notifications from the editor are relayed as they arrive.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `UNREAL_MCP_URL` | `http://127.0.0.1:3000/mcp` | The endpoint to forward to. Change the port when **Native MCP Port** or `MCP_NATIVE_PORT` does. |
+| `UNREAL_MCP_PROXY_CACHE` | `unreal-mcp/proxy-<port>.json` in your user cache folder (`%LOCALAPPDATA%` on Windows, `$XDG_CACHE_HOME` or `~/.cache` elsewhere) | Where the tool list and instructions are kept |
 
 ### From a clone
 
@@ -264,7 +248,7 @@ The repository's `Dockerfile` builds an image that runs the stdio server:
 docker build -t unreal-mcp .
 ```
 
-The container has to reach the editor's WebSocket, which only listens on `127.0.0.1`, so this is practical on Linux with host networking. The container can't read your project folder, so pass the token directly:
+The container has to reach the editor's native server, which only listens on `127.0.0.1`, so this is practical on Linux with host networking. The container can't read your project folder, so pass the token directly:
 
 ```json
 {
@@ -285,15 +269,15 @@ Use `-i` without `-t`: a TTY corrupts the JSON-RPC stream.
 ### Check it
 
 - ✅ The client lists one tool from this server, `unreal`, even while the editor is closed.
-- ✅ The first call connects to the editor. If the editor isn't running, calls answer `NOT_CONNECTED` and name the address they tried, for example `ws://127.0.0.1:8090`.
-- 🔎 Run with `LOG_LEVEL=debug` to see the connection attempts and handshake in the client's server log.
+- ✅ The first call connects to the editor. If the editor isn't running, calls answer `NOT_CONNECTED` and name the address they tried, for example `http://127.0.0.1:3000/mcp`.
+- 🔎 Run with `LOG_LEVEL=debug` to see the connection attempts in the client's server log.
 
 ## Several editors, several clients
 
 | Setup | How |
 | --- | --- |
 | **Two editors, native route** | Give each editor its own port. Set `MCP_NATIVE_PORT` in the environment that launches the editor (it overrides **Native MCP Port** without touching the project's config), then point each client entry at its port. |
-| **Two editors, stdio route** | Give each project different **Listen Ports** (for example `8092,8093`) and set each client entry's `UE_PROJECT_PATH` to its project. The server dials the first port listed in that project's settings. |
+| **Two editors, stdio route** | Give each editor its own port as above, then set each client entry's `UNREAL_MCP_URL` to that port and its `UE_PROJECT_PATH` to its project. |
 | **Several clients, one editor** | The native route serves up to 16 sessions at once, for example Claude Code and Cursor side by side. |
 
 Starting a second editor on port `3001` from PowerShell:
@@ -308,7 +292,7 @@ $env:MCP_NATIVE_PORT = "3001"; & "C:\Program Files\Epic Games\UE_5.7\Engine\Bina
 
 > *All gameplay Blueprints live under /Game/Core/Blueprints. Widgets are named WBP_\*.*
 
-On the stdio route, put the same text in your client's own project instructions, for example `CLAUDE.md` for Claude Code.
+The stdio server passes them on too, from the last time it reached the editor. Your client's own project instructions, such as `CLAUDE.md` for Claude Code, work on both routes.
 
 ## Remote machines
 
