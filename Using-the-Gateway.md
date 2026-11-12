@@ -178,7 +178,7 @@ The reply is the whole contract for that one capability and nothing else: parame
 
 | Request | Returns |
 | --- | --- |
-| `{ "operation": "describe" }` | The 40 domains, each with its capability and family counts and a `nextCall` |
+| `{ "operation": "describe" }` | The 41 domains, each with its capability and family counts and a `nextCall` |
 | `{ "operation": "describe", "domain": "actor" }` | That domain's families |
 | `{ "operation": "describe", "domain": "actor", "family": "spawn" }` | The capabilities in that family, each with a `nextCall` to its contract. `domain` can be left out. |
 | `{ "operation": "describe", "tool": "control_actor" }` | That tool's action names (all of them unless `limit` is set), a `drillDown` call and a `browse` call: a search filtered to the tool |
@@ -269,6 +269,9 @@ Optional controls go in a top-level `options` object, never inside `params`:
 | `expectedCatalogRevision` | Refuse with `STALE_STATE` if the catalog changed since you read it |
 | `expectedRevisions` | `{ selection, level, assetRegistry, package }` counters, as the `ue://state/revisions` resource reports them. Refuse with `STALE_STATE` if any moved. |
 | `timeoutMs` | Deadline for this call, 1 to 600,000 ms |
+| `pageCursor` | Continues a long list. A reply that holds only part of one carries `page` (`offset`, `returned`, `total`) with a `nextCall` that repeats the call with this cursor. |
+| `expect` | 1-16 assertions judged after the call, such as `"Lamp on Table"`, `"Cube.location.z in 0..10"`, `"/Game/BP_Door compiles"` or `"noWarnings"`. The reply's `expectations` gives each verdict (`ok`, `failed` or `unknown`) with what was found and, for a failure, the call that fixes it. A failed expectation leaves the call a success. |
+| `require` | Assertions in the same language that must hold first. When one doesn't, nothing runs: `PRECONDITION_FAILED`. |
 
 Anything else is refused with `UNSUPPORTED_OPTION`. Without `timeoutMs`, each capability gets a budget from its declared cost. [⚙️ Configuration › Timeouts](Configuration#timeouts) has the details, including the 5-minute ceiling per call.
 
@@ -335,14 +338,16 @@ Every failure carries `errorCode`, `message` and an executable `nextCall`; valid
 | | Code | Meaning | What to do |
 | :---: | --- | --- | --- |
 | 🔤 | `UNKNOWN_TOOL` · `UNKNOWN_ACTION` · `UNKNOWN_CAPABILITY` | A name was guessed | `search` again |
+| 🔁 | `REPEATED_FAILURE` | The same call already failed three times in a row, so it was not run | Change its params, or read its contract with `describe` |
 | 🧾 | `UNDECLARED_PARAMETER` · `MISSING_REQUIRED_PARAMETER` · `MISSING_REQUIRED_ONEOF` · `INVALID_PARAMETER_VALUE` · `INVALID_PARAMETER_TYPE` | Parameters don't match the contract | Read `pointer` and `suggestions`, or send the `nextCall` |
 | ✋ | `CONSENT_REQUIRED` · `CONSENT_REUSED` | The capability needs a (fresh) consent grant | `describe` for a grant, send it once |
 | 🔌 | `NOT_CONNECTED` | The editor isn't reachable | Start the editor; see [🩺 Troubleshooting](Troubleshooting) |
 | 🚫 | `TOOL_DISABLED` | Switched off with `configure` | Send the `nextCall` (`configure` › `enable_tools`), or `reset` |
 | 🔐 | `SCOPE_NOT_GRANTED` · `PATH_NOT_PERMITTED` · `PROJECT_NOT_PERMITTED` · `COMMAND_BLOCKED` · `QUOTA_EXCEEDED` | Refused by the security policy | See [🔐 Security](Security#refusal-codes) |
 | ⏳ | `STALE_STATE` | A revision pin in `options` no longer matches | Re-read, then retry |
+| 🧪 | `PRECONDITION_FAILED` | An `options.require` assertion did not hold, so nothing ran | Read which one failed, fix that, retry |
 | 📏 | `RESULT_TOO_LARGE` | The reply would exceed 100,000 characters (6,000,000 for images) | Narrow the request with filters or limits |
-| ⚙️ | `UNSUPPORTED_OPTION` | Unknown key in `options` | Use only the four options above |
+| ⚙️ | `UNSUPPORTED_OPTION` | Unknown key in `options` | Use only the [options above](#execution-options) |
 | 🪟 | `EDITOR_BLOCKED` | The editor's game thread stalled for over 15 s, usually a modal dialog | Dismiss the dialog in the editor |
 | 🕒 | `TASK_NOT_FOUND` | `get_task_result` was given an id the server no longer keeps | Read the editor's state instead (`inspect`, `get_summary`) |
 | 🎮 | Handler codes: `ASSET_NOT_FOUND`, `MESH_NOT_FOUND`, `DELETE_PARTIAL`, … | The editor refused, or only partly did, the work | Read `message`; it names the cause |

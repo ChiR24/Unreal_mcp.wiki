@@ -66,7 +66,7 @@ Every read is capped at 64 KiB, and paths are normalized and redacted.
 
 ## Prompts
 
-`prompts/list` returns six workflow templates. Getting a prompt only returns text messages; it never runs anything. Clients that surface prompts often show them as slash commands.
+`prompts/list` returns fifteen prompts: six workflow templates and nine domain playbooks. Getting a prompt only returns text messages; it never runs anything. Clients that surface prompts often show them as slash commands.
 
 | Prompt | Walks through | Arguments (* required) |
 | --- | --- | --- |
@@ -76,6 +76,20 @@ Every read is capped at 64 KiB, and paths are normalized and redacted.
 | 🧩 `blueprint-edit` | Reading a Blueprint, adding a variable and a component, compiling | `blueprintPath`*, `variableName` |
 | ✔️ `validation` | Read-only validation of the project, an asset and the current level | `assetPath` |
 | 🎬 `sequence-render` | Preparing and running a Movie Render Queue job for a level sequence | `sequencePath`*, `outputFormat` |
+
+Each playbook takes an optional `goal` (what you want to build, in your own words) and lists the traps of its domain, then the capabilities to reach for, in order:
+
+| Playbook | For |
+| --- | --- |
+| 🧠 `blueprint-logic` | Writing gameplay logic in a Blueprint |
+| 🎮 `input-setup` | Making keys and buttons drive a pawn (Enhanced Input) |
+| 🖼️ `widget-ui` | Building a HUD or menu (UMG) |
+| ✨ `niagara-vfx` | Authoring a Niagara effect |
+| 🎨 `material-authoring` | Building a material |
+| 🗺️ `world-building` | Shaping terrain and laying out a level |
+| 🏃 `animation-setup` | Making a character animate |
+| 🎥 `cinematics` | Shooting and rendering a sequence |
+| 🧪 `play-testing` | Testing the game in Play |
 
 ## Completions
 
