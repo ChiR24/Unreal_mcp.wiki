@@ -103,7 +103,7 @@ cd Unreal_mcp
 node scripts/sync-mcp-plugin.js --project "C:/Path/To/MyGame/Plugins" --clean-project
 ```
 
-`--clean-project` removes the old copy first, and `--help` lists the rest (`--engine`, `--dry-run`, `--clean-engine`). The script copies `EngineWire` alone. On `dev`, the `EngineWire<Name>` folders beside it are bridge plugins, each holding the actions that link one optional engine plugin (DMX, Groom, USD and others). They are off by default, and `system_control` `enable_plugin` on the engine plugin turns its bridge on too. Copy the ones you want next to `EngineWire`, or use the route below, which sees them all.
+`--clean-project` removes the old copy first, and `--help` lists the rest (`--engine`, `--dry-run`, `--clean-engine`). The script copies `EngineWire` alone. On `dev`, the `EngineWire<Name>` folders beside it are bridge plugins, each holding the actions that link one optional engine plugin (DMX, Groom, USD and others). They are off by default, and `system_control` `enable_plugin` on the engine plugin turns its bridge on too, from the next editor start. Copy the ones you want next to `EngineWire`, or use the route below, which sees them all.
 
 Or **reference it in place**, so a `git pull` updates the plugin without copying. Add the repository's `plugins` folder to your `.uproject`:
 
