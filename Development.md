@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/headers/Development.svg" alt="Contribute · Development: records in, everything generated" width="100%"></p>
 
-For contributors: how the code is organized, how to build and test it, and how a capability is added. The repository's `AGENTS.md` files hold the detailed rules for each area; this page is the map.
+For contributors: how the code is organized, how to build and test it, and how a capability is added. The repository's `AGENTS.md` files hold the detailed rules for each area; this page is the map. It follows the `dev` branch, where contributions land; the rest of the wiki describes the latest release.
 
 **On this page** · [How a call flows](#how-a-call-flows) · [Layout](#repository-layout) · [Build and run](#build-and-run) · [Tests](#tests-and-checks) · [Adding a capability](#adding-or-changing-a-capability) · [Rules](#rules-the-checks-enforce) · [Contributing](#contributing)
 
@@ -33,7 +33,7 @@ sequenceDiagram
 | --- | --- |
 | `cli.ts`, `proxy/` | The stdio server: a relay in front of the plugin's `/mcp` |
 | `tools/catalog/capabilities/records/` | **Capability records**, the contract source of truth |
-| `tools/catalog/capabilities/generated/`, `tools/definitions/`, `gateway/` | Generated registry, tool definitions and gateway manifest data |
+| `tools/catalog/capabilities/generated/`, `gateway/` | The generated registry and tool definitions, and the gateway manifest beside its types. The generated files are not in git: `npm install` writes them, and `npm run generate` again after a record change |
 | `utils/commands/` | Console command policy rules, generated into a plugin header |
 | `utils/` | Config, logging, ordering and validation helpers |
 
@@ -48,23 +48,26 @@ sequenceDiagram
 | `Safety/` | Wrappers for hazardous editor operations: save, load, delete |
 | `Transport/` | WebSocket listener, TLS, token auth, rate limits |
 
-The optional Fab adapter lives in `Source/EngineWireFab/`. Also at the root: `scripts/` (generators, plugin packaging and sync, smoke test), `tests/` (unit, integration, search-ranking eval) and `docs/` (protocol, security, gateway guide, generated action reference).
+That is the core module. Beside it, `plugins/EngineWire/Source/` holds the **domain packs** (`EngineWireWorld`, `EngineWireGameplayAI`, `EngineWirePhysics` and others: actions that need an optional engine plugin, reached by reflection), the optional Fab adapter (`EngineWireFab`), the Blueprint lint validator (`EngineWireValidation`) and the solver modules over vendored clingo and Manifold. Actions whose code must link an engine plugin live in **bridge plugins**, folders of their own beside the plugin (`plugins/EngineWire<Name>/`, off by default; `enable_plugin` turns one on with its engine plugin), and `plugins/EngineWireRuntime/` is the opt-in plugin that reads a running game. Also at the root: `scripts/` (generators, plugin packaging and sync, smoke test), `tests/` (unit, integration, search-ranking eval) and `docs/` (protocol, security, gateway guide, generated action reference).
 
 ## Build and run
 
 ```bash
 git clone https://github.com/ChiR24/Unreal_mcp.git
 cd Unreal_mcp
-npm install
+npm install           # also generates the registry and the gateway manifest
 npm run build         # clean + tsc to dist/
 npm run dev           # run from source with ts-node, no build
 ```
 
-Point a client at `node <repo>/dist/cli.js` ([🔌 Connecting Clients](Connecting-Clients#from-a-clone)). For the plugin, sync it into a test project, then build that project's editor target:
+Point a client at `node <repo>/dist/cli.js` ([🔌 Connecting Clients](Connecting-Clients#from-a-clone)). For the plugin, fetch the OR-Tools libraries its layout engine loads (a clone does not carry them), sync it into a test project, then build that project's editor target:
 
 ```bash
+npm run ortools:fetch
 node scripts/sync-mcp-plugin.js --project "C:/Path/To/TestProject/Plugins" --clean-project
 ```
+
+The sync script copies `EngineWire` alone. To work on a bridge plugin, reference the repository's `plugins` folder from the test project's `.uproject` instead ([📦 Installation](Installation#option-d-from-a-clone-of-the-repository)).
 
 > [!WARNING]
 > Live Coding patches don't survive an editor restart and don't update generated parameter tables. Any change to a capability's schema needs a full build.
@@ -79,13 +82,14 @@ node scripts/sync-mcp-plugin.js --project "C:/Path/To/TestProject/Plugins" --cle
 | `npm run test:params` | — | Every declared parameter is covered by a test case, and no case sends an undeclared one |
 | `npm run eval:check` | — | Search-ranking corpus: plain requests must find the intended capability |
 | `npm run registry:check` · `manifest:check` · `headers:check` | — | Generated files match their sources |
+| `npm run tiers:check` | — | Module rules: no domain pack depends on another, and none links an optional engine plugin unguarded |
 | `npm test` | ✅ | Integration suite against a live editor (`tests/integration.mjs`) |
 | `node tests/mcp-tools/<area>/<tool>.test.mjs` | ✅ | One internal tool's integration cases |
 
-CI runs, in order: lint › type-check › unit tests › `registry:check` › `manifest:check` › `headers:check` › `test:params` › `eval:check`. A separate job runs `npm audit`, and a Node 20.19 / 26 matrix adds `build`.
+CI runs on pushes and pull requests to `main` and `dev`, in order: lint › type-check › unit tests › `registry:check` › `manifest:check` › `headers:check` › the OR-Tools pins › `tiers:check` › `test:params` › `eval:check`. A separate job runs `npm audit`, and a Node 20.19 / 26 matrix adds `build`.
 
 > [!NOTE]
-> The integration suite isn't in CI, because CI has no engine. Run it before submitting anything that changes editor behavior. Its cases use an expectation grammar such as `success`, `error` or `success|not found`: the first token is the intent, the rest are acceptable alternatives.
+> The integration suite isn't in hosted CI, because its runners have no engine (an opt-in job runs it on a self-hosted runner that owns an editor). Run it before submitting anything that changes editor behavior. Its cases use an expectation grammar such as `success`, `error` or `success|not found`: the first token is the intent, the rest are acceptable alternatives.
 
 ## Adding or changing a capability
 
@@ -93,7 +97,7 @@ The capability **records** are the single source of truth. Everything a client o
 
 ```mermaid
 flowchart LR
-    rec["Capability records<br/>src/tools/catalog/capabilities/records"] -- "npm run registry:generate" --> gen{{"generator"}}
+    rec["Capability records<br/>src/tools/catalog/capabilities/records"] -- "npm run generate" --> gen{{"generator"}}
     gen --> ts["TypeScript tool definitions"]
     gen --> man["Gateway manifest"]
     gen --> nat["Plugin registry and schema shards"]
@@ -108,8 +112,8 @@ flowchart LR
 
 1. **Write the record** in `src/tools/catalog/capabilities/records/<tool>/`, usually through `buildCoreRecord()`. Declare exactly the parameters the C++ handler reads and the fields it returns (the gateway refuses anything undeclared), plus effect, scope, consent, cost, and 3 to 6 search topics phrased the way people ask ("spawn actor", "place actor").
 2. **If it belongs to a family**, add it to `records/folds/<tool>.folds.ts` as a new selector value instead of a separate capability.
-3. **Regenerate**: `npm run registry:generate`, then `registry:check` and `manifest:check`.
-4. **Implement the handler** in C++ under `Private/Domains/<Domain>/`, reachable from its tool's registration in `Private/Core/Subsystem/`. Use the `Foundation` helpers and `Safety` wrappers.
+3. **Regenerate**: `npm run generate` (the registry, then the gateway manifest built from it), then `registry:check` and `manifest:check`.
+4. **Implement the handler** in C++ under `Private/Domains/<Domain>/`, reachable from its tool's registration in `Private/Core/Subsystem/`. Use the `Foundation` helpers and `Safety` wrappers. An action that needs an optional engine plugin goes in a domain pack or a bridge plugin instead ([`docs/editor-plugin-extension.md`](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/editor-plugin-extension.md)).
 5. **Test it**: a case under `tests/mcp-tools/` so `test:params` passes, a search phrasing in the eval corpus if it's hard to find, and a live run in the editor.
 
 > [!CAUTION]
@@ -127,7 +131,7 @@ flowchart LR
 
 - Save and load only through `McpSafeAssetSave`, `McpSafeLevelSave` and `McpSafeLoadMap`. A direct `UPackage::SavePackage()` fails a source-contract test.
 - Blueprint components must be owned by SCS nodes (`SCS->CreateNode()`, then `SCS->AddNode()`).
-- No `ANY_PACKAGE`. Guard version-specific engine APIs so the plugin builds on every minor from 5.0 to 5.8.
+- No `ANY_PACKAGE`. Detect, don't compare versions: a feature an engine may lack is an `MCP_HAS_*` macro the build decides from the engine's own files (`FeatureDetection.json`), and a signature difference is a shim in `Core/Compatibility/`, so the plugin builds on every minor from 5.0 to 5.8.
 - At most 250 lines of code per plugin file and 25 source files per folder. Split into a subfolder before adding to a full one.
 - Keep file paths short: every file the plugin ships stays within 127 characters of the plugin folder, so the Fab package fits Fab's 170-character limit.
 - Security checks belong in the plugin, the only authority. The stdio server only relays.
@@ -161,6 +165,7 @@ flowchart LR
 | [`docs/mcp-primitives.md`](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/mcp-primitives.md) | Resources, prompts, completions, progress |
 | [`docs/testing-guide.md`](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/testing-guide.md) | Test suites and how to add cases |
 | [`docs/editor-plugin-extension.md`](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/editor-plugin-extension.md) | Adding an editor action: record, handler, route and tests, plus the rules for plugin code |
+| [`docs/remote-access.md`](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/remote-access.md) | Cloud AI apps: the tunnel, the OAuth sign-in and what a remote app may do |
 | `AGENTS.md` (root and per folder) | Area-by-area rules for contributors and coding agents |
 
 ---

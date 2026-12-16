@@ -11,7 +11,7 @@ The catalog holds **453 capabilities** (in 0.6.0), organized three ways:
 | 🔹 | **Capabilities**: 453 | `control_actor.spawn`, `texture.create_texture` | What you search for, describe and execute |
 
 > [!TIP]
-> The full list, with each capability's effect, required scope and consent, is the generated **[Action Reference](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/action-reference.generated.md)**. It is rebuilt from the same records the gateway validates against, so it is never out of date.
+> The full list, with each capability's effect, required scope and consent, is the generated **[Action Reference](https://github.com/ChiR24/Unreal_mcp/blob/v0.6.0/docs/action-reference.generated.md)** of the 0.6.0 release. It is rebuilt from the same records the gateway validates against, so it matches its release exactly; [`dev`'s copy](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/action-reference.generated.md) lists what the next release adds.
 
 ```mermaid
 mindmap

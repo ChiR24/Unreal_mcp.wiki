@@ -17,7 +17,7 @@ From an empty project to an AI assistant working in your editor, in about ten mi
 
 **📦 From a release.**
 
-1. On the [Releases page](https://github.com/ChiR24/Unreal_mcp/releases), take the newest release and download the plugin zip, `EngineWire-plugin-<version>.zip`.
+1. On the [Releases page](https://github.com/ChiR24/Unreal_mcp/releases), take the release marked **Latest** and download the plugin zip, `EngineWire-plugin-<version>.zip`.
 2. The zip contains `plugins/EngineWire/`. Copy that `EngineWire` folder into your project's `Plugins` folder:
 
 ```text

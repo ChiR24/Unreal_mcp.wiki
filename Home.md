@@ -7,7 +7,7 @@
   <a href="https://www.npmjs.com/package/unreal-engine-mcp-server"><img alt="npm version" src="https://img.shields.io/npm/v/unreal-engine-mcp-server?label=npm&color=7dff4f&labelColor=161a16"></a>
   <img alt="Unreal Engine 5.0 to 5.8" src="https://img.shields.io/badge/Unreal%20Engine-5.0%20%E2%80%93%205.8-9dff2e?labelColor=161a16">
   <a href="https://github.com/ChiR24/Unreal_mcp/blob/dev/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-d6ff3a?labelColor=161a16"></a>
-  <a href="https://github.com/ChiR24/Unreal_mcp/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/ChiR24/Unreal_mcp?style=flat&color=f3ffc2&labelColor=161a16"></a>
+  <a href="https://github.com/ChiR24/Unreal_mcp"><img alt="GitHub stars" src="https://img.shields.io/github/stars/ChiR24/Unreal_mcp?style=flat&color=f3ffc2&labelColor=161a16"></a>
 </p>
 
 <p align="center">

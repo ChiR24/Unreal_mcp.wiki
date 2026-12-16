@@ -66,7 +66,7 @@ The latest `dev` code, updated with `git pull`. For contributors and early adopt
 
 Each [release](https://github.com/ChiR24/Unreal_mcp/releases) ships `EngineWire-plugin-<version>.zip` (and `.tar.gz`). The archive holds source only, with no `Binaries/` or `Intermediate/`.
 
-1. Open the newest release and download the plugin zip.
+1. Open the release marked **Latest** and download the plugin zip. The pre-releases listed above it are betas of the next version; this wiki describes the Latest one.
 2. Inside is `plugins/EngineWire/`. Copy that `EngineWire` folder to `<YourProject>/Plugins/EngineWire/`.
 
 > [!NOTE]
@@ -96,14 +96,14 @@ On Windows, if RunUAT trips over long paths, point `MCP_PACKAGE_STAGING_ROOT` at
 git clone https://github.com/ChiR24/Unreal_mcp.git
 ```
 
-The default branch, `dev`, carries the newest code, ahead of the latest release. Then either **copy** the plugin with the sync script:
+The default branch, `dev`, carries the newest code, ahead of the latest release; the repository's README describes it. On `dev` the layout engine loads the OR-Tools libraries on first use, and a clone does not carry them: fetch them once with `npm run ortools:fetch` (Node.js only, nothing to install). The plugin builds without them, and the layout actions then answer that OR-Tools could not be loaded. Then either **copy** the plugin with the sync script:
 
 ```bash
 cd Unreal_mcp
 node scripts/sync-mcp-plugin.js --project "C:/Path/To/MyGame/Plugins" --clean-project
 ```
 
-`--clean-project` removes the old copy first, and `--help` lists the rest (`--engine`, `--dry-run`, `--clean-engine`).
+`--clean-project` removes the old copy first, and `--help` lists the rest (`--engine`, `--dry-run`, `--clean-engine`). The script copies `EngineWire` alone. On `dev`, the `EngineWire<Name>` folders beside it are bridge plugins, each holding the actions that link one optional engine plugin (DMX, Groom, USD and others). They are off by default, and `system_control` `enable_plugin` on the engine plugin turns its bridge on too. Copy the ones you want next to `EngineWire`, or use the route below, which sees them all.
 
 Or **reference it in place**, so a `git pull` updates the plugin without copying. Add the repository's `plugins` folder to your `.uproject`:
 

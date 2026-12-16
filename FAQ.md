@@ -166,7 +166,7 @@ No. Any call still going after 27 seconds answers early, so your client's time l
 
 <br>
 
-The generated [Action Reference](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/action-reference.generated.md) lists every capability with its effect, scope and consent. [🧰 Tools Reference](Tools-Reference) gives the overview.
+The generated [Action Reference](https://github.com/ChiR24/Unreal_mcp/blob/v0.6.0/docs/action-reference.generated.md) lists every capability of the 0.6.0 release with its effect, scope and consent ([`dev`'s copy](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/action-reference.generated.md) lists what the next release adds). [🧰 Tools Reference](Tools-Reference) gives the overview.
 
 </details>
 
