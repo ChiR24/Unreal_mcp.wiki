@@ -82,7 +82,7 @@ Your client launches a small Node.js server.
 
    <img src="assets/screenshots/settings-native-mcp.png" alt="The Native MCP section of the plugin settings, with Enable Native MCP Server ticked and the port set to 3000" width="560">
 
-2. If you ticked it, restart the editor. **✅ Checkpoint:** the status bar reads **`MCP :3000 (0)`**, meaning the port and the number of connected clients.
+2. If you ticked it, restart the editor. **✅ Checkpoint:** the status bar reads **`MCP :3000 (0)`**, meaning the port and the number of open sessions (a session stays counted until it expires or is closed, not only while its client is connected).
 3. Read the capability token the plugin generated for your project:
 
    ```powershell
@@ -109,7 +109,7 @@ Your client launches a small Node.js server.
 > Treat the token like a password. Anyone who has it can drive your editor. See [🔐 Security](Security#capability-tokens).
 
 > [!TIP]
-> A session on this route ends whenever the editor closes, so the client has to reconnect. To keep one session through editor restarts, take [Route B](#route-b--stdio): its server stays up while the editor is down.
+> This route is cut off whenever the editor closes, and the client may have to be reconnected by hand. To keep one session through editor restarts, take [Route B](#route-b--stdio): its server stays up while the editor is down.
 
 ### Route B · stdio
 
@@ -129,7 +129,7 @@ Add this to your client's MCP configuration. For Claude Desktop the file is `%AP
 }
 ```
 
-`UE_PROJECT_PATH` is your project folder (or its `.uproject` file). The server reads the capability token from it and relays every call to `http://127.0.0.1:3000/mcp`, so the native server must be on (on the Fab build, tick it as in Route A step 1). Restart the client after editing its config. While the editor is closed every call answers `NOT_CONNECTED`; the first call after it is back goes through, with no reconnect.
+`UE_PROJECT_PATH` is your project folder (or its `.uproject` file). The server reads the capability token from it and relays every call to `http://127.0.0.1:3000/mcp`, so the native server must be on (on the Fab build, tick it as in Route A step 1). Restart the client after editing its config. While the editor is closed every tool call answers `NOT_CONNECTED` (the server still answers `initialize`, `ping` and the tool list itself); the first call after it is back goes through, with no reconnect.
 
 ## ④ Try it
 
@@ -141,7 +141,7 @@ With the editor open, ask your assistant:
 | *"Spawn a point light 300 units above the origin."* | A write: a new actor appears in the level |
 | *"Take a screenshot of the viewport."* | The image comes back, so the model can check its own work |
 
-Behind the scenes, each step is three calls to the `unreal` tool: **search** to find the capability, **describe** to read its exact parameters, and **execute** to run it. [🧭 Using the Gateway](Using-the-Gateway) shows those calls.
+Behind the scenes, each step is up to three calls to the `unreal` tool: **search** to find the capability, **describe** to read its exact parameters (skipped when a clear first hit already carries its `signature`), and **execute** to run it. [🧭 Using the Gateway](Using-the-Gateway) shows those calls.
 
 > [!NOTE]
 > Deletes, and some other changes such as duplicating an asset, only run with a consent grant in the call. The assistant gets the grant from `describe`, so those take one extra step. See [Security › Consent](Security#consent).

@@ -18,9 +18,9 @@ Find your symptom, follow the steps. The logs usually name the problem, so the [
 
 | What | Where |
 | --- | --- |
-| **Is the plugin loaded?** | The status bar at the bottom-right of the level editor: **`MCP off`** means loaded with native HTTP off (the Fab build ships that way); **`MCP :3000 (N)`** means native HTTP is on with *N* clients connected. No indicator means the plugin didn't load. |
-| **Plugin log** | **Window › Output Log**, filtered by `LogEngineWire` and `LogMcp`. The native HTTP server logs as `LogMcpNativeTransport`, one line per call naming the internal tool and action it ran. The same lines are in `<YourProject>/Saved/Logs/<YourProject>.log`. |
-| **stdio server log** | stderr, which your client shows in its MCP server log. Claude Desktop writes it under `%APPDATA%\Claude\logs\` (Windows) or `~/Library/Logs/Claude/` (macOS); in Claude Code, use `claude --debug` or `/mcp`. Set `LOG_LEVEL=debug` for connection details. |
+| **Is the plugin loaded?** | The status bar at the bottom-right of the level editor: **`MCP off`** means loaded with native HTTP off (the Fab build ships that way); **`MCP :3000 (N)`** means native HTTP is on with *N* sessions open (a client that left without closing its session stays counted for up to an hour). No indicator means the plugin didn't load. |
+| **Plugin log** | **Window › Output Log**, searched for `LogEngineWire` or `LogMcp` (the plugin's log categories start with these, `LogEngineWireSubsystem` among them). The native HTTP server logs as `LogMcpNativeTransport`, one line per call naming the internal tool and action it ran. The same lines are in `<YourProject>/Saved/Logs/<YourProject>.log`. |
+| **stdio server log** | stderr, which your client shows in its MCP server log. Claude Desktop writes it under `%APPDATA%\Claude\logs\` (Windows) or `~/Library/Logs/Claude/` (macOS); in Claude Code, use `claude --debug` or `/mcp`. It shows `connected to <address>` when the server reaches the editor. |
 | **The failing call** | The reply's `errorCode`, `message` and `nextCall` |
 
 <p align="center"><img src="assets/screenshots/status-bar.png" alt="Unreal Editor status bar showing MCP :3000 (1): the native MCP server on port 3000 with one client connected" width="620"></p>
@@ -42,7 +42,7 @@ Then match the HTTP status:
 | :---: | --- | --- |
 | **401** `Invalid capability token` | The `X-MCP-Capability-Token` header is missing or wrong | Copy `Saved/MCP/capability-token` again, without a trailing newline. If you deleted the file or changed **Capability Token**, the token changed. |
 | **401** `Capability token does not match this session` | The token changed mid-session | Reconnect the client |
-| **400** | The client asked for a protocol version the native server doesn't support | Update the client, or use the stdio route ([protocol versions](Resources-and-Prompts#protocol-versions)) |
+| **400** | A request the native server can't take: an `MCP-Protocol-Version` header it doesn't support, a missing `Mcp-Session-Id` header, or a malformed body. An unknown or expired session answers **404** | Reconnect the client so it starts a new session; if it keeps failing, update the client or use the stdio route ([protocol versions](Resources-and-Prompts#protocol-versions)) |
 | **403** `Invalid Origin` | The request came from a web page | Browser origins are only accepted while token auth is on |
 | **503** | More than 32 simultaneous connections | Close clients you don't use |
 
@@ -102,16 +102,16 @@ If the client shows the `unreal` tool **twice**, it has both routes configured. 
 | Code | Why | Fix |
 | --- | --- | --- |
 | `CONSENT_REQUIRED` | Expected for deletes and some other writes | The model should send the `consentGrant` from `describe` as `consent`; if it doesn't, tell it to ([Security › Consent](Security#consent)) |
-| `PATH_NOT_PERMITTED` | The path isn't under `/Game`, `/Engine`, `/Script`, `/Temp`, `/Niagara` or a content mount the editor reports | A plugin's or Fab pack's mount (e.g. `/MyPlugin/...`) is accepted once the editor reports it. With a [scoped token](Security#scopes-and-scoped-tokens), the path must also be inside its allowed prefixes. |
+| `PATH_NOT_PERMITTED` | With a [scoped token](Security#scopes-and-scoped-tokens): the path is outside the token's allowed prefixes, or could not be proven inside them | Use a path under those prefixes. A path outside `/Game`, `/Engine`, `/Script`, `/Temp`, `/Niagara` and the content mounts the editor reports is refused by the action itself (`INVALID_PATH`); a plugin's or Fab pack's mount (e.g. `/MyPlugin/...`) is accepted once the editor reports it. |
 | `COMMAND_BLOCKED` | The console command chains commands (`;`, `&&`, `\|`, …) or is blocked, such as `quit` | Send one command per call |
-| `RESULT_TOO_LARGE` | The reply would exceed about 100,000 characters (6,000,000 for images) | Narrow it with a filter, a folder or a `limit` |
+| `RESULT_TOO_LARGE` | The reply would exceed about 100,000 characters (an image may add up to 6,000,000) and can't be split into pages | A reply whose size is one long list comes in pages instead (`page.nextCall` reads on). Otherwise narrow it with a filter, a folder or a `limit` |
 
 ### Calls time out, or the client gives up
 
 - **A reply with `task.state: running`** (or `queued`) is not a failure. The call was still going after 27 seconds, so it answered early and the editor keeps working. Don't send it again: read the result with `get_task_result` once it's done ([🧭 Long calls](Using-the-Gateway#long-calls)).
 - A client whose own limit per tool call is under 30 seconds can still cut a call off before that answer. In Claude Code, raise `MCP_TOOL_TIMEOUT`.
-- Either route stops waiting for a single call after 5 minutes (a native Movie Render Queue render can wait longer). See [⚙️ Configuration › Timeouts](Configuration#timeouts).
-- `EDITOR_BLOCKED` means the editor's game thread hasn't ticked for over 15 seconds, almost always because a modal dialog (save prompt, restore packages, an error) is waiting in the editor. Dismiss it and retry.
+- The native server ends a call when the editor has shown no progress on it for 5 minutes (a stuck game thread), and any call after an hour (a Movie Render Queue render has its own deadline); the stdio server waits up to 10 minutes for the editor's answer. A call that already answered `running` keeps going, and its result stays readable. See [⚙️ Configuration › Timeouts](Configuration#timeouts).
+- `EDITOR_MODAL_ACTIVE` means a dialog (save prompt, restore packages, an error) is waiting in the editor; the reply names its title. Close it and retry. `EDITOR_BLOCKED` means the editor's game thread hasn't ticked for over 15 seconds: wait for the blocking work (a Fab import, a long build) to end, then retry.
 
 > [!IMPORTANT]
 > **The editor keeps working after a timeout.** Read the state again before retrying, or retry with the same `options.idempotencyKey` so the work can't run twice.
@@ -130,7 +130,7 @@ Open an [issue](https://github.com/ChiR24/Unreal_mcp/issues/new/choose) or a [di
 - [ ] plugin and server versions, engine version, operating system
 - [ ] the route (native HTTP or stdio) and the client
 - [ ] the failing request and its full reply (`errorCode`, `message`)
-- [ ] the relevant `LogEngineWire` and `LogMcp` lines from the Output Log, and the stdio server log at `LOG_LEVEL=debug` if you use that route
+- [ ] the relevant Output Log lines (the categories that start with `LogEngineWire` and `LogMcp`, such as `LogEngineWireSubsystem` and `LogMcpNativeTransport`), and the stdio server log if you use that route
 
 > [!CAUTION]
 > Remove your capability token from anything you paste.

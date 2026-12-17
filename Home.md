@@ -102,9 +102,9 @@ flowchart TB
     style ue fill:#8b949e1f,stroke:#8b949e
 ```
 
-- **One plugin does the work.** The editor-only C++ plugin, *EngineWire*, runs every request on the editor's game thread.
+- **One plugin does the work.** The editor-only C++ plugin, *EngineWire*, answers `search` and `describe` itself and runs every editor action on the editor's game thread.
 - **Two ways in.** Clients reach it either over HTTP served by the plugin itself (no Node.js), or over stdio through the small Node.js server, which relays to that same HTTP endpoint and keeps the session across editor restarts. Both expose the same single tool, `unreal`.
-- **Safe by default.** Everything listens on `127.0.0.1` and needs your project's capability token. Deletes need a consent grant in every call. See [🔐 Security](Security).
+- **Safe by default.** Everything listens on `127.0.0.1` and needs your project's capability token. Destructive capabilities need a consent grant in every call. See [🔐 Security](Security).
 
 ## 🗺️ Find your way
 
@@ -201,7 +201,7 @@ Build from source, run the tests, add a capability.
 | Editor plugin | **EngineWire** (releases up to 0.6.0-beta-e ship it as `McpAutomationBridge`) | `McpAutomationBridge` |
 
 > [!NOTE]
-> Coming from 0.5.x? Direct calls to the old tool names now go through the `unreal` tool. Already on a 0.6 beta? The plugin was renamed from MCP Automation Bridge to EngineWire. [⬆️ Upgrading](Upgrading) walks through both.
+> Coming from 0.5.x? A direct call to an old tool name is no longer run: it answers `DIRECT_TOOL_CALL_REMOVED` with a `nextCall` that runs it through the `unreal` tool. Already on a 0.6 beta? The plugin was renamed from MCP Automation Bridge to EngineWire. [⬆️ Upgrading](Upgrading) walks through both.
 
 ## 🤝 Community
 

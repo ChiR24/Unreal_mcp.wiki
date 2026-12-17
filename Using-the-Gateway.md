@@ -61,7 +61,7 @@ sequenceDiagram
 3. **execute** by sending describe's `nextCall` with `params` filled in, using only the parameter names describe listed.
 
 > [!TIP]
-> Search rows and errors carry a **`nextCall`**, a ready-to-send request for the next step. A model that follows `nextCall` rarely gets lost. Nothing is built from guessed names.
+> Search rows, describe replies and most refusals carry a **`nextCall`**, a ready-to-send request for the next step. A model that follows `nextCall` rarely gets lost. Nothing is built from guessed names.
 
 ## search
 
@@ -76,7 +76,7 @@ sequenceDiagram
 {
   "success": true,
   "operation": "search",
-  "catalogRevision": "d3eeec75edd32187",
+  "catalogRevision": "8baedf318cc69404",
   "filters": {},
   "results": [
     {
@@ -108,7 +108,7 @@ sequenceDiagram
       "nextCall": { "operation": "describe", "capability": "sequence.edit_sequence_bindings" }
     }
   ],
-  "total": 145,
+  "total": 163,
   "offset": 0,
   "limit": 2,
   "maxBytes": 24576,
@@ -120,7 +120,7 @@ sequenceDiagram
 
 </details>
 
-Each row names the capability and the `parentTool` and `action` that run it, whether it reads, writes or destroys (`effect`), whether it can run right now (`runnable`, with `availability` saying why not and which plugins and editor states it needs), its `policy` (scope and consent), the fields its reply carries (`outputs`) and a one-line summary. A clear first hit that needs no consent also carries `signature` and `executeCall`: fill `params` from the signature and send `executeCall` to skip `describe`. `total` counts every match; `hasMore` and `nextCursor` page through them.
+Each row names the capability and the `parentTool` and `action` that run it, whether it reads, writes or destroys (`effect`), whether its internal tool is enabled (`runnable`, with `availability` saying when it is not, and which plugins and editor states the capability declares it needs; search does not probe the editor for them), its `policy` (scope and consent), the fields its reply carries (`outputs`) and a one-line summary. A clear first hit that needs no consent also carries `signature` and `executeCall`: fill `params` from the signature and send `executeCall` to skip `describe`. `total` counts every match; `hasMore` and `nextCursor` page through them.
 
 | Field | Use |
 | --- | --- |
@@ -157,7 +157,7 @@ Send the row's `nextCall`:
   ],
   "inputSchema": { "...": "JSON Schema of exactly these parameters" },
   "outputSchema": { "...": "what a successful reply contains" },
-  "examples": [ { "title": "...", "input": { "...": "..." }, "output": { "...": "..." } } ],
+  "examples": [ { "input": { "...": "..." }, "output": { "...": "..." } } ],
   "policy": { "requiredScope": "write", "consent": "none", "dataAccess": "project-write" },
   "availability": { "status": "available", "reasons": [], "requiredPlugins": [], "editorStates": ["edit", "pie", "simulate"] },
   "whenToUse": ["..."],
@@ -168,7 +168,7 @@ Send the row's `nextCall`:
 
 </details>
 
-The reply is the whole contract for that one capability and nothing else: parameters, input and output schemas, a worked example, policy, availability, when to use it or not, and the `nextCall` to execute it with `params` filled in. `availability.editorStates` says where it runs: `edit` is the level editor, `pie` and `simulate` a running game.
+The reply is the whole contract for that one capability and nothing else: parameters, input and output schemas (the output schema is left out where a capability returns only the stock `success`, `message` and `details`), a worked example, policy, availability, when to use it or not, and the `nextCall` to execute it with `params` filled in. `availability.editorStates` says where it runs: `edit` is the level editor, `pie` and `simulate` a running game.
 
 `variants` shows up when a capability is a **family**: one capability whose selector parameter picks the variant. Here `spawnKind` is `class` (the default), `blueprint` or `batch`, and `actors` is only read by the batch variant. More in [🧰 Tools Reference](Tools-Reference#folded-families).
 
@@ -180,7 +180,7 @@ The reply is the whole contract for that one capability and nothing else: parame
 | --- | --- |
 | `{ "operation": "describe" }` | The 41 domains, each with its capability and family counts and a `nextCall` |
 | `{ "operation": "describe", "domain": "actor" }` | That domain's families |
-| `{ "operation": "describe", "domain": "actor", "family": "spawn" }` | The capabilities in that family, each with a `nextCall` to its contract. `domain` can be left out. |
+| `{ "operation": "describe", "domain": "actor", "family": "spawn" }` | The capabilities in that family, each with a `nextCall` to its contract. `domain` can be left out when the family's name is used by one domain only; 13 names are shared (`lifecycle` is one), and without `domain` the first domain in name order answers. |
 | `{ "operation": "describe", "tool": "control_actor" }` | That tool's action names (all of them unless `limit` is set), a `drillDown` call and a `browse` call: a search filtered to the tool |
 | `{ "operation": "describe", "capability": "control_actor.spawn" }` | One exact contract; `tool` + `action` work too |
 | `{ "operation": "describe", "capability": "control_actor.spawn", "param": "actors" }` | One parameter's full schema, plus the consent grant when the capability needs one |
@@ -209,7 +209,7 @@ The gateway checks four things before anything reaches the editor:
 | --- | --- |
 | ✅ **Only declared parameters** | An unknown name is refused with `UNDECLARED_PARAMETER` and the list of allowed names. Casing matters. |
 | ✅ **Types as described** | Use the shapes `describe` lists. `control_actor.spawn` takes `location` as `[x, y, z]`, for example. |
-| ✅ **No control fields in `params`** | `action`, `subAction`, `operation` and `consent` are envelope fields, not parameters. |
+| ✅ **No control fields in `params`** | `subAction`, an `action` other than the one being run, and the `options` keys (`idempotencyKey`, `timeoutMs`, `expect` and the rest) are refused inside `params`. `consent` goes beside `params`, never in it. (`operation` is a real parameter of a few capabilities, such as `material.add_material_node`.) |
 | ✅ **Name the target as describe did** | By `capability`, or `tool` + `action`, exactly as describe's `nextCall` gives them. That `nextCall` carries both; sending both is fine when they agree, otherwise the call gets `FORM_CONFLICT`. |
 
 ### What comes back
@@ -221,11 +221,10 @@ A successful reply has `success: true`, the payload in `data` (checked against t
 | `changes` | What the call changed, named once each: assets, actors, levels |
 | `handles` | Typed references to what it created or touched, for follow-up calls |
 | `warnings` | Things that worked but deserve a look |
-| `nextCalls` | Calls worth making next, ready to send |
 | `task` | A call that is still running: its `taskId` and `state` ([Long calls](#long-calls)) |
-| `error` | On failure: what kind of error it was, beyond the reply's own `errorCode` and `message` |
+| `typedError` | On failure, beside the reply's own `errorCode` and `message`: the error's `kind` (validation, option, range, capability, dispatch, execution, authorization, consent, quota and more) and what goes with it, such as `pointer`, `option`, `supported` or `retryable` |
 
-Replies leave out bookkeeping that only logs use (revision hashes, correlation ids, timings) and anything that repeats another field. When a call named its target differently, an alias or an old action name, the reply also names the `capability`, `tool` and `action` that ran.
+Replies leave out bookkeeping that only logs use (revision hashes, correlation ids, timings) and anything that repeats another field. When a call named its target differently, an alias or an old action name, the reply also names the `capabilityId`, `tool` and `action` that ran.
 
 Replies report what actually happened. A partial result is a failure (`DELETE_PARTIAL`, `PARTIAL_FAILURE`) that lists what did and didn't happen, rather than a quiet success.
 
@@ -255,7 +254,7 @@ Send it back, unchanged, as a top-level `consent` field next to `params`:
 }
 ```
 
-- Without a grant, the call is refused with `CONSENT_REQUIRED`.
+- Without a grant, the call is refused with `CONSENT_REQUIRED`. (A client on the `2026-07-28` revision that declared `elicitation` is asked with a yes/no form instead, and your yes runs the call once.)
 - The `nonce` makes a grant single-use: sending it a second time is refused with `CONSENT_REUSED`, so run `describe` again for the next call.
 - A grant is never inferred from earlier calls or from running on localhost, and the plugin checks it itself whatever the client sends. More in [🔐 Security](Security#consent).
 
@@ -268,12 +267,12 @@ Optional controls go in a top-level `options` object, never inside `params`:
 | `idempotencyKey` | 1-128 characters. Repeating an execute with the same key and parameters returns the first receipt instead of running again, so retries are safe. |
 | `expectedCatalogRevision` | Refuse with `STALE_STATE` if the catalog changed since you read it |
 | `expectedRevisions` | `{ selection, level, assetRegistry, package }` counters, as the `ue://state/revisions` resource reports them. Refuse with `STALE_STATE` if any moved. |
-| `timeoutMs` | Deadline for this call, 1 to 600,000 ms |
+| `timeoutMs` | Accepted (1 to 600,000 ms) but not applied yet: a call runs under the server's own limits |
 | `pageCursor` | Continues a long list. A reply that holds only part of one carries `page` (`offset`, `returned`, `total`) with a `nextCall` that repeats the call with this cursor. |
 | `expect` | 1-16 assertions judged after the call, such as `"Lamp on Table"`, `"Cube.location.z in 0..10"`, `"/Game/BP_Door compiles"` or `"noWarnings"`. The reply's `expectations` gives each verdict (`ok`, `failed` or `unknown`) with what was found and, for a failure, the call that fixes it. A failed expectation leaves the call a success. |
 | `require` | Assertions in the same language that must hold first. When one doesn't, nothing runs: `PRECONDITION_FAILED`. |
 
-Anything else is refused with `UNSUPPORTED_OPTION`. Without `timeoutMs`, each capability gets a budget from its declared cost. [⚙️ Configuration › Timeouts](Configuration#timeouts) has the details, including the 5-minute ceiling per call.
+Anything else is refused with `UNSUPPORTED_OPTION`. [⚙️ Configuration › Timeouts](Configuration#timeouts) has the limits a call runs under.
 
 ## Long calls
 
@@ -284,10 +283,10 @@ Clients commonly give up on a tool call after 30 seconds, while a lighting build
 ```
 
 - **The work goes on.** The answer doesn't stop it, and its message says not to send the call again. `state` is `queued` when the editor hasn't started the call yet, and `progress` (0 to 1) shows how far a call that reports progress has got.
-- **Read the result later** with `get_task_result`, through `configure`, once the editor is done:
+- **Read the result later** with `manage_tools` `get_task_result`, through `execute`, once the editor is done:
 
 ```json
-{ "operation": "configure", "action": "get_task_result", "params": { "taskId": "num:12" } }
+{ "operation": "execute", "tool": "manage_tools", "action": "get_task_result", "params": { "taskId": "num:12" } }
 ```
 
 ```json
@@ -295,7 +294,7 @@ Clients commonly give up on a tool call after 30 seconds, while a lighting build
 ```
 
 - `outcome` is the reply the call would have given. The last 32 such calls are kept per editor session; an unknown id answers `TASK_NOT_FOUND`.
-- A call sent with an `idempotencyKey` can also be sent again with the same key once it is done: it answers with the real result instead of running twice.
+- A call sent with `options.idempotencyKey` can also be sent again with the same key once it is done: it answers with the real result instead of running twice.
 
 ## configure
 
@@ -310,14 +309,13 @@ Clients commonly give up on a tool call after 30 seconds, while a lighting build
 | `get_status` · `list_tools` · `list_categories` | none |
 | `enable_tools` · `disable_tools` | `tools`: array of internal tool names |
 | `enable_category` · `disable_category` | `category`: `core`, `world`, `gameplay`, `utility` or `all` |
-| `reset` | none. Re-enables everything. |
-| `get_task_result` | `taskId` from a call that answered "still running" ([Long calls](#long-calls)) |
+| `reset` | none. Returns every tool and category to the state the server started with: all 23 on when **Load All Tools on Start** is on, the core ones alone when it is off. |
 
 All 23 tools start enabled. `inspect` and `manage_tools` can't be disabled, so the `core` category can't be switched off as a whole. A disabled tool's capabilities still show up in `search`, with `runnable: false` and a `nextCall` that turns the tool back on (`configure` `enable_tools`, which also re-enables its category). Until then `execute` refuses them with `TOOL_DISABLED` and the same `nextCall`. On the native route, turning off **Load All Tools on Start** starts with only the `core` tools enabled.
 
 ## When a call fails
 
-Every failure carries `errorCode`, `message` and an executable `nextCall`; validation errors add `pointer`, naming the offending field, the declared `allowedParameters` and the closest `suggestions`. A misspelled parameter, for example (nothing reaches the editor):
+Every failure carries `errorCode` and `message`. Where the gateway can name the next step (a guessed name, a refused parameter, a missing consent grant, a disabled tool) it adds an executable `nextCall`, and a failure inside the editor usually carries its code and message alone. Validation errors add `pointer`, naming the offending field, the declared `allowedParameters` and the closest `suggestions`. A misspelled parameter, for example (nothing reaches the editor):
 
 ```json
 { "operation": "execute", "tool": "control_actor", "action": "spawn", "params": { "classPath": "/Script/Engine.StaticMeshActor", "locaton": [0, 0, 0] } }
@@ -339,17 +337,17 @@ Every failure carries `errorCode`, `message` and an executable `nextCall`; valid
 | :---: | --- | --- | --- |
 | 🔤 | `UNKNOWN_TOOL` · `UNKNOWN_ACTION` · `UNKNOWN_CAPABILITY` | A name was guessed | `search` again |
 | 🔁 | `REPEATED_FAILURE` | The same call already failed three times in a row, so it was not run | Change its params, or read its contract with `describe` |
-| 🧾 | `UNDECLARED_PARAMETER` · `MISSING_REQUIRED_PARAMETER` · `MISSING_REQUIRED_ONEOF` · `INVALID_PARAMETER_VALUE` · `INVALID_PARAMETER_TYPE` | Parameters don't match the contract | Read `pointer` and `suggestions`, or send the `nextCall` |
-| ✋ | `CONSENT_REQUIRED` · `CONSENT_REUSED` | The capability needs a (fresh) consent grant | `describe` for a grant, send it once |
+| 🧾 | `UNDECLARED_PARAMETER` · `MISSING_REQUIRED_PARAMETER` · `MISSING_REQUIRED_ONEOF` · `INVALID_PARAMETER_VALUE` · `INVALID_PARAMETER_TYPE` · `OUT_OF_RANGE` | Parameters don't match the contract (`OUT_OF_RANGE`: a number, a text's length or a list's size outside its bounds) | Read `pointer` and `suggestions`, or send the `nextCall` |
+| ✋ | `CONSENT_REQUIRED` · `CONSENT_REUSED` · `CONSENT_NOT_ISSUED` | The capability needs a (fresh) consent grant; `CONSENT_NOT_ISSUED` means the grant's nonce was missing, made up, too old or minted for another capability | `describe` for a grant, send it once and unchanged |
 | 🔌 | `NOT_CONNECTED` | The editor isn't reachable | Start the editor; see [🩺 Troubleshooting](Troubleshooting) |
 | 🚫 | `TOOL_DISABLED` | Switched off with `configure` | Send the `nextCall` (`configure` › `enable_tools`), or `reset` |
 | 🔐 | `SCOPE_NOT_GRANTED` · `PATH_NOT_PERMITTED` · `PROJECT_NOT_PERMITTED` · `COMMAND_BLOCKED` · `QUOTA_EXCEEDED` | Refused by the security policy | See [🔐 Security](Security#refusal-codes) |
 | ⏳ | `STALE_STATE` | A revision pin in `options` no longer matches | Re-read, then retry |
 | 🧪 | `PRECONDITION_FAILED` | An `options.require` assertion did not hold, so nothing ran | Read which one failed, fix that, retry |
-| 📏 | `RESULT_TOO_LARGE` | The reply would exceed 100,000 characters (6,000,000 for images) | Narrow the request with filters or limits |
+| 📏 | `RESULT_TOO_LARGE` | The reply would exceed 100,000 characters, not counting an image of up to 6,000,000 (a larger image is refused); a reply whose size is one long list comes in pages instead | Narrow the request with filters or limits, or read the next page |
 | ⚙️ | `UNSUPPORTED_OPTION` | Unknown key in `options` | Use only the [options above](#execution-options) |
-| 🪟 | `EDITOR_BLOCKED` | The editor's game thread stalled for over 15 s, usually a modal dialog | Dismiss the dialog in the editor |
-| 🕒 | `TASK_NOT_FOUND` | `get_task_result` was given an id the server no longer keeps | Read the editor's state instead (`inspect`, `get_summary`) |
+| 🪟 | `EDITOR_MODAL_ACTIVE` · `EDITOR_BLOCKED` | A dialog is open in the editor (the reply names its title), or the game thread has not ticked for over 15 s | Close the dialog, or wait for the blocking work to end, then retry |
+| 🕒 | `TASK_NOT_FOUND` | `get_task_result` was given an id the server no longer keeps | Read the editor's state instead (`inspect.get_editor_state`, `manage_level.get_summary`) |
 | 🎮 | Handler codes: `ASSET_NOT_FOUND`, `MESH_NOT_FOUND`, `DELETE_PARTIAL`, … | The editor refused, or only partly did, the work | Read `message`; it names the cause |
 
 ## Old direct tool calls
@@ -370,7 +368,7 @@ More in [⬆️ Upgrading](Upgrading).
 
 ## Differences between the routes
 
-None since 0.6.0: the stdio server relays every call to the plugin's native server, so both routes give the same replies, search ranking, consent grants and protocol versions.
+None in the four operations since 0.6.0: the stdio server relays every call to the plugin's native server, so both routes give the same replies, search ranking and consent grants. `initialize` and `ping` are the stdio server's own answers: its `serverInfo` names the proxy, it offers no resource subscriptions, and its instructions add a line about itself.
 
 ## Getting good results
 
@@ -378,7 +376,7 @@ None since 0.6.0: the stdio server relays every call to the plugin's native serv
 | :---: | --- |
 | 🎯 | **Ask for outcomes, not tool calls.** "Add a red point light above the door and make it flicker" works better than naming capabilities; the assistant searches for each step itself. |
 | 📁 | **Give real paths.** Assets live under `/Game/...` (not `/Content/...`), and classes look like `/Script/Engine.PointLight`. |
-| 🔍 | **Ask it to check its work.** A screenshot (`control_editor.screenshot`), a property read (`inspect`), or `control_actor.audit_placement` for actors sunk into the floor or floating catch mistakes that a successful reply won't. |
+| 🔍 | **Ask it to check its work.** A screenshot (`control_editor.screenshot`), a property read (`inspect.get_property`), or `control_actor.audit_placement`, which checks every actor in the level and not only the ones a call touched, catch what a reply's own `warnings` do not. |
 | 📦 | **Batch big jobs.** Spawning hundreds of actors, or building a whole Blueprint event graph (`manage_blueprint.build_graph`), is one call rather than hundreds. |
 | ↩️ | **Undo exists.** `control_editor.undo` and `redo` step through the editor's transaction history, like <kbd>Ctrl</kbd>+<kbd>Z</kbd>. |
 | 🧭 | **If the model keeps inventing names**, tell it once: *"search first, then describe, then execute, and copy each nextCall."* The server's instructions say the same, but not every client passes them on. |

@@ -31,25 +31,28 @@ For long-running calls.
 </tr>
 </table>
 
-Both routes advertise the same capabilities at `initialize`:
+At `initialize` the native route advertises:
 
 ```json
-{ "tools": {}, "resources": {}, "prompts": {}, "completions": {} }
+{ "tools": {}, "resources": { "subscribe": true }, "prompts": {}, "completions": {} }
 ```
+
+The stdio route passes these on without `subscribe` (it relays no update stream) and adds `tools.listChanged`.
 
 ## Server instructions
 
-At `initialize`, both routes send the same `instructions` text: the search › describe › execute workflow, how to recover from each kind of error, and path conventions. Most clients inject it into the model's context once per session. The **Server Instructions** plugin setting is appended on both routes ([⚙️ Configuration](Configuration#native-mcp)).
+At `initialize`, both routes send the same `instructions` text: the search › describe › execute workflow, how to recover from each kind of error, and path conventions. Most clients inject it into the model's context once per session. The **Server Instructions** plugin setting is appended. The stdio route sends the text it last received from the editor plus a line about itself, and that line alone until it has reached the editor once ([⚙️ Configuration](Configuration#native-mcp)).
 
 ## Resources
 
 | URI | Contents |
 | --- | --- |
-| `ue://capability/catalog` | Bounded summary of the capability catalog. Its revision changes when `configure` changes what is enabled. |
+| `ue://capability/catalog` | Bounded summary of the capability catalog: its first 50 ids, with the total |
 | `ue://project` | Project name (redacted), engine version, content root |
-| `ue://state/revisions` | Counters for selection, level, asset registry and packages. Pin them in `options.expectedRevisions` to refuse stale writes. |
+| `ue://state/revisions` | Counters for `selection`, `level`, `assetRegistry` and `package`. Pin them in `options.expectedRevisions` to refuse stale writes. |
 | `ue://health` | Server health, readiness and diagnostics |
 | `ue://automation-bridge` | Bridge diagnostics and recent activity |
+| `ue://changes` | Where the editor's change journal stands (`cursor`); subscribe to hear when something changes |
 
 **Templates**:
 
@@ -59,7 +62,7 @@ At `initialize`, both routes send the same `instructions` text: the search › d
 | `ue://knowledge/{topic}` | Stable Unreal reference notes on a topic |
 | `ue://asset/{assetPath}` | A normalized handle for the asset at a content path |
 
-Every read is capped at 64 KiB, and paths are normalized and redacted.
+The templates are listed, and their variables completed, but a read of one answers `RESOURCE_UNAVAILABLE` in this release: use `describe` for a capability's record. The project name is reduced to its file name.
 
 > [!NOTE]
 > There are no live-state resources (assets, actors, editor state, selection): the server answers resource reads on its socket thread, where it can't wait for the editor (`RESOURCE_UNAVAILABLE`). The same information comes through capabilities such as `control_actor.list` and `inspect.get_editor_state`.
@@ -93,11 +96,11 @@ Each playbook takes an optional `goal` (what you want to build, in your own word
 
 ## Completions
 
-`completion/complete` suggests values for prompt arguments and for the three template variables (`capabilityId`, `topic`, `assetPath`). Matches rank prefix first, then substring, subsequence, and single typos. Results are capped at 100 values.
+`completion/complete` suggests values for prompt arguments and for the three template variables (`capabilityId`, `topic`, `assetPath`). Matches rank prefix first, then substring, subsequence, and single typos. Results are capped at 100 values and 8 KiB, and a prefix over 128 characters returns nothing.
 
 ## Progress
 
-Send `_meta.progressToken` with a `tools/call`, and you receive `notifications/progress` for that call, driven by the editor's own progress events (imports, builds, renders). The token is echoed exactly as you sent it.
+Send `_meta.progressToken` with a `tools/call`, and you receive `notifications/progress` for that call, driven by the progress the capability itself reports (folder deletes, thumbnails, LODs, Python, tests and benchmarks do). The token is echoed exactly as you sent it.
 
 Progress is sent either way, under the server's own request id when you sent no token. A call that has gone 8 seconds without any also gets a note naming what the editor is busy with.
 
@@ -105,20 +108,20 @@ A call still running after 27 seconds answers with a task instead: [🧭 Using t
 
 ## Cancellation
 
-Both routes honor `notifications/cancelled`:
+Both routes honor `notifications/cancelled` for a request made in a session (a `2026-07-28` request has no such notification: the native route answers one `202` and does nothing with it, so cancel that call with `tasks/cancel`):
 
 | The request is… | What happens |
 | --- | --- |
 | Still waiting in the editor's queue | Dropped before it runs |
-| Already running in the editor | Finishes, because editor work can't be interrupted safely. Its reply is discarded. |
+| Already running in the editor | Finishes, because most editor work can't be interrupted safely; its reply is discarded. A Movie Render Queue render, a take recording and a wait for media or a replay are stopped. |
 
 A session can only cancel its own requests.
 
 ## Protocol versions
 
-Both routes support `2025-11-25` (latest) · `2025-06-18` · `2025-03-26`, and negotiate the highest version the client and server share; a client asking for an older one is answered with `2025-11-25`. Over HTTP, a request that leaves out the `MCP-Protocol-Version` header uses the session's negotiated version, and a request that names an unsupported version is refused with HTTP 400.
+Both routes support `2025-11-25` (latest) · `2025-06-18` · `2025-03-26`, and negotiate the highest version the client and server share; a client asking for an older one is answered with `2025-11-25`. Over HTTP, a request that leaves out the `MCP-Protocol-Version` header is accepted as it is, and a request that names an unsupported version is refused with HTTP 400.
 
-Both routes also serve the newer `2026-07-28` revision per request, with no `initialize` or session, and answer its `server/discover` with the versions above, the capabilities, the instructions and the server's identity.
+Both routes also serve the newer `2026-07-28` revision per request, with no `initialize` or session, and answer its `server/discover` with that version, the capabilities, the instructions and the server's identity.
 
 ---
 

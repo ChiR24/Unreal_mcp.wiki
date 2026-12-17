@@ -47,8 +47,10 @@ sequenceDiagram
 | `Foundation/` | Shared helpers: reflection, paths, auth predicates, responses |
 | `Safety/` | Wrappers for hazardous editor operations: save, load, delete |
 | `Transport/` | WebSocket listener, TLS, token auth, rate limits |
+| `Tests/` | The plugin's own automation tests (`EngineWire.*`) |
+| `UI/` | The status bar indicator and the remote-access panel |
 
-That is the core module. Beside it, `plugins/EngineWire/Source/` holds the **domain packs** (`EngineWireWorld`, `EngineWireGameplayAI`, `EngineWirePhysics` and others: actions that need an optional engine plugin, reached by reflection), the optional Fab adapter (`EngineWireFab`), the Blueprint lint validator (`EngineWireValidation`) and the solver modules over vendored clingo and Manifold. Actions whose code must link an engine plugin live in **bridge plugins**, folders of their own beside the plugin (`plugins/EngineWire<Name>/`, off by default; `enable_plugin` turns one on with its engine plugin, from the next editor start), and `plugins/EngineWireRuntime/` is the opt-in plugin that reads a running game. Also at the root: `scripts/` (generators, plugin packaging and sync, smoke test), `tests/` (unit, integration, search-ranking eval) and `docs/` (protocol, security, gateway guide, generated action reference).
+That is the core module; its public headers (the subsystem, the settings) are in `Public/` beside `Private/`. Beside it, `plugins/EngineWire/Source/` holds the **domain packs** (`EngineWireWorld`, `EngineWireGameplayAI`, `EngineWirePhysics` and others: actions that need an optional engine plugin, most reached by reflection; `EngineWirePCG`, `EngineWireOnlineSessions` and the Character pack's two rig solver modules link theirs and load only where it is on), the optional Fab adapter (`EngineWireFab`), the Blueprint lint validator (`EngineWireValidation`) and the solver modules over vendored clingo and Manifold. Other actions whose code must link an engine plugin live in **bridge plugins**, folders of their own beside the plugin (`plugins/EngineWire<Name>/`, off by default; `enable_plugin` turns one on with its engine plugin, from the next editor start), and `plugins/EngineWireRuntime/` is the opt-in plugin that reads a running game. Also at the root: `scripts/` (generators, plugin packaging and sync, smoke test), `tests/` (unit, integration, search-ranking eval) and `docs/` (protocol, security, gateway guide, generated action reference).
 
 ## Build and run
 
@@ -84,12 +86,12 @@ The sync script copies `EngineWire` alone. To work on a bridge plugin, reference
 | `npm run registry:check` · `manifest:check` · `headers:check` | — | Generated files match their sources |
 | `npm run tiers:check` | — | Module rules: no domain pack depends on another, and none links an optional engine plugin unguarded |
 | `npm test` | ✅ | Integration suite against a live editor (`tests/integration.mjs`) |
-| `node tests/mcp-tools/<area>/<tool>.test.mjs` | ✅ | One internal tool's integration cases |
+| `node tests/mcp-tools/<area>/<suite>.test.mjs` | ✅ | One integration suite (most drive several internal tools) |
 
 CI runs on pushes and pull requests to `main` and `dev`, in order: lint › type-check › unit tests › `registry:check` › `manifest:check` › `headers:check` › the OR-Tools pins › `tiers:check` › `test:params` › `eval:check`. A separate job runs `npm audit`, and a Node 20.19 / 26 matrix adds `build`.
 
 > [!NOTE]
-> The integration suite isn't in hosted CI, because its runners have no engine (an opt-in job runs it on a self-hosted runner that owns an editor). Run it before submitting anything that changes editor behavior. Its cases use an expectation grammar such as `success`, `error` or `success|not found`: the first token is the intent, the rest are acceptable alternatives.
+> The integration suite isn't in hosted CI, because its runners have no engine (an opt-in job runs it on a self-hosted runner that owns an editor). Run it before submitting anything that changes editor behavior. Its cases use an expectation grammar such as `success`, `error` or `success|not found`: the first token is the intent, the rest are acceptable alternatives (after `success`, only the narrow ones on the runner's list, such as `not found` or `already exists`).
 
 ## Adding or changing a capability
 
@@ -110,7 +112,7 @@ flowchart LR
     class ts,man,nat,doc out
 ```
 
-1. **Write the record** in `src/tools/catalog/capabilities/records/<tool>/`, usually through `buildCoreRecord()`. Declare exactly the parameters the C++ handler reads and the fields it returns (the gateway refuses anything undeclared), plus effect, scope, consent, cost, and 3 to 6 search topics phrased the way people ask ("spawn actor", "place actor").
+1. **Write the record** in `src/tools/catalog/capabilities/records/<tool>/` (the gameplay tools under `records/gameplay/`, the three world tools as files under `records/world/`), usually through `buildCoreRecord()` or that tool's builder. Declare exactly the parameters the C++ handler reads and the fields it returns (the gateway refuses anything undeclared), plus effect, scope, consent, cost, and 3 to 6 search topics phrased the way people ask ("spawn actor", "place actor").
 2. **If it belongs to a family**, add it to `records/folds/<tool>.folds.ts` as a new selector value instead of a separate capability.
 3. **Regenerate**: `npm run generate` (the registry, then the gateway manifest built from it), then `registry:check` and `manifest:check`.
 4. **Implement the handler** in C++ under `Private/Domains/<Domain>/`, reachable from its tool's registration in `Private/Core/Subsystem/`. Use the `Foundation` helpers and `Safety` wrappers. An action that needs an optional engine plugin goes in a domain pack or a bridge plugin instead ([`docs/editor-plugin-extension.md`](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/editor-plugin-extension.md)).
@@ -121,6 +123,8 @@ flowchart LR
 
 ## Rules the checks enforce
 
+Most of these fail a test or the linter when broken; the SCS rule, the `ANY_PACKAGE` rule, where security checks live, the npm package's contents and the sort rule are conventions no check holds yet.
+
 <table>
 <tr>
 <th width="50%">🎮 Unreal side</th>
@@ -130,9 +134,9 @@ flowchart LR
 <td valign="top">
 
 - Save and load only through `McpSafeAssetSave`, `McpSafeLevelSave` and `McpSafeLoadMap`. A direct `UPackage::SavePackage()` fails a source-contract test.
-- Blueprint components must be owned by SCS nodes (`SCS->CreateNode()`, then `SCS->AddNode()`).
-- No `ANY_PACKAGE`. Detect, don't compare versions: a feature an engine may lack is an `MCP_HAS_*` macro the build decides from the engine's own files (`FeatureDetection.json`), and a signature difference is a shim in `Core/Compatibility/`, so the plugin builds on every minor from 5.0 to 5.8.
-- At most 250 lines of code per plugin file and 25 source files per folder. Split into a subfolder before adding to a full one.
+- Blueprint components must be owned by SCS nodes (`SCS->CreateNode()`, then `SCS->AddNode()` for a root or the parent node's `AddChildNode()` for a child).
+- No new `ANY_PACKAGE` (it stays only in the fallbacks for engines without the newer lookups). Detect, don't compare versions: a feature an engine may lack is an `MCP_HAS_*` macro the build decides from the engine's own files (`FeatureDetection.json`), and a signature difference is a shim in `Core/Compatibility/`, so the plugin builds on every minor from 5.0 to 5.8.
+- At most 250 lines of code per file under `plugins/EngineWire/Source` and 25 source files per folder of the core module. Split into a subfolder before adding to a full one.
 - Keep file paths short: every file the plugin ships stays within 127 characters of the plugin folder, so the Fab package fits Fab's 170-character limit.
 - Security checks belong in the plugin, the only authority. The stdio server only relays.
 

@@ -103,7 +103,7 @@ cd Unreal_mcp
 node scripts/sync-mcp-plugin.js --project "C:/Path/To/MyGame/Plugins" --clean-project
 ```
 
-`--clean-project` removes the old copy first, and `--help` lists the rest (`--engine`, `--dry-run`, `--clean-engine`). The script copies `EngineWire` alone. On `dev`, the `EngineWire<Name>` folders beside it are bridge plugins, each holding the actions that link one optional engine plugin (DMX, Groom, USD and others). They are off by default, and `system_control` `enable_plugin` on the engine plugin turns its bridge on too, from the next editor start. Copy the ones you want next to `EngineWire`, or use the route below, which sees them all.
+`--clean-project` removes the old copy first, and `--help` lists the rest (`--engine`, `--dry-run`, `--clean-engine`). The script copies `EngineWire` alone. On `dev`, the `EngineWire<Name>` folders beside it are bridge plugins, each holding the actions that link one optional engine plugin (DMX, Groom, USD and others), plus `EngineWireRuntime`, a separate opt-in plugin for reading a running Development or Test game. The bridges are off by default, and `system_control` `enable_plugin` on the engine plugin turns its bridge on too, from the next editor start. Copy the ones you want next to `EngineWire`, or use the route below, which sees them all.
 
 Or **reference it in place**, so a `git pull` updates the plugin without copying. Add the repository's `plugins` folder to your `.uproject`:
 
@@ -141,9 +141,10 @@ EngineWire declares its engine-plugin dependencies in its `.uplugin`, so Unreal 
 | Control Rig, RigVM, IK Rig, Animation Data | 🦴 Control Rig and IK authoring (`animation_physics`) |
 | Chaos Vehicles, Chaos Cloth | 🚗 Vehicles and cloth (`animation_physics`) |
 | Niagara Editor | ✨ Niagara system and emitter authoring (`manage_effect`) |
-| Behavior Tree Editor, Environment Query Editor, StateTree, Mass Gameplay | 🧠 Behavior Trees, EQS, State Trees (`manage_ai`) |
-| Geometry Scripting, Geometry Processing, Mesh Modeling Toolset, Procedural Mesh Component | 🔷 Procedural meshes (`manage_geometry`). Catmull-Clark, Loop and bilinear subdivision need Mesh Modeling Toolset. |
-| PCG | 🌲 PCG graphs (`manage_pcg`). Compiled in only when your project itself enables the PCG plugin. |
+| Behavior Tree Editor, Environment Query Editor, StateTree, Gameplay State Tree, Property Binding Utils, Mass Gameplay | 🧠 Behavior Trees, EQS, State Trees (`manage_ai`). The `component` and `ai` State Tree schemas come from Gameplay State Tree. |
+| Geometry Scripting, Geometry Processing, Mesh Modeling Toolset | 🔷 Procedural meshes (`manage_geometry`). Catmull-Clark, Loop and bilinear subdivision need Mesh Modeling Toolset. |
+| Procedural Mesh Component | ⛰️ Procedural terrain (`build_environment` `create_procedural_terrain`) |
+| PCG | 🌲 PCG graphs (`manage_pcg`). Built from source, it is compiled in only when your project itself enables the PCG plugin; a package made with `scripts/package-plugin.mjs` for UE 5.2 or later requires PCG outright. |
 | MetaSound, Synthesis | 🔊 MetaSound authoring (`manage_audio`) |
 | Enhanced Input | 🎮 Input actions and mapping contexts (`manage_networking`) |
 | Online Subsystem, Online Subsystem Utils | 🌐 Sessions and LAN play (`manage_networking`) |
@@ -151,11 +152,11 @@ EngineWire declares its engine-plugin dependencies in its `.uplugin`, so Unreal 
 | Data Validation, StructUtils | ✔️ Validation and struct helpers |
 | Fab, Bridge | 🛒 Fab asset library access (optional module `EngineWireFab`) |
 
-`search` and `describe` list the engine plugins a capability needs under `availability.requiredPlugins`. If one of them is missing, that capability returns an error and everything else keeps working.
+`search` and `describe` list the engine plugins a capability declares it needs under `availability.requiredPlugins`. The list is not checked before a call: with one of them missing, the capability's own handler answers an error, and everything else keeps working.
 
 ## Server and plugin versions
 
-The stdio server is a thin relay to the plugin's native server, so the current npm package works with any 0.6 plugin, the Fab build included. A 0.5.x plugin serves 23 separate tools instead of `unreal`, so update an older plugin first. The plugin's version is shown in **Edit › Plugins** and in `EngineWire.uplugin` (`VersionName`).
+The stdio server is a thin relay to the plugin's native server, so the current npm package works with any 0.6 plugin, the Fab build included. A 0.5.30 plugin serves 23 separate tools instead of `unreal`, and an earlier one has no native server at all, so update an older plugin first. The plugin's version is shown in **Edit › Plugins** and in `EngineWire.uplugin` (`VersionName`).
 
 ## Updating
 

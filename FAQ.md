@@ -18,7 +18,7 @@ The [Model Context Protocol](https://modelcontextprotocol.io) is an open standar
 
 <br>
 
-EngineWire is the editor plugin's name since 0.6.0-beta-f; it used to be MCP Automation Bridge. Releases up to `0.6.0-beta-e` ship the old name. The npm package (`unreal-engine-mcp-server`), the MCP Registry entry, the `unreal` tool, the `MCP_AUTOMATION_*` variables and your capability token didn't change. [⬆️ Upgrading](Upgrading#from-mcp-automation-bridge-to-enginewire) has the steps.
+EngineWire is the editor plugin's name since 0.6.0-beta-f; it used to be MCP Automation Bridge. Releases up to `0.6.0-beta-e` ship the old name. The npm package (`unreal-engine-mcp-server`), the MCP Registry entry, the `unreal` tool, `MCP_AUTOMATION_CAPABILITY_TOKEN` and your capability token didn't change. [⬆️ Upgrading](Upgrading#from-mcp-automation-bridge-to-enginewire) has the steps.
 
 </details>
 
@@ -36,7 +36,7 @@ Any MCP client. Claude Code, Claude Desktop, Cursor and VS Code are covered step
 
 <br>
 
-Any model your client runs that can call tools. The single-tool design is meant to help smaller models too: they search for what they need, and every reply includes the exact next call to make. Stronger models still make fewer mistakes on long, multi-step jobs.
+Any model your client runs that can call tools. The single-tool design is meant to help smaller models too: they search for what they need, and search and describe replies include the exact next call to make. Stronger models still make fewer mistakes on long, multi-step jobs.
 
 </details>
 
@@ -119,7 +119,7 @@ They are released together under the same number, but since 0.6.0 they don't hav
 
 <br>
 
-Yes: use the stdio route. While the editor is down, calls answer `NOT_CONNECTED`, and the first call after it's back goes through, with no reconnect. A client connected straight to the native HTTP route has to reconnect by hand. See [🔌 Connecting Clients](Connecting-Clients#keep-the-session-across-editor-restarts).
+Yes: use the stdio route. While the editor is down, calls answer `NOT_CONNECTED`, and the first call after it's back goes through, with no reconnect. A client connected straight to the native HTTP route may have to be reconnected by hand. See [🔌 Connecting Clients](Connecting-Clients#keep-the-session-across-editor-restarts).
 
 </details>
 
@@ -179,7 +179,7 @@ The generated [Action Reference](https://github.com/ChiR24/Unreal_mcp/blob/v0.6.
 
 It can change and delete things; that is the point. The safeguards:
 
-- deletes need a per-call [consent grant](Security#consent);
+- destructive capabilities need a per-call [consent grant](Security#consent);
 - `control_editor.undo` steps back through editor transactions;
 - partial failures are reported, not hidden.
 

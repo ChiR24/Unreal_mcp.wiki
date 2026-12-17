@@ -56,7 +56,7 @@ mindmap
 | `manage_level` | 19 | Create, load, save, duplicate, import and export levels; sublevels and streaming; world settings; lighting builds; validation | `load` `save` `create_level` `add_sublevel` `stream` `get_summary` `validate_level` |
 | `system_control` | 33 | Console commands, logs, project settings, rendering methods, plugins, profiling and Insights, scalability, builds and packaging, tests, asset validation, new C++ classes, SaveGame slots, Python, scripts and saved recipes of calls | `console_command` `read_log` `set_project_setting` `profile_performance` `run_build` `package_project` `create_cpp_class` `execute_python` |
 | `inspect` | 27 | Read and write any UObject's properties; components, class info, Blueprint details, editor state, runtime reports; what the viewport sees, as text or as id, depth and normal passes; ray traces; mesh soundness checks | `inspect_object` `get_property` `set_property` `inspect_class` `get_components` `get_editor_state` `describe_view` `raycast_world` |
-| `manage_tools` | 9 | Which internal tools are enabled, and the results of calls that answered "still running". Reached through `configure`, not `execute`. | `get_status` `enable_tools` `disable_category` `reset` `get_task_result` |
+| `manage_tools` | 9 | Which internal tools are enabled, and the results of calls that answered "still running". The tool switches are also reached through `configure`; `get_task_result` goes through `execute`. | `get_status` `enable_tools` `disable_category` `reset` `get_task_result` |
 
 ## 🌍 World
 
@@ -89,19 +89,19 @@ mindmap
 | `manage_networking` | 21 | Replication, RPCs, prediction, sessions and LAN hosting, voice, split-screen players, game framework classes (game mode, player controller, player start), Enhanced Input actions and mappings | `configure_replication` `configure_rpc` `host_lan_server` `create_framework_class` `configure_game_mode` `configure_input` `get_input_info` |
 
 > [!NOTE]
-> Many capabilities need an engine plugin (Sequencer, Control Rig, Geometry Scripting, PCG, MetaSound, …). [📦 Installation](Installation#engine-plugins-it-uses) lists which, and each capability says so under `availability.requiredPlugins`.
+> Many capabilities need an engine plugin (Sequencer, Control Rig, Geometry Scripting, PCG, MetaSound, …). [📦 Installation](Installation#engine-plugins-it-uses) lists which, and most capabilities say so under `availability.requiredPlugins`. The MetaHuman ones (the MetaHumanCharacter plugin) and the water ones (the Water plugin) leave it empty and look for their plugin when they run.
 
 ## Folded families
 
-Most capabilities are **families**: one capability whose *selector* parameter picks the variant. That keeps the catalog small without losing any operation.
+Nearly half of the capabilities are **families** (220 of 453): one capability whose *selector* parameter picks the variant. That keeps the catalog small without losing any operation. Two of them:
 
 | Capability | Selector | Values |
 | --- | --- | --- |
 | `control_actor.spawn` | `spawnKind` | `class` (default) · `blueprint` · `batch` |
-| `texture.create_texture` | `kind` | `gradient` · `noise` · `pattern` · `ao_from_mesh` · `normal_from_height` · `resized` · `channel_pack` · `channel_extract` · `combined` |
+| `texture.create_texture` | `kind` | `gradient` · `noise` · `pattern` · `text` · `ao_from_mesh` · `normal_from_height` · `resized` · `channel_pack` · `channel_extract` · `combined` |
 
 - `describe` shows the selector with its allowed values. A parameter only some variants read carries `variants`, naming them.
-- **Old names keep working.** Before folding, `create_noise_texture` was its own action. `{ "tool": "manage_asset", "action": "create_noise_texture" }` still describes and executes, and it fills in `kind: "noise"` for you. A value you pass yourself is never overridden.
+- **Old names keep working.** Before folding, `create_noise_texture` was its own action. `{ "tool": "manage_asset", "action": "create_noise_texture" }` still describes and executes, and it fills in `kind: "noise"` for you. A value you pass yourself is never overridden: one that disagrees with the old name (`create_noise_texture` with `kind: "pattern"`) is refused with `INVALID_PARAMETER_VALUE`.
 - Former capability ids are aliases of the family, so a consent grant that names the old id is accepted too.
 
 ## Effects, scopes and consent
@@ -128,7 +128,7 @@ A capability answers to several names:
 | **Namespace as tool**: the part of an id before the dot | `{ "tool": "asset", "action": "list" }` | Both routes |
 | **Alias**: lets a caller's verb find the right capability when the action name uses another word | declared per capability | Both routes, in search and as an id |
 
-If an alias ever matched two capabilities, the call would be refused with `ALIAS_CONFLICT` rather than guessed.
+If an alias ever matched two capabilities, `execute` would refuse the call with `ALIAS_CONFLICT` rather than guess, and `describe` would answer `UNKNOWN_CAPABILITY`.
 
 ---
 

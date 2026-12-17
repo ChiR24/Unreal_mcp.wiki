@@ -25,7 +25,7 @@ Deletes, and some other writes, need a consent grant in each call.
 </tr>
 </table>
 
-The full list of changes is in the [changelog](https://github.com/ChiR24/Unreal_mcp/blob/dev/CHANGELOG.md), under each release's **Migration** section.
+The full list of changes is in the [changelog](https://github.com/ChiR24/Unreal_mcp/blob/dev/CHANGELOG.md), under the **Migration** sections of the 0.6.0 betas (the 0.6.0 entry itself sums them up under Changed and Removed).
 
 ## Checklist
 
@@ -34,7 +34,7 @@ The full list of changes is in the [changelog](https://github.com/ChiR24/Unreal_
 - [ ] **Check Node.js.** The stdio server needs 20.19 or later; Node 18 is no longer supported.
 - [ ] **Remove settings that no longer exist** ([table below](#settings-that-no-longer-exist)). They're ignored, so nothing breaks, but they mislead the next reader.
 - [ ] **Update your own scripts, clients and prompts** that name the old tools. For a model, one line usually does it: *"use the unreal tool: search, then describe, then execute"*.
-- [ ] **Add the token header to native HTTP clients** if you came from before 0.5.30, when tokens were off by default ([🔐 Security](Security#capability-tokens)).
+- [ ] **Add the token header to native HTTP clients**: tokens are required by default since 0.6.0-beta-a, and were off by default in 0.5.30 and earlier ([🔐 Security](Security#capability-tokens)).
 
 > [!WARNING]
 > Don't mix versions. A 0.5.30 server with a 0.6 plugin, or the other way round, is not supported.
@@ -129,7 +129,7 @@ Since 0.6.0-beta-f the editor plugin is called **EngineWire**; it was MCP Automa
 **Unchanged:** the `unreal` tool and every capability, the npm package `unreal-engine-mcp-server`, the MCP Registry entry, `MCP_AUTOMATION_CAPABILITY_TOKEN`, the ports, and the capability token in `Saved/MCP/`. Clients need no change.
 
 1. Close the editor.
-2. Delete `Plugins/McpAutomationBridge/` and put `Plugins/EngineWire/` in its place. A clone referenced through `AdditionalPluginDirectories` picks up the new folder with `git pull`; the sync script now copies `EngineWire`, so delete the old copy yourself.
+2. Delete `Plugins/McpAutomationBridge/` and put `Plugins/EngineWire/` in its place. A clone referenced through `AdditionalPluginDirectories` picks up the new folder with `git pull`; the sync script (`npm run automation:sync`) now copies `EngineWire` and removes a `McpAutomationBridge` folder left beside it.
 3. If your `.uproject` lists the plugin under `"Plugins"`, rename that entry's `"Name"` from `McpAutomationBridge` to `EngineWire`.
 4. In `Config/DefaultGame.ini`, rename the section header to `[/Script/EngineWire.EngineWireSettings]`. Until you do, the old section keeps working: the plugin reads it while the new section is empty.
 5. Open the project and let it build.
@@ -143,7 +143,7 @@ Since 0.6.0-beta-f the editor plugin is called **EngineWire**; it was MCP Automa
 | --- | --- |
 | **WebSocket listener** | Still `8090` and `8091`. Since 0.6.0 neither route uses it: the stdio server relays to `/mcp`. |
 | **Native HTTP server** | On by default since 0.6.0, on port `3000`; the Fab build ships with it off |
-| **Capability token** | Required by default since 0.5.30 |
+| **Capability token** | Required by default since 0.6.0-beta-a (off by default in 0.5.x) |
 
 ---
 

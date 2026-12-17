@@ -10,10 +10,10 @@ This server lets a program drive your editor: create, change and delete assets, 
 | :---: | --- | --- |
 | 🏠 | **Network** | The plugin listens on `127.0.0.1` only. Both routes reach its native HTTP server on port `3000`, on by default (the Fab build ships with it off). The WebSocket listener, which neither route uses, is on `8090` and `8091`. |
 | 🔑 | **Capability token** | Required on both routes |
-| ✋ | **Consent** | Required in every call to 69 capabilities: all deletes, plus some other writes |
+| ✋ | **Consent** | Required in every call to 69 capabilities: the 36 whose effect is destructive, plus 33 other writes. A removal folded into a write capability (a component, a sequence binding) asks for none |
 | ⌨️ | **Console commands** | Filtered: no command chaining, no quit or crash commands |
 | 📁 | **Asset paths** | `/Game`, `/Engine`, `/Script`, `/Temp`, `/Niagara`, the content mounts the editor reports (plugin and Fab content) |
-| 🛡️ | **The plugin's own settings** | Out of reach: automation can't read or change them, so an assistant can't lift its own limits |
+| 🛡️ | **The plugin's own settings** | Automation can't change them, so an assistant can't lift its own limits |
 
 ## How a request is checked
 
@@ -53,10 +53,10 @@ The first time the editor starts with the plugin, it generates a random 32-byte 
 | ✏️ **Your own token** | A value typed into **Capability Token** in the plugin settings replaces the generated file |
 
 - Tokens are compared in constant time, and never written to logs, receipts or health output.
-- A session can't switch tokens halfway through.
+- A native session can't switch tokens halfway through.
 - The file is readable by your OS user, like the rest of the project. If `Saved/` sits on a shared drive, tighten its permissions. `Saved/` is normally not committed; keep it that way.
 
-**To rotate the token**, delete `Saved/MCP/capability-token` (or clear **Capability Token**), restart the editor, and update your HTTP clients. The native server notices a new file immediately, and the stdio server reads it on its next request.
+**To rotate the token**, delete `Saved/MCP/capability-token` (or clear **Capability Token**), restart the editor, and update your HTTP clients. The restart matters: the native server keeps the tokens it accepts until then. The stdio server reads the new file on its next request.
 
 ### Turning the token off
 
@@ -127,9 +127,9 @@ Typical uses: a read-only token for an assistant that should only look, a token 
 
 | Safeguard | What it does |
 | --- | --- |
-| 📁 **Paths** | Asset paths must fall under `/Game`, `/Engine`, `/Script`, `/Temp` or `/Niagara`, a content mount the connected editor reports (a plugin's content or a Fab pack). Arguments the server treats as files (`filePath`, `outputPath` and a few others) never use the reported mounts. `/Content/...` maps to `/Game/...`. File-system paths are checked for traversal and symbolic links, once when accepted and again just before use. |
+| 📁 **Paths** | Asset paths must fall under `/Game`, `/Engine`, `/Script`, `/Temp` or `/Niagara`, a content mount the connected editor reports (a plugin's content or a Fab pack). `/Content/...` maps to `/Game/...`. File arguments (`filePath` and the like) are resolved inside the project folder and checked for traversal; most are also checked for symbolic links, and media and render paths again just before use. |
 | ⌨️ **Console commands** | Command chaining (`;`, `&&`, `\|\|`, `\|`, backticks, newlines) is refused, as are commands that quit or crash the editor (`quit`, `exit`, `shutdown`, `crash`, `gpucrash`, …) and attempts to reach Python or a shell through the console. |
-| 🐍 **Python** | `system_control.execute_python` exists. It needs `Write` scope and explicit consent per call, and scripts are limited to 1 MB. Anything that can run Python can do anything the editor can, so treat that consent as a real decision. |
+| 🐍 **Python** | `system_control.execute_python` exists. It needs `Write` scope and explicit consent per call, and inline code is limited to 1 MB. Anything that can run Python can do anything the editor can, so treat that consent as a real decision. |
 | 🧰 **Epic's editor toolsets** (UE 5.8) | `control_editor.call_editor_tool` runs a tool from Epic's Toolset Registry behind the same scopes. A tool named for deleting or resetting is refused with `DESTRUCTIVE_EDITOR_TOOL` and runs only through `call_editor_tool_destructive` (`Destructive` scope, elevated consent). A tool that would run scripts or console code, and every tool of `ConfigSettingsToolset`, which can write any settings section including this plugin's, is never called (`EDITOR_TOOL_BLOCKED`). |
 | 🚦 **Rate limits** | Native HTTP allows 16 sessions and 32 connections, and per session 600 requests and 120 tool calls a minute. The WebSocket listener has optional per-client message limits (off by default). |
 
@@ -140,6 +140,7 @@ Typical uses: a read-only token for an assistant that should only look, a token 
 | `SCOPE_NOT_GRANTED` | The token doesn't hold the scope this capability requires |
 | `CONSENT_REQUIRED` | The capability needs a consent grant, and no matching one was sent |
 | `CONSENT_REUSED` | A single-use grant was sent a second time |
+| `CONSENT_NOT_ISSUED` | The grant's nonce was not minted by `describe` for this capability, or has expired (native route). Run `describe` again for a fresh grant |
 | `PATH_NOT_PERMITTED` | A path is outside the allowed prefixes, or couldn't be proven to be inside them |
 | `PROJECT_NOT_PERMITTED` | The token isn't allowed on this project |
 | `QUOTA_EXCEEDED` | The token's per-minute quota is used up. The one refusal worth retrying later. |

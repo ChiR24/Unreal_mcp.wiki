@@ -20,7 +20,7 @@ flowchart LR
 | **Capability token** | You put it in the `X-MCP-Capability-Token` header | Read from the project automatically, given `UE_PROJECT_PATH` |
 | **Several clients at once** | ✅ Up to 16 sessions | Each client runs its own server process |
 | **Editor must be running when the client starts** | ✅ Yes: the server lives in the editor | ❌ No: calls answer `NOT_CONNECTED` until it is up |
-| **After an editor restart** | The client reconnects by hand | The next call goes through by itself ([details](#keep-the-session-across-editor-restarts)) |
+| **After an editor restart** | The client is cut off and may need reconnecting by hand | The next call goes through by itself ([details](#keep-the-session-across-editor-restarts)) |
 
 The plugin must already be installed: [📦 Installation](Installation).
 
@@ -49,7 +49,7 @@ With default settings, the endpoint answers **`401 Invalid capability token`** t
 <YourProject>/Saved/MCP/capability-token
 ```
 
-It is 64 hexadecimal characters. If you type your own **Capability Token** into the plugin settings, that value is used instead. Rotation, scoped tokens and turning the token off are covered in [🔐 Security](Security#capability-tokens).
+It is 64 hexadecimal characters. If you type your own **Capability Token** into the plugin settings, that value is used instead; the stdio server does not read the settings, so give it the same value as `MCP_AUTOMATION_CAPABILITY_TOKEN`. Rotation, scoped tokens and turning the token off are covered in [🔐 Security](Security#capability-tokens).
 
 ### 3. Add the server to your client
 
@@ -152,7 +152,7 @@ LogMcpNativeTransport: tools/call completed: DF2B071B48E19342B5BC1D92188B5605 (t
 ```
 
 > [!TIP]
-> A client connected straight to `/mcp` loses its session whenever the editor closes or crashes, and has to reconnect by hand (in Claude Code, through `/mcp`). Route B keeps it: see [Keep the session across editor restarts](#keep-the-session-across-editor-restarts).
+> A client connected straight to `/mcp` is cut off whenever the editor closes or crashes, and may have to be reconnected by hand once it is back (in Claude Code, through `/mcp`). Route B keeps it: see [Keep the session across editor restarts](#keep-the-session-across-editor-restarts).
 
 ## Route B: stdio through Node.js
 
@@ -211,9 +211,9 @@ The same `command` / `args` / `env` block as Claude Desktop works in Cursor (`~/
 
 The server stays up while the editor is down, so the client never has to reconnect:
 
-- **Editor down:** every call answers `NOT_CONNECTED` instead of failing the connection, and the client stays connected.
+- **Editor down:** every tool call answers `NOT_CONNECTED` instead of failing the connection, and the client stays connected.
 - **Editor back:** the next call opens a new session with the editor and runs. After an editor restart, the call that finds the old session gone is sent again once, on the new one.
-- **Tool list:** the server keeps the editor's last tool list and instructions in a cache file, so a client that starts before the editor still sees the real `unreal` tool.
+- **Tool list:** the server keeps the editor's last tool list and instructions in a cache file, so a client that starts before the editor still sees the real `unreal` tool (on a first run, before any list was kept, a short placeholder `unreal` tool stands in until the editor answers).
 - **Token:** `MCP_AUTOMATION_CAPABILITY_TOKEN`, else the token file of the project in `UE_PROJECT_PATH`, read on every request. It travels in the `X-MCP-Capability-Token` header.
 - **Progress** notifications from the editor are relayed as they arrive.
 
@@ -270,7 +270,7 @@ Use `-i` without `-t`: a TTY corrupts the JSON-RPC stream.
 
 - ✅ The client lists one tool from this server, `unreal`, even while the editor is closed.
 - ✅ The first call connects to the editor. If the editor isn't running, calls answer `NOT_CONNECTED` and name the address they tried, for example `http://127.0.0.1:3000/mcp`.
-- 🔎 Run with `LOG_LEVEL=debug` to see the connection attempts in the client's server log.
+- 🔎 The client's server log shows `connected to <address>` when the server reaches the editor, and `lost <address>` when the editor goes away.
 
 ## Several editors, several clients
 
