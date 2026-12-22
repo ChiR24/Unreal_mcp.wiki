@@ -8,7 +8,7 @@ This server lets a program drive your editor: create, change and delete assets, 
 
 | | Area | Default |
 | :---: | --- | --- |
-| 🏠 | **Network** | The plugin listens on `127.0.0.1` only. Both routes reach its native HTTP server on port `3000`, on by default (the Fab build ships with it off). The WebSocket listener, which neither route uses, is on `8090` and `8091`. |
+| 🏠 | **Network** | The plugin listens on `127.0.0.1` only. Both routes reach its native HTTP server on port `3000`, on by default (the 0.6.0 Fab build ships with it off). The WebSocket listener, which neither route uses, is on `8090` and `8091`. |
 | 🔑 | **Capability token** | Required on both routes |
 | ✋ | **Consent** | Required in every call to 69 capabilities: the 36 whose effect is destructive, plus 33 other writes. A removal folded into a write capability (a component, a sequence binding) asks for none |
 | ⌨️ | **Console commands** | Filtered: no command chaining, no quit or crash commands |

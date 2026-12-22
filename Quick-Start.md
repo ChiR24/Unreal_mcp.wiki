@@ -36,7 +36,7 @@ MyGame/
 
 Open `MyGame.uproject`. From a release, Unreal asks whether to rebuild the missing modules: choose **Yes**. The plugin is large, so the first build can take several minutes.
 
-**✅ Checkpoint:** the status bar in the editor's bottom-right corner shows **`MCP :3000 (0)`**: the plugin loaded and serves MCP on port 3000, with no client yet. The Fab build shows **`MCP off`** instead, because it ships with its HTTP server switched off; ③ turns it on.
+**✅ Checkpoint:** the status bar in the editor's bottom-right corner shows **`MCP :3000 (0)`**: the plugin loaded and serves MCP on port 3000, with no client yet. The 0.6.0 Fab build shows **`MCP off`** instead, because it ships with its HTTP server switched off; ③ turns it on.
 
 > [!TIP]
 > *"Engine modules cannot be compiled at runtime"* instead of the rebuild prompt? Build the project once in Visual Studio, Rider or Xcode, then open it again. More in [🩺 Troubleshooting](Troubleshooting#the-plugin-does-not-build-or-load).
@@ -78,7 +78,7 @@ Your client launches a small Node.js server.
 
 ### Route A · Native HTTP
 
-1. The native server is on by default, on port `3000`. On the Fab build, open **Edit › Project Settings › Plugins › EngineWire** and, under **Native MCP**, tick **Enable Native MCP Server**.
+1. The native server is on by default, on port `3000`. On the 0.6.0 Fab build, open **Edit › Project Settings › Plugins › EngineWire** and, under **Native MCP**, tick **Enable Native MCP Server**.
 
    <img src="assets/screenshots/settings-native-mcp.png" alt="The Native MCP section of the plugin settings, with Enable Native MCP Server ticked and the port set to 3000" width="560">
 
@@ -129,7 +129,7 @@ Add this to your client's MCP configuration. For Claude Desktop the file is `%AP
 }
 ```
 
-`UE_PROJECT_PATH` is your project folder (or its `.uproject` file). The server reads the capability token from it and relays every call to `http://127.0.0.1:3000/mcp`, so the native server must be on (on the Fab build, tick it as in Route A step 1). Restart the client after editing its config. While the editor is closed every tool call answers `NOT_CONNECTED` (the server still answers `initialize`, `ping` and the tool list itself); the first call after it is back goes through, with no reconnect.
+`UE_PROJECT_PATH` is your project folder (or its `.uproject` file). The server reads the capability token from it and relays every call to `http://127.0.0.1:3000/mcp`, so the native server must be on (on the 0.6.0 Fab build, tick it as in Route A step 1). Restart the client after editing its config. While the editor is closed every tool call answers `NOT_CONNECTED` (the server still answers `initialize`, `ping` and the tool list itself); the first call after it is back goes through, with no reconnect.
 
 ## ④ Try it
 

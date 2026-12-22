@@ -18,7 +18,7 @@ Find your symptom, follow the steps. The logs usually name the problem, so the [
 
 | What | Where |
 | --- | --- |
-| **Is the plugin loaded?** | The status bar at the bottom-right of the level editor: **`MCP off`** means loaded with native HTTP off (the Fab build ships that way); **`MCP :3000 (N)`** means native HTTP is on with *N* sessions open (a client that left without closing its session stays counted for up to an hour). No indicator means the plugin didn't load. |
+| **Is the plugin loaded?** | The status bar at the bottom-right of the level editor: **`MCP off`** means loaded with native HTTP off (the 0.6.0 Fab build ships that way); **`MCP :3000 (N)`** means native HTTP is on with *N* sessions open (a client that left without closing its session stays counted for up to an hour). No indicator means the plugin didn't load. |
 | **Plugin log** | **Window › Output Log**, searched for `LogEngineWire` or `LogMcp` (the plugin's log categories start with these, `LogEngineWireSubsystem` among them). The native HTTP server logs as `LogMcpNativeTransport`, one line per call naming the internal tool and action it ran. The same lines are in `<YourProject>/Saved/Logs/<YourProject>.log`. |
 | **stdio server log** | stderr, which your client shows in its MCP server log. Claude Desktop writes it under `%APPDATA%\Claude\logs\` (Windows) or `~/Library/Logs/Claude/` (macOS); in Claude Code, use `claude --debug` or `/mcp`. It shows `connected to <address>` when the server reaches the editor. |
 | **The failing call** | The reply's `errorCode`, `message` and `nextCall` |
@@ -32,7 +32,7 @@ Find your symptom, follow the steps. The logs usually name the problem, so the [
 Work down the list:
 
 1. **Is the editor running** with the project open? The native server lives inside the editor, so a client started first simply fails to connect. Reconnect the client once the editor is up (in Claude Code, through `/mcp`), or use the [stdio route](Connecting-Clients#keep-the-session-across-editor-restarts), which never needs a reconnect.
-2. **Does the status bar read `MCP :3000`?** If it reads **`MCP off`**, tick **Enable Native MCP Server** in the plugin settings and restart the editor. The Fab build ships with it off.
+2. **Does the status bar read `MCP :3000`?** If it reads **`MCP off`**, tick **Enable Native MCP Server** in the plugin settings and restart the editor. The 0.6.0 Fab build ships with it off.
 3. **Is the port free?** `Failed to start Native MCP server on port 3000` in the Output Log means another program holds it. Change **Native MCP Port** (or set `MCP_NATIVE_PORT`) and update the client URL.
 4. **Is the URL right?** It's `http://127.0.0.1:3000/mcp`, including `/mcp`, using the client's *Streamable HTTP* transport (Claude Code calls it `http`). Clients limited to the old SSE-only transport won't work.
 
@@ -57,7 +57,7 @@ The stdio server starts without the editor and relays to it on each call, so the
 NOT_CONNECTED: the Unreal Editor is not running (nothing answers at http://127.0.0.1:3000/mcp). Start the editor and call again; this server stays connected, no reconnect is needed.
 ```
 
-1. **Start the editor** with the plugin, and check that the status bar reads **`MCP :3000`**. **`MCP off`** means the native server is off: tick **Enable Native MCP Server** and restart the editor (the Fab build ships with it off).
+1. **Start the editor** with the plugin, and check that the status bar reads **`MCP :3000`**. **`MCP off`** means the native server is off: tick **Enable Native MCP Server** and restart the editor (the 0.6.0 Fab build ships with it off).
 2. **Check the URL.** The server dials `UNREAL_MCP_URL`, else `http://127.0.0.1:3000/mcp`. If you changed **Native MCP Port** or set `MCP_NATIVE_PORT`, set `UNREAL_MCP_URL` to match.
 3. **Was the token refused?** A message that ends in `initialize answered HTTP 401` means the server sent no token or the wrong one. Point `UE_PROJECT_PATH` at the project that is open (the folder or its `.uproject`), or set `MCP_AUTOMATION_CAPABILITY_TOKEN`.
 

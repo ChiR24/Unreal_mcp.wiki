@@ -57,7 +57,7 @@ The latest `dev` code, updated with `git pull`. For contributors and early adopt
 1. Get EngineWire on Fab, then open the Epic Games Launcher.
 2. In **Unreal Engine › Library › Fab Library**, find **EngineWire** and click **Install to Engine** for your engine version.
 3. Open your project, enable **EngineWire** in **Edit › Plugins**, and restart the editor. Fab installs it as an engine plugin, so nothing is copied into the project and nothing is compiled.
-4. The Fab build ships with the native server off: tick **Enable Native MCP Server** in **Edit › Project Settings › Plugins › EngineWire › Native MCP**, and restart the editor once more.
+4. The status bar at the bottom-right should read **`MCP :3000`**. The 0.6.0 Fab build ships with the native server off (**`MCP off`**): tick **Enable Native MCP Server** in **Edit › Project Settings › Plugins › EngineWire › Native MCP**, and restart the editor once more.
 
 > [!NOTE]
 > Fab updates follow Epic's review, so the Fab build can trail the newest [release](https://github.com/ChiR24/Unreal_mcp/releases).
@@ -125,7 +125,7 @@ A Fab install has nothing to build: skip to the checkpoint. From source, open th
 | *"Plugin 'EngineWire' failed to load"* on the very first open | Close the editor and open the project again. It loads once the build has finished. |
 | No code target to compile into | The project is Blueprint-only. Install from [Fab](#option-a-fab), add a class through **Tools › New C++ Class**, or use [prebuilt binaries](#option-c-prebuilt-binaries). |
 
-**✅ Checkpoint:** the status bar at the bottom-right of the level editor shows **`MCP :3000 (0)`**: the native HTTP server is on by default. The Fab build shows **`MCP off`** until you tick **Enable Native MCP Server**. Clicking it opens the plugin settings.
+**✅ Checkpoint:** the status bar at the bottom-right of the level editor shows **`MCP :3000 (0)`**: the native HTTP server is on by default. The 0.6.0 Fab build shows **`MCP off`** until you tick **Enable Native MCP Server**. Clicking it opens the plugin settings.
 
 ## Engine plugins it uses
 

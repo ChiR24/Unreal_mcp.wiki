@@ -142,7 +142,7 @@ Since 0.6.0-beta-f the editor plugin is called **EngineWire**; it was MCP Automa
 | | Now |
 | --- | --- |
 | **WebSocket listener** | Still `8090` and `8091`. Since 0.6.0 neither route uses it: the stdio server relays to `/mcp`. |
-| **Native HTTP server** | On by default since 0.6.0, on port `3000`; the Fab build ships with it off |
+| **Native HTTP server** | On by default since 0.6.0, on port `3000`; the 0.6.0 Fab build ships with it off |
 | **Capability token** | Required by default since 0.6.0-beta-a (off by default in 0.5.x) |
 
 ---

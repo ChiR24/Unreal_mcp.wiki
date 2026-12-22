@@ -30,7 +30,7 @@ The plugin must already be installed: [📦 Installation](Installation).
 
 In **Edit › Project Settings › Plugins › EngineWire › Native MCP** (on releases up to 0.6.0-beta-e, **Plugins › MCP Automation Bridge**):
 
-- **Enable Native MCP Server** is on by default. The Fab build ships with it off, so tick it there;
+- **Enable Native MCP Server** is on by default. The 0.6.0 Fab build ships with it off, so tick it there;
 - leave **Native MCP Port** at `3000` unless something else uses it.
 
 <p align="center"><img src="assets/screenshots/settings-native-mcp.png" alt="The Native MCP section of the plugin settings, with Enable Native MCP Server ticked and the port set to 3000" width="560"></p>
@@ -156,7 +156,7 @@ LogMcpNativeTransport: tools/call completed: DF2B071B48E19342B5BC1D92188B5605 (t
 
 ## Route B: stdio through Node.js
 
-The package is `unreal-engine-mcp-server` on npm: a small stdio proxy in front of the plugin's native server. It relays every call to `http://127.0.0.1:3000/mcp`, so the native server must be on ([step 1 of Route A](#1-switch-it-on); the Fab build ships with it off).
+The package is `unreal-engine-mcp-server` on npm: a small stdio proxy in front of the plugin's native server. It relays every call to `http://127.0.0.1:3000/mcp`, so the native server must be on ([step 1 of Route A](#1-switch-it-on); the 0.6.0 Fab build ships with it off).
 
 Two environment variables matter:
 

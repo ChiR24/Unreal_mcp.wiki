@@ -3,7 +3,7 @@
 Every setting the plugin and the server read, with its default.
 
 > [!TIP]
-> Most setups touch a single setting: `UE_PROJECT_PATH` for the stdio route. The HTTP route needs none, except on the Fab build, which ships with **Enable Native MCP Server** off. Everything else has a working default.
+> Most setups touch a single setting: `UE_PROJECT_PATH` for the stdio route. The HTTP route needs none, except on the 0.6.0 Fab build, which ships with **Enable Native MCP Server** off. Everything else has a working default.
 
 <table>
 <tr>
@@ -49,7 +49,7 @@ Most connection and security settings are read when the listeners start, so rest
 
 | Setting | ini key | Default | Meaning |
 | --- | --- | --- | --- |
-| **Enable Native MCP Server** | `bEnableNativeMCP` | `True` (`False` in the Fab build) | Serve MCP over Streamable HTTP at `/mcp`. Both routes use it. |
+| **Enable Native MCP Server** | `bEnableNativeMCP` | `True` (`False` in the 0.6.0 Fab build) | Serve MCP over Streamable HTTP at `/mcp`. Both routes use it. |
 | **Native MCP Port** | `NativeMCPPort` | `3000` | Must differ from the WebSocket ports. `MCP_NATIVE_PORT` overrides it at startup. |
 | **Load All Tools on Start** | `bLoadAllToolsOnStart` | `True` | When off, only the `core` internal tools start enabled; `configure` can enable the rest. |
 | **Server Instructions** | `NativeMCPInstructions` | empty | Text appended to the instructions clients receive at `initialize`, on both routes. Good for project conventions. |
