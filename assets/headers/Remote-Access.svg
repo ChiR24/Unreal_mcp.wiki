@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="200" viewBox="0 0 1280 200" role="img" aria-label="Remote Access: Your editor, from the cloud">
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+      .kicker { font-family: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace; font-size: 13px; font-weight: 600; letter-spacing: 2.4px; fill: #d4ff3a; }
+      .head { font-size: 38px; font-weight: 700; fill: #f4fbe6; }
+      .nt { font-size: 13px; font-weight: 700; fill: #f4fbe6; }
+      .pl { font-size: 12px; fill: #b9c0ad; }
+    </style>
+    <pattern id="gMinor" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#e8ffd0" stroke-opacity="0.035"/></pattern>
+    <pattern id="gMajor" width="128" height="128" patternUnits="userSpaceOnUse"><path d="M128 0H0V128" fill="none" stroke="#e8ffd0" stroke-opacity="0.07"/></pattern>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#d4ff3a" stop-opacity="0.2"/><stop offset="1" stop-color="#d4ff3a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#060607" stop-opacity="0.92"/><stop offset="0.6" stop-color="#060607" stop-opacity="0.5"/><stop offset="1" stop-color="#060607" stop-opacity="0"/></linearGradient>
+    <clipPath id="card"><rect width="1280" height="200" rx="16"/></clipPath>
+  </defs>
+  <g clip-path="url(#card)">
+    <rect width="1280" height="200" fill="#0a0b0a"/>
+    <rect width="1280" height="200" fill="url(#gMinor)"/>
+    <rect width="1280" height="200" fill="url(#gMajor)"/>
+    <ellipse cx="985" cy="100" rx="320" ry="150" fill="url(#glow)"/>
+    <rect width="720" height="200" fill="url(#fade)"/>
+    <rect x="0" y="0" width="6" height="200" fill="#d4ff3a"/>
+    <path d="M863 77 C 892 77, 892 107, 921 107" fill="none" stroke="#d4ff3a" stroke-width="2.2" stroke-linecap="round"/><path d="M863 153 C 892 153, 892 107, 921 107" fill="none" stroke="#d4ff3a" stroke-width="2.2" stroke-linecap="round"/><path d="M1033 107 C 1062 107, 1062 107, 1091 107" fill="none" stroke="#d4ff3a" stroke-width="2.2" stroke-linecap="round"/><rect x="730" y="34" width="144" height="60" rx="8" fill="#111311" fill-opacity="0.95" stroke="#2c3329"/><path d="M730 42a8 8 0 0 1 8 -8h128a8 8 0 0 1 8 8v18h-144z" fill="#1f5a35"/><text class="nt" x="741" y="51.5">ChatGPT</text><circle cx="863" cy="77" r="4.5" fill="#d4ff3a"/><text class="pl" x="852" y="81.2" text-anchor="end">link</text><rect x="730" y="110" width="144" height="60" rx="8" fill="#111311" fill-opacity="0.95" stroke="#2c3329"/><path d="M730 118a8 8 0 0 1 8 -8h128a8 8 0 0 1 8 8v18h-144z" fill="#6b2a22"/><text class="nt" x="741" y="127.5">claude.ai</text><circle cx="863" cy="153" r="4.5" fill="#d4ff3a"/><text class="pl" x="852" y="157.2" text-anchor="end">link</text><rect x="910" y="64" width="134" height="76" rx="8" fill="#111311" fill-opacity="0.95" stroke="#2c3329"/><path d="M910 72a8 8 0 0 1 8 -8h118a8 8 0 0 1 8 8v18h-134z" fill="#45520f"/><text class="nt" x="921" y="81.5">Tunnel · https</text><circle cx="921" cy="107" r="4.5" fill="#d4ff3a"/><text class="pl" x="932" y="111.2"></text><circle cx="1033" cy="107" r="4.5" fill="#d4ff3a"/><text class="pl" x="1022" y="111.2" text-anchor="end">sign-in</text><rect x="1080" y="58" width="144" height="104" rx="8" fill="#111311" fill-opacity="0.95" stroke="#2c3329"/><path d="M1080 66a8 8 0 0 1 8 -8h128a8 8 0 0 1 8 8v18h-144z" fill="#155e63"/><text class="nt" x="1091" y="75.5">Your editor</text><circle cx="1091" cy="107" r="4.5" fill="#d4ff3a"/><text class="pl" x="1102" y="111.2">your scopes</text><circle cx="1213" cy="145" r="4.5" fill="#3dff7a"/><text class="pl" x="1202" y="149.2" text-anchor="end">unreal</text>
+    <circle cx="61" cy="73.5" r="7.5" fill="#d4ff3a" fill-opacity=".2"/><circle cx="61" cy="73.5" r="3.6" fill="#d4ff3a"/><text class="kicker" x="76" y="78">GET STARTED · REMOTE ACCESS</text>
+    <text class="head" x="54" y="128">Your editor, from the cloud</text>
+  </g>
+</svg>

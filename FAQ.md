@@ -27,7 +27,7 @@ EngineWire is the editor plugin's name since 0.6.0-beta-f; it used to be MCP Aut
 
 <br>
 
-Any MCP client. Claude Code, Claude Desktop, Cursor and VS Code are covered step by step in [🔌 Connecting Clients](Connecting-Clients). A client needs either Streamable HTTP with custom headers (native route) or the ability to launch a local command (stdio route).
+Any MCP client. Claude Code, Claude Desktop, Cursor and VS Code are covered step by step in [🔌 Connecting Clients](Connecting-Clients). A client needs either Streamable HTTP with custom headers (native route) or the ability to launch a local command (stdio route). ChatGPT, claude.ai and other apps that run in the cloud come in through [☁️ Remote Access](Remote-Access).
 
 </details>
 
@@ -45,7 +45,7 @@ Any model your client runs that can call tools. The single-tool design is meant 
 
 <br>
 
-Listing over 400 capabilities, each with a full schema, would use up much of a model's context before it did anything, and would push many clients past their tool limits. With one tool, the model searches, loads the one contract it needs, and runs it. See [🧭 Using the Gateway](Using-the-Gateway).
+Listing over 750 capabilities, each with a full schema, would use up much of a model's context before it did anything, and would push many clients past their tool limits. With one tool, the model searches, loads the one contract it needs, and runs it. See [🧭 Using the Gateway](Using-the-Gateway).
 
 </details>
 
@@ -54,7 +54,7 @@ Listing over 400 capabilities, each with a full schema, would use up much of a m
 
 <br>
 
-Yes, under the MIT license. You pay only for whatever your AI client or model costs.
+Yes, under the MIT license. On Fab the Personal license is free; studios above Fab's revenue limit take its Professional license. Otherwise you pay only for whatever your AI client or model costs.
 
 </details>
 
@@ -65,7 +65,7 @@ Yes, under the MIT license. You pay only for whatever your AI client or model co
 
 <br>
 
-UE 5.0 to 5.8 on Windows, macOS and Linux. The plugin is editor-only.
+UE 5.0 to 5.9 on Windows, macOS and Linux. The plugin is editor-only.
 
 </details>
 
@@ -139,7 +139,7 @@ Yes. `control_editor.screenshot` returns the viewport image to the client, so a 
 
 <br>
 
-Yes. One editor serves up to 16 native HTTP sessions, for example Claude Code and Cursor together. Two editors need two ports: set `MCP_NATIVE_PORT` per editor, and point each stdio client's `UNREAL_MCP_URL` at its editor's port ([details](Connecting-Clients#several-editors-several-clients)).
+Yes. One editor serves up to 16 native HTTP sessions, for example Claude Code and Cursor together. Two editors need two ports: set **Native MCP Port** to `0` and each project gets its own, which the stdio server finds by itself ([details](Connecting-Clients#several-editors-several-clients)). When several agents work in one editor, `system_control` `lease` keeps them out of each other's way, and `rollback_agent` undoes one agent's changes alone.
 
 </details>
 
@@ -148,7 +148,7 @@ Yes. One editor serves up to 16 native HTTP sessions, for example Claude Code an
 
 <br>
 
-Yes, through `system_control.execute_python`, with explicit consent per call. The Python Editor Script Plugin is enabled together with EngineWire. Most tasks have a dedicated capability, which is safer and returns structured results, so the assistant should prefer those.
+Yes, through `system_control.execute_python`, with explicit consent per call. Not for a token held to folders, and never for a cloud app. The Python Editor Script Plugin is enabled together with EngineWire. Most tasks have a dedicated capability, which is safer and returns structured results, so the assistant should prefer those.
 
 </details>
 
@@ -157,7 +157,7 @@ Yes, through `system_control.execute_python`, with explicit consent per call. Th
 
 <br>
 
-No. Any call still going after 27 seconds answers early, so your client's time limit doesn't cut it off, and the editor keeps working on it. Don't send it again: read its result with `get_task_result` and the `taskId` the answer gave. See [🧭 Using the Gateway › Long calls](Using-the-Gateway#long-calls).
+No. Any call still going after 27 seconds answers early, so your client's time limit doesn't cut it off, and the editor keeps working on it. Don't send it again: read its result with `get_task_result` and the `taskId` the answer gave, or stop it with `cancel_task`. A client that speaks MCP tasks gets a task instead. See [🧭 Using the Gateway › Long calls](Using-the-Gateway#long-calls).
 
 </details>
 
@@ -166,7 +166,7 @@ No. Any call still going after 27 seconds answers early, so your client's time l
 
 <br>
 
-The generated [Action Reference](https://github.com/ChiR24/Unreal_mcp/blob/v0.6.0/docs/action-reference.generated.md) lists every capability of the 0.6.0 release with its effect, scope and consent ([`dev`'s copy](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/action-reference.generated.md) lists what the next release adds). [🧰 Tools Reference](Tools-Reference) gives the overview.
+The generated [Action Reference](https://github.com/ChiR24/Unreal_mcp/blob/main/docs/action-reference.generated.md) lists every capability of the latest release with its effect, scope and consent ([`dev`'s copy](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/action-reference.generated.md) lists what the next release adds). [🧰 Tools Reference](Tools-Reference) gives the overview.
 
 </details>
 
@@ -180,7 +180,8 @@ The generated [Action Reference](https://github.com/ChiR24/Unreal_mcp/blob/v0.6.
 It can change and delete things; that is the point. The safeguards:
 
 - destructive capabilities need a per-call [consent grant](Security#consent);
-- `control_editor.undo` steps back through editor transactions;
+- `control_editor.undo` steps back through editor transactions, and each reply says whether undo takes that change back;
+- every call that ran is in a tamper-evident log ([receipt ledger](Security#other-safeguards));
 - partial failures are reported, not hidden.
 
 💡 **Use source control anyway**, and commit before letting an assistant loose on a big task.
@@ -192,7 +193,7 @@ It can change and delete things; that is the point. The safeguards:
 
 <br>
 
-The plugin and the server talk only to each other and to your MCP client, over `127.0.0.1` unless you enable LAN access. Nothing sends telemetry. The exceptions are capabilities that exist to use an online service: Fab and MetaHuman calls go through the engine's own Epic services, and only when you run them.
+The plugin and the server talk only to each other and to your MCP client, over `127.0.0.1`. If you switch on [remote access](Remote-Access), the cloud apps you invited reach the editor through an encrypted tunnel. Nothing sends telemetry. The exceptions are capabilities that exist to use an online service: Fab and MetaHuman calls go through the engine's own Epic services, and only when you run them.
 
 Your AI client does send tool results (asset names, property values, screenshots) to its model provider, as it does with any tool.
 

@@ -85,10 +85,12 @@ The sync script copies `EngineWire` alone. To work on a bridge plugin, reference
 | `npm run eval:check` | — | Search-ranking corpus: plain requests must find the intended capability |
 | `npm run registry:check` · `manifest:check` · `headers:check` | — | Generated files match their sources |
 | `npm run tiers:check` | — | Module rules: no domain pack depends on another, and none links an optional engine plugin unguarded |
+| `npm run caps:check` · `names:check` | — | A reply that cuts a list says how many it left out; a value has one name in every reply |
+| `npm run native:check -- -EngineRoots <root>` | engine | Builds the plugin against an engine and runs its automation tests headless (Windows) |
 | `npm test` | ✅ | Integration suite against a live editor (`tests/integration.mjs`) |
 | `node tests/mcp-tools/<area>/<suite>.test.mjs` | ✅ | One integration suite (most drive several internal tools) |
 
-CI runs on pushes and pull requests to `main` and `dev`, in order: lint › type-check › unit tests › `registry:check` › `manifest:check` › `headers:check` › the OR-Tools pins › `tiers:check` › `test:params` › `eval:check`. A separate job runs `npm audit`, and a Node 20.19 / 26 matrix adds `build`.
+CI runs on pushes and pull requests to `main` and `dev`, in order: lint › type-check › unit tests › `registry:check` › `manifest:check` › `headers:check` › the OR-Tools pins › `tiers:check` › `caps:check` › `test:params` › `eval:check`. A separate job runs `npm audit`, and a Node 20.19 / 26 matrix adds `build`.
 
 > [!NOTE]
 > The integration suite isn't in hosted CI, because its runners have no engine (an opt-in job runs it on a self-hosted runner that owns an editor). Run it before submitting anything that changes editor behavior. Its cases use an expectation grammar such as `success`, `error` or `success|not found`: the first token is the intent, the rest are acceptable alternatives (after `success`, only the narrow ones on the runner's list, such as `not found` or `already exists`).
@@ -135,10 +137,11 @@ Most of these fail a test or the linter when broken; the SCS rule, the `ANY_PACK
 
 - Save and load only through `McpSafeAssetSave`, `McpSafeLevelSave` and `McpSafeLoadMap`. A direct `UPackage::SavePackage()` fails a source-contract test.
 - Blueprint components must be owned by SCS nodes (`SCS->CreateNode()`, then `SCS->AddNode()` for a root or the parent node's `AddChildNode()` for a child).
-- No new `ANY_PACKAGE` (it stays only in the fallbacks for engines without the newer lookups). Detect, don't compare versions: a feature an engine may lack is an `MCP_HAS_*` macro the build decides from the engine's own files (`FeatureDetection.json`), and a signature difference is a shim in `Core/Compatibility/`, so the plugin builds on every minor from 5.0 to 5.8.
+- No new `ANY_PACKAGE` (it stays only in the fallbacks for engines without the newer lookups). Detect, don't compare versions: a feature an engine may lack is an `MCP_HAS_*` macro the build decides from the engine's own files (`FeatureDetection.json`), and a signature difference is a shim in `Core/Compatibility/`, so the plugin builds on every minor from 5.0 to 5.9.
 - At most 250 lines of code per file under `plugins/EngineWire/Source` and 25 source files per folder of the core module. Split into a subfolder before adding to a full one.
 - Keep file paths short: every file the plugin ships stays within 127 characters of the plugin folder, so the Fab package fits Fab's 170-character limit.
 - Security checks belong in the plugin, the only authority. The stdio server only relays.
+- A search or solve longer than a frame or two runs off the game thread (`McpAnytime`), and comes back to it in short hops for engine work.
 
 </td>
 <td valign="top">

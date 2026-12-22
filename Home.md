@@ -5,13 +5,13 @@
 <p align="center">
   <a href="https://github.com/ChiR24/Unreal_mcp/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/ChiR24/Unreal_mcp?label=release&color=3dff7a&labelColor=161a16"></a>
   <a href="https://www.npmjs.com/package/unreal-engine-mcp-server"><img alt="npm version" src="https://img.shields.io/npm/v/unreal-engine-mcp-server?label=npm&color=7dff4f&labelColor=161a16"></a>
-  <img alt="Unreal Engine 5.0 to 5.8" src="https://img.shields.io/badge/Unreal%20Engine-5.0%20%E2%80%93%205.8-9dff2e?labelColor=161a16">
+  <img alt="Unreal Engine 5.0 to 5.9" src="https://img.shields.io/badge/Unreal%20Engine-5.0%20%E2%80%93%205.9-9dff2e?labelColor=161a16">
   <a href="https://github.com/ChiR24/Unreal_mcp/blob/dev/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-d6ff3a?labelColor=161a16"></a>
   <a href="https://github.com/ChiR24/Unreal_mcp"><img alt="GitHub stars" src="https://img.shields.io/github/stars/ChiR24/Unreal_mcp?style=flat&color=f3ffc2&labelColor=161a16"></a>
 </p>
 
 <p align="center">
-  <b>EngineWire</b> connects <b>Claude</b>, <b>Cursor</b>, <b>VS Code</b> or any other <a href="https://modelcontextprotocol.io">MCP</a> client to a running Unreal Editor,<br>
+  <b>EngineWire</b> connects <b>Claude</b>, <b>ChatGPT</b>, <b>Cursor</b>, <b>VS Code</b> or any other <a href="https://modelcontextprotocol.io">MCP</a> client to a running Unreal Editor,<br>
   and lets it build levels, Blueprints, UI, materials, effects and more.
 </p>
 
@@ -51,7 +51,7 @@ Create Blueprints, variables and components, build whole event graphs in one bat
 <td width="33%" valign="top">
 
 **🎨 Materials and worlds**<br>
-Material graphs and instances, procedural textures, lighting, landscapes, foliage, Niagara effects and PCG graphs.
+Material graphs and instances, procedural textures, lighting moods, terrain and foliage, buildings and rooms, Niagara effects and PCG graphs.
 
 </td>
 </tr>
@@ -59,31 +59,52 @@ Material graphs and instances, procedural textures, lighting, landscapes, foliag
 <td width="33%" valign="top">
 
 **🕹️ Gameplay**<br>
-Characters and animation, Gameplay Ability System, AI (Behavior Trees, State Trees, EQS), inventory, networking and Enhanced Input.
+Characters, rigs and animation, Gameplay Ability System, AI (Behavior Trees, State Trees, EQS, crowds and squads), inventory, networking and Enhanced Input.
 
 </td>
 <td width="33%" valign="top">
 
 **🎬 Cinematics and audio**<br>
-Level Sequences, cameras, Movie Render Queue and Take Recorder; Sound Cues and MetaSounds.
+Level Sequences, cameras, Movie Render Queue and Take Recorder; Sound Cues, MetaSounds, room acoustics and adaptive music.
 
 </td>
 <td width="33%" valign="top">
 
 **🧪 Play and verify**<br>
-Run Play-In-Editor with synthetic input, take screenshots the model can see, read logs, profile, and package builds.
+Run Play-In-Editor with synthetic input, take screenshots and video the model can see, read logs, profile, and package builds.
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+**✅ Build it, then prove it**<br>
+Say what should be true after a call, and the reply says whether it is. Levels proved reachable, dungeons solved so they can be played, and an audit beside most of what it builds.
+
+</td>
+<td width="33%" valign="top">
+
+**🧮 Engines inside**<br>
+A Datalog engine, an answer set solver, OR-Tools CP-SAT and a spatial core run inside the plugin, so layouts and budgets are solved rather than guessed.
+
+</td>
+<td width="33%" valign="top">
+
+**🤝 Agents and evidence**<br>
+Several agents in one editor with leases and rollback, long calls as tasks, and a tamper-evident record of what was run.
 
 </td>
 </tr>
 </table>
 
-Over 400 capabilities in all. The assistant finds them by searching in plain words, so nobody has to learn their names.
+Over 750 capabilities in all. The assistant finds them by searching in plain words, so nobody has to learn their names.
 
 ## 🧭 How it works
 
 ```mermaid
 flowchart TB
     client["AI client<br/>Claude Code · Cursor · VS Code · …"]
+    cloud["Cloud AI app<br/>ChatGPT · claude.ai"]
     node["unreal-engine-mcp-server<br/>Node.js, optional"]
     subgraph ue["Unreal Editor"]
         plugin["EngineWire<br/>editor plugin"]
@@ -93,10 +114,11 @@ flowchart TB
     client -- "Route A · HTTP :3000/mcp" --> plugin
     client -- "Route B · stdio" --> node
     node -- "HTTP :3000/mcp" --> plugin
+    cloud -. "Remote access · HTTPS, off by default" .-> plugin
     classDef ext fill:#30363d,stroke:#8b949e,color:#f0f6fc
     classDef ours fill:#1f6feb,stroke:#58a6ff,color:#ffffff
     classDef engine fill:#238636,stroke:#3fb950,color:#ffffff
-    class client ext
+    class client,cloud ext
     class node,plugin ours
     class apis engine
     style ue fill:#8b949e1f,stroke:#8b949e
@@ -104,6 +126,7 @@ flowchart TB
 
 - **One plugin does the work.** The editor-only C++ plugin, *EngineWire*, answers `search` and `describe` itself and runs every editor action on the editor's game thread.
 - **Two ways in.** Clients reach it either over HTTP served by the plugin itself (no Node.js), or over stdio through the small Node.js server, which relays to that same HTTP endpoint and keeps the session across editor restarts. Both expose the same single tool, `unreal`.
+- **A third for the cloud.** ChatGPT and claude.ai cannot reach your machine. [Remote access](Remote-Access) lets in the ones you invite, each with its own sign-in and limits.
 - **Safe by default.** Everything listens on `127.0.0.1` and needs your project's capability token. Destructive capabilities need a consent grant in every call. See [🔐 Security](Security).
 
 ## 🗺️ Find your way
@@ -125,7 +148,7 @@ Install from Fab, a release or source; the engine plugins it uses, and first-bui
 <td width="33%" valign="top">
 
 **[🔌 Connecting Clients](Connecting-Clients)**<br>
-Setup for Claude Code, Claude Desktop, Cursor, VS Code and others.
+Setup for Claude Code, Claude Desktop, Cursor, VS Code, ChatGPT and others.
 
 </td>
 </tr>
@@ -159,7 +182,7 @@ Plugin settings, environment variables and timeouts.
 <td width="33%" valign="top">
 
 **[🔐 Security](Security)**<br>
-Capability tokens, LAN access, scopes, consent, and what gets blocked.
+Capability tokens, other machines and cloud apps, scopes, consent, and what gets blocked.
 
 </td>
 <td width="33%" valign="top">
@@ -189,14 +212,26 @@ Build from source, run the tests, add a capability.
 
 </td>
 </tr>
+<tr>
+<td width="33%" valign="top">
+
+**[☁️ Remote Access](Remote-Access)**<br>
+ChatGPT, claude.ai and other cloud apps in your editor.
+
+</td>
+<td width="33%" valign="top"></td>
+<td width="33%" valign="top"></td>
+</tr>
 </table>
 
 ## 📌 Versions
 
 | | **0.6** (this wiki) | 0.5.30 |
 | --- | --- | --- |
-| Status | Stable since 0.6.0, the latest release; also [on Fab](https://www.fab.com/listings/9407137f-14b3-44a8-af0e-e9c6a9c9f6fc) | Previous stable release |
+| Status | Current. 0.6.1 is the latest release, also [on Fab](https://www.fab.com/listings/9407137f-14b3-44a8-af0e-e9c6a9c9f6fc) | Previous stable release |
 | npm | `unreal-engine-mcp-server` (`latest`) | `unreal-engine-mcp-server@0.5.30` |
+| Capabilities | 783 in 0.6.1, 453 in 0.6.0 | |
+| Unreal Engine | 5.0 to 5.9 (0.6.0: 5.0 to 5.8) | 5.0 to 5.8 |
 | What the client sees | One tool, `unreal`, with `search` · `describe` · `execute` · `configure` | 23 separate tools (`manage_asset`, `control_actor`, …) |
 | Editor plugin | **EngineWire** (releases up to 0.6.0-beta-e ship it as `McpAutomationBridge`) | `McpAutomationBridge` |
 

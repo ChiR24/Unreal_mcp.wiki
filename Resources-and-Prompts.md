@@ -37,7 +37,7 @@ At `initialize` the native route advertises:
 { "tools": {}, "resources": { "subscribe": true }, "prompts": {}, "completions": {} }
 ```
 
-The stdio route passes these on without `subscribe` (it relays no update stream) and adds `tools.listChanged`.
+A `2025-11-25` session is also told `tasks`: a call can be sent as a task, then listed, read and cancelled ([Long calls](Using-the-Gateway#long-calls)). The stdio route passes these on without `subscribe` (it relays no update stream) and adds `tools.listChanged`.
 
 ## Server instructions
 
@@ -52,7 +52,7 @@ At `initialize`, both routes send the same `instructions` text: the search › d
 | `ue://state/revisions` | Counters for `selection`, `level`, `assetRegistry` and `package`. Pin them in `options.expectedRevisions` to refuse stale writes. |
 | `ue://health` | Server health, readiness and diagnostics |
 | `ue://automation-bridge` | Bridge diagnostics and recent activity |
-| `ue://changes` | Where the editor's change journal stands (`cursor`); subscribe to hear when something changes |
+| `ue://changes` | Where the editor's change journal stands (`cursor`); subscribe to hear when something changes, and read what did with `inspect` `changes_since` |
 
 **Templates**:
 
@@ -80,7 +80,7 @@ The templates are listed, and their variables completed, but a read of one answe
 | ✔️ `validation` | Read-only validation of the project, an asset and the current level | `assetPath` |
 | 🎬 `sequence-render` | Preparing and running a Movie Render Queue job for a level sequence | `sequencePath`*, `outputFormat` |
 
-Each playbook takes an optional `goal` (what you want to build, in your own words) and lists the traps of its domain, then the capabilities to reach for, in order:
+Each playbook takes an optional `goal` (what you want to build, in your own words) and lists the traps of its domain, then the capabilities to reach for, in order. A model without prompt support reads the same ones through the tool, with `manage_tools` `get_playbook`:
 
 | Playbook | For |
 | --- | --- |
@@ -104,7 +104,7 @@ Send `_meta.progressToken` with a `tools/call`, and you receive `notifications/p
 
 Progress is sent either way, under the server's own request id when you sent no token. A call that has gone 8 seconds without any also gets a note naming what the editor is busy with.
 
-A call still running after 27 seconds answers with a task instead: [🧭 Using the Gateway › Long calls](Using-the-Gateway#long-calls).
+A call still running after 27 seconds answers early, with a task to read later: [🧭 Using the Gateway › Long calls](Using-the-Gateway#long-calls).
 
 ## Cancellation
 

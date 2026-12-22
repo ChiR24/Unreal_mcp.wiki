@@ -8,14 +8,14 @@ Getting the **EngineWire** plugin into your project: from Fab, prebuilt, or from
 
 | Requirement | Detail |
 | --- | --- |
-| 🎮 **Unreal Engine** | 5.0 to 5.8 |
+| 🎮 **Unreal Engine** | 5.0 to 5.9 |
 | 💻 **Platforms** | Windows (Win64), macOS, Linux. The plugin is editor-only and never ships in your game. |
 | 🧱 **Project** | Any project with [Fab](#option-a-fab), Blueprint-only included. Building from source needs one with C++ code; Blueprint-only projects can also use [prebuilt binaries](#option-c-prebuilt-binaries). |
-| 🔧 **Compiler** | Only to build from source: the toolchain your engine version expects, Visual Studio or Rider on Windows, Xcode on macOS, clang on Linux |
+| 🔧 **Compiler** | Only to build from source: the toolchain your engine version expects, Visual Studio or Rider on Windows, Xcode on macOS, clang on Linux. Unreal 5.9 refuses MSVC 14.51 and the first builds of 14.50 and 14.44: use 14.50.35723 or 14.44.35211, or a later build of either. |
 | 🟩 **Node.js** | 20.19 or later, **only** for the stdio route. The native HTTP route needs no Node.js. |
 
 > [!NOTE]
-> The plugin guards version-specific engine APIs for every minor from 5.0 to 5.8, and day-to-day testing happens on the newest engines. If it fails to compile on your version, [open an issue](https://github.com/ChiR24/Unreal_mcp/issues/new/choose) with the build log; that's treated as a bug.
+> The plugin guards version-specific engine APIs for every minor from 5.0 to 5.9, and day-to-day testing happens on the newest engines. If it fails to compile on your version, [open an issue](https://github.com/ChiR24/Unreal_mcp/issues/new/choose) with the build log; that's treated as a bug.
 
 ## Get the plugin
 
@@ -24,13 +24,13 @@ Getting the **EngineWire** plugin into your project: from Fab, prebuilt, or from
 <td width="50%" valign="top">
 
 **🛒 [Fab](#option-a-fab)**<br>
-Prebuilt for UE 5.0 to 5.8, installed from the Epic Games Launcher. No compiler, Blueprint-only projects included. The easiest choice.
+Prebuilt for UE 5.0 to 5.9, installed from the Epic Games Launcher. No compiler, Blueprint-only projects included. The easiest choice.
 
 </td>
 <td width="50%" valign="top">
 
 **📦 [Release archive](#option-b-release-archive)**<br>
-Download a zip, copy one folder, let Unreal build it.
+Download a zip, copy its folders, let Unreal build it. With the bridge plugins.
 
 </td>
 </tr>
@@ -52,22 +52,24 @@ The latest `dev` code, updated with `git pull`. For contributors and early adopt
 
 ### Option A: Fab
 
-[EngineWire on Fab](https://www.fab.com/listings/9407137f-14b3-44a8-af0e-e9c6a9c9f6fc) carries the plugin prebuilt for every engine from 5.0 to 5.8.
+[EngineWire on Fab](https://www.fab.com/listings/9407137f-14b3-44a8-af0e-e9c6a9c9f6fc) carries the plugin prebuilt for every engine from 5.0 to 5.9. It leaves out the [bridge plugins](#bridge-plugins); everything else is in it.
 
 1. Get EngineWire on Fab, then open the Epic Games Launcher.
 2. In **Unreal Engine › Library › Fab Library**, find **EngineWire** and click **Install to Engine** for your engine version.
 3. Open your project, enable **EngineWire** in **Edit › Plugins**, and restart the editor. Fab installs it as an engine plugin, so nothing is copied into the project and nothing is compiled.
-4. The status bar at the bottom-right should read **`MCP :3000`**. The 0.6.0 Fab build ships with the native server off (**`MCP off`**): tick **Enable Native MCP Server** in **Edit › Project Settings › Plugins › EngineWire › Native MCP**, and restart the editor once more.
+4. The status bar at the bottom-right should read **`MCP :3000`**. If it reads **`MCP off`** (the 0.6.0 Fab build came that way), tick **Enable Native MCP Server** in **Edit › Project Settings › Plugins › EngineWire › Native MCP**, and restart the editor once more.
 
 > [!NOTE]
 > Fab updates follow Epic's review, so the Fab build can trail the newest [release](https://github.com/ChiR24/Unreal_mcp/releases).
 
 ### Option B: release archive
 
-Each [release](https://github.com/ChiR24/Unreal_mcp/releases) ships `EngineWire-plugin-<version>.zip` (and `.tar.gz`). The archive holds source only, with no `Binaries/` or `Intermediate/`.
+Each [release](https://github.com/ChiR24/Unreal_mcp/releases) ships `EngineWire-plugin-<version>.zip` (and `.tar.gz`). The archive holds the plugin's source, with no `Binaries/` or `Intermediate/`, and the OR-Tools solver libraries its layout engine loads, for every platform.
 
-1. Open the release marked **Latest** and download the plugin zip. The pre-releases listed above it are betas of the next version; this wiki describes the Latest one.
-2. Inside is `plugins/EngineWire/`. Copy that `EngineWire` folder to `<YourProject>/Plugins/EngineWire/`.
+1. Open the release marked **Latest** and download the plugin zip. Pre-releases listed above it are betas of the next version; this wiki describes the Latest one.
+2. Inside is a `plugins/` folder with `EngineWire` and its 16 [bridge plugins](#bridge-plugins). Copy those folders to `<YourProject>/Plugins/`.
+
+`EngineWireRuntime-plugin-<version>.zip` beside it is a separate, opt-in plugin for reading a running Development or Test game and pressing its keys; you don't need it to use the editor ([its README](https://github.com/ChiR24/Unreal_mcp/blob/dev/plugins/EngineWireRuntime/README.md)).
 
 > [!NOTE]
 > Releases up to `0.6.0-beta-e` name the plugin `McpAutomationBridge`: the archive is `McpAutomationBridge-plugin-<version>.zip` and the folder `McpAutomationBridge`. From `0.6.0-beta-f` on it is EngineWire. Already have the old folder? [⬆️ Upgrading](Upgrading#from-mcp-automation-bridge-to-enginewire) covers the switch.
@@ -86,7 +88,7 @@ node scripts/package-plugin.mjs "C:/Program Files/Epic Games/UE_5.7"
 The script runs RunUAT `BuildPlugin` and writes `build/EngineWire-v<version>-UE5.7-<Platform>.zip` plus a SHA-256 manifest. Unzip it into `<YourProject>/Plugins/` on each target machine. No compiler is needed there.
 
 > [!WARNING]
-> Binaries only work with the engine minor and platform they were built for. A 5.7 Win64 build won't load in 5.6, in 5.8, or on macOS.
+> Binaries only work with the engine minor and platform they were built for. A 5.7 Win64 build won't load in 5.6, in 5.8 or 5.9, or on macOS.
 
 On Windows, if RunUAT trips over long paths, point `MCP_PACKAGE_STAGING_ROOT` at a short folder such as `X:\t`.
 
@@ -96,14 +98,14 @@ On Windows, if RunUAT trips over long paths, point `MCP_PACKAGE_STAGING_ROOT` at
 git clone https://github.com/ChiR24/Unreal_mcp.git
 ```
 
-The default branch, `dev`, carries the newest code, ahead of the latest release; the repository's README describes it. On `dev` the layout engine loads the OR-Tools libraries on first use, and a clone does not carry them: fetch them once with `npm run ortools:fetch` (Node.js only, nothing to install). The plugin builds without them, and the layout actions then answer that OR-Tools could not be loaded. Then either **copy** the plugin with the sync script:
+The default branch, `dev`, carries the newest code, ahead of the latest release; the repository's README describes it. The layout engine loads the OR-Tools libraries on first use, and a clone does not carry them: fetch them once with `npm run ortools:fetch` (Node.js only, nothing to install). The plugin builds without them, and the layout actions then answer that OR-Tools could not be loaded. Then either **copy** the plugin with the sync script:
 
 ```bash
 cd Unreal_mcp
 node scripts/sync-mcp-plugin.js --project "C:/Path/To/MyGame/Plugins" --clean-project
 ```
 
-`--clean-project` removes the old copy first, and `--help` lists the rest (`--engine`, `--dry-run`, `--clean-engine`). The script copies `EngineWire` alone. On `dev`, the `EngineWire<Name>` folders beside it are bridge plugins, each holding the actions that link one optional engine plugin (DMX, Groom, USD and others), plus `EngineWireRuntime`, a separate opt-in plugin for reading a running Development or Test game. The bridges are off by default, and `system_control` `enable_plugin` on the engine plugin turns its bridge on too, from the next editor start. Copy the ones you want next to `EngineWire`, or use the route below, which sees them all.
+`--clean-project` removes the old copy first, and `--help` lists the rest (`--engine`, `--dry-run`, `--clean-engine`). The script copies `EngineWire` alone. Copy the [bridge plugins](#bridge-plugins) you want next to it, or use the route below, which sees them all.
 
 Or **reference it in place**, so a `git pull` updates the plugin without copying. Add the repository's `plugins` folder to your `.uproject`:
 
@@ -125,34 +127,60 @@ A Fab install has nothing to build: skip to the checkpoint. From source, open th
 | *"Plugin 'EngineWire' failed to load"* on the very first open | Close the editor and open the project again. It loads once the build has finished. |
 | No code target to compile into | The project is Blueprint-only. Install from [Fab](#option-a-fab), add a class through **Tools › New C++ Class**, or use [prebuilt binaries](#option-c-prebuilt-binaries). |
 
-**✅ Checkpoint:** the status bar at the bottom-right of the level editor shows **`MCP :3000 (0)`**: the native HTTP server is on by default. The 0.6.0 Fab build shows **`MCP off`** until you tick **Enable Native MCP Server**. Clicking it opens the plugin settings.
+**✅ Checkpoint:** the status bar at the bottom-right of the level editor shows **`MCP :3000 (0)`**: the native HTTP server is on by default. **`MCP off`** means **Enable Native MCP Server** is off. Clicking it opens the plugin settings.
 
 ## Engine plugins it uses
 
 EngineWire declares its engine-plugin dependencies in its `.uplugin`, so Unreal enables them together with it. You normally don't enable anything by hand.
 
-**Always on with EngineWire:** Python Editor Script Plugin · Editor Scripting Utilities · Niagara · Gameplay Abilities · Smart Objects
+**Always on with EngineWire:** Python Editor Script Plugin · Editor Scripting Utilities · Niagara · Gameplay Abilities · Smart Objects · Movie Render Pipeline · Movie Pipeline Mask Render Pass · Takes · MetaSound
 
 **Optional: used when present, skipped when not:**
 
 | Engine plugin | Unlocks |
 | --- | --- |
-| Level Sequence Editor, Takes, Movie Render Pipeline, Movie Pipeline Mask Render Pass, Electra Player | 🎬 Sequencer, Take Recorder, Movie Render Queue, media playback (`manage_sequence`) |
+| Level Sequence Editor, Electra Player | 🎬 Sequencer, media playback (`manage_sequence`) |
 | Control Rig, RigVM, IK Rig, Animation Data | 🦴 Control Rig and IK authoring (`animation_physics`) |
 | Chaos Vehicles, Chaos Cloth | 🚗 Vehicles and cloth (`animation_physics`) |
 | Niagara Editor | ✨ Niagara system and emitter authoring (`manage_effect`) |
 | Behavior Tree Editor, Environment Query Editor, StateTree, Gameplay State Tree, Property Binding Utils, Mass Gameplay | 🧠 Behavior Trees, EQS, State Trees (`manage_ai`). The `component` and `ai` State Tree schemas come from Gameplay State Tree. |
 | Geometry Scripting, Geometry Processing, Mesh Modeling Toolset | 🔷 Procedural meshes (`manage_geometry`). Catmull-Clark, Loop and bilinear subdivision need Mesh Modeling Toolset. |
 | Procedural Mesh Component | ⛰️ Procedural terrain (`build_environment` `create_procedural_terrain`) |
-| PCG | 🌲 PCG graphs (`manage_pcg`). Built from source, it is compiled in only when your project itself enables the PCG plugin; a package made with `scripts/package-plugin.mjs` for UE 5.2 or later requires PCG outright. |
-| MetaSound, Synthesis | 🔊 MetaSound authoring (`manage_audio`) |
+| PCG | 🌲 PCG graphs (`manage_pcg`), in a module of its own that loads only where the PCG plugin is on |
+| Synthesis | 🔊 Source effect presets (`manage_audio`) |
 | Enhanced Input | 🎮 Input actions and mapping contexts (`manage_networking`) |
 | Online Subsystem, Online Subsystem Utils | 🌐 Sessions and LAN play (`manage_networking`) |
 | Interchange, Interchange OpenUSD | 📥 Asset import and export |
-| Data Validation, StructUtils | ✔️ Validation and struct helpers |
+| Data Validation | ✔️ Validation, with `lint_blueprint`'s rules as a validator |
+| Game Features, Data Registry | 🧩 Game feature plugins (`system_control`, through a bridge) and data registries (`manage_asset`), where the project turns them on |
 | Fab, Bridge | 🛒 Fab asset library access (optional module `EngineWireFab`) |
 
-`search` and `describe` list the engine plugins a capability declares it needs under `availability.requiredPlugins`. The list is not checked before a call: with one of them missing, the capability's own handler answers an error, and everything else keeps working.
+Other engine plugins (Water, Iris, Online Services, Chooser, Pose Search, Model View ViewModel and more) are reached by name, so EngineWire does not list them. An action whose plugin is off is refused with a code that names it, such as `WATER_PLUGIN_NOT_ENABLED`, and everything else keeps working. `search` and `describe` list what a capability needs under `availability.requiredPlugins`.
+
+### Bridge plugins
+
+Some actions have to link an engine plugin that most projects leave off. Each such engine plugin has a small bridge plugin of EngineWire's own, in the `EngineWire<Name>` folder beside `EngineWire`, off by default. `system_control` `enable_plugin` on the engine plugin (DMXEngine, for example) turns its bridge on too, from the next editor start.
+
+| Bridge | Engine plugin | What it adds |
+| --- | --- | --- |
+| `EngineWireChaosCache` | Chaos Caching | Simulation caches: record, verify, compare |
+| `EngineWireCloth` | Chaos Cloth Asset, Chaos Cloth, Chaos Cloth Asset Dataflow Nodes | Cloth assets and Dataflow cloth |
+| `EngineWireDMX` | DMX Engine, DMX Protocol | Fixtures patched and checked |
+| `EngineWireEpicMcp` | Model Context Protocol, Toolset Registry (UE 5.8 and later) | EngineWire as a toolset in Epic's own registry |
+| `EngineWireFlesh` | Chaos Flesh, Tet Meshing | Flesh assets |
+| `EngineWireGameFeatures` | Game Features | Game feature plugins: listed, switched, made |
+| `EngineWireGroom` | Hair Strands | Grooms and their bindings |
+| `EngineWireLiveLink` | Live Link | Subjects bound to a sequence and checked |
+| `EngineWireMutable` | Mutable | Customizable objects |
+| `EngineWireNDisplay` | nDisplay | Display configurations |
+| `EngineWirePlanarCut` | Planar Cut | Voronoi cuts for `make_destructible` |
+| `EngineWireRigLogic` | RigLogic, DNA Calib, MetaHuman SDK, MetaHuman Core Tech | MetaHuman face rigs and performances |
+| `EngineWireTextureGraph` | Texture Graph | `compile_texture_graph` |
+| `EngineWireUSD` | USD Core | `verify_usd` |
+| `EngineWireUSDStage` | USD Importer | USD stages opened and kept in sync |
+| `EngineWireZoneGraph` | ZoneGraph (Mass for the agents) | Lanes, traffic and lane agents |
+
+While a bridge is off its actions answer `<NAME>_NOT_BUILT`, such as `DMX_NOT_BUILT`, or `<PLUGIN>_PLUGIN_NOT_ENABLED` where the engine plugin itself is off.
 
 ## Server and plugin versions
 
@@ -163,7 +191,7 @@ The stdio server is a thin relay to the plugin's native server, so the current n
 A Fab install updates through the Epic Games Launcher. From source:
 
 1. Close the editor.
-2. Replace `<YourProject>/Plugins/EngineWire/` with the new version, or `git pull` if you referenced a clone.
+2. Replace the `<YourProject>/Plugins/EngineWire*` folders with the new version, or `git pull` if you referenced a clone.
 3. Optionally delete the plugin's `Binaries/` and `Intermediate/` folders to force a clean build.
 4. Open the project and let it rebuild.
 
@@ -171,7 +199,7 @@ Your settings (in `Config/DefaultGame.ini`) and capability token (in `Saved/MCP/
 
 ## Removing
 
-1. Delete `<YourProject>/Plugins/EngineWire/`, or for a Fab install, disable EngineWire in **Edit › Plugins**.
+1. Delete the `<YourProject>/Plugins/EngineWire*` folders, or for a Fab install, disable EngineWire in **Edit › Plugins**.
 2. Remove the `[/Script/EngineWire.EngineWireSettings]` section from `Config/DefaultGame.ini`, and an old `[/Script/McpAutomationBridge.McpAutomationBridgeSettings]` section if there is one.
 3. Delete `Saved/MCP/` if you want the token gone too.
 4. Remove the server entry from your MCP clients.

@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/headers/Connecting-Clients.svg" alt="Get started · Connecting Clients: two routes, one tool" width="100%"></p>
 
-Two ways for an MCP client to reach the editor. Both expose the same single `unreal` tool, so pick whichever your client handles best, and give each client **one** of them, not both.
+Two ways for an MCP client on your machine to reach the editor. Both expose the same single `unreal` tool, so pick whichever your client handles best, and give each client **one** of them, not both. An app that runs in the cloud, such as ChatGPT or claude.ai, has a way of its own: [☁️ Remote Access](Remote-Access).
 
 ```mermaid
 flowchart LR
@@ -30,8 +30,8 @@ The plugin must already be installed: [📦 Installation](Installation).
 
 In **Edit › Project Settings › Plugins › EngineWire › Native MCP** (on releases up to 0.6.0-beta-e, **Plugins › MCP Automation Bridge**):
 
-- **Enable Native MCP Server** is on by default. The 0.6.0 Fab build ships with it off, so tick it there;
-- leave **Native MCP Port** at `3000` unless something else uses it.
+- **Enable Native MCP Server** is on by default (the 0.6.0 Fab build shipped with it off);
+- leave **Native MCP Port** at `3000` unless something else uses it, or you work with [several projects at once](#several-editors-several-clients).
 
 <p align="center"><img src="assets/screenshots/settings-native-mcp.png" alt="The Native MCP section of the plugin settings, with Enable Native MCP Server ticked and the port set to 3000" width="560"></p>
 
@@ -156,11 +156,19 @@ LogMcpNativeTransport: tools/call completed: DF2B071B48E19342B5BC1D92188B5605 (t
 
 ## Route B: stdio through Node.js
 
-The package is `unreal-engine-mcp-server` on npm: a small stdio proxy in front of the plugin's native server. It relays every call to `http://127.0.0.1:3000/mcp`, so the native server must be on ([step 1 of Route A](#1-switch-it-on); the 0.6.0 Fab build ships with it off).
+The package is `unreal-engine-mcp-server` on npm: a small stdio proxy in front of the plugin's native server, which must be on ([step 1 of Route A](#1-switch-it-on)). It relays every call to the port the editor of your project listens on.
+
+**Let it write the config for you.** Run this where the config file belongs (for Claude Code, Cursor and VS Code, your workspace):
+
+```bash
+npx unreal-engine-mcp-server init claude --project C:/Path/To/MyGame
+```
+
+It shows the entry for that client and changes nothing; add `--write` to save it. The file's other servers stay as they are. Clients it knows: `claude` (Claude Code's `.mcp.json`), `cursor`, `vscode`, `gemini` and `codex`. On Windows it writes the `cmd /c npx` form those clients need.
 
 Two environment variables matter:
 
-- **`UE_PROJECT_PATH`**: your project folder or its `.uproject` file. The server reads the capability token from `Saved/MCP/capability-token`.
+- **`UE_PROJECT_PATH`**: your project folder or its `.uproject` file. The server reads two things from it: the capability token (`Saved/MCP/capability-token`) and the port the editor listens on (`Saved/MCP/endpoint.json`).
 - **`LOG_LEVEL`** (optional): `debug`, `info` (default), `warn` or `error`. Logs go to stderr, never stdout.
 
 Everything else is on [⚙️ Configuration](Configuration#environment-variables-stdio-server).
@@ -211,7 +219,7 @@ The same `command` / `args` / `env` block as Claude Desktop works in Cursor (`~/
 
 The server stays up while the editor is down, so the client never has to reconnect:
 
-- **Editor down:** every tool call answers `NOT_CONNECTED` instead of failing the connection, and the client stays connected.
+- **Editor down:** every tool call answers `NOT_CONNECTED` instead of failing the connection, and the client stays connected. After a crash the answer names the call the editor was running.
 - **Editor back:** the next call opens a new session with the editor and runs. After an editor restart, the call that finds the old session gone is sent again once, on the new one.
 - **Tool list:** the server keeps the editor's last tool list and instructions in a cache file, so a client that starts before the editor still sees the real `unreal` tool (on a first run, before any list was kept, a short placeholder `unreal` tool stands in until the editor answers).
 - **Token:** `MCP_AUTOMATION_CAPABILITY_TOKEN`, else the token file of the project in `UE_PROJECT_PATH`, read on every request. It travels in the `X-MCP-Capability-Token` header.
@@ -219,7 +227,7 @@ The server stays up while the editor is down, so the client never has to reconne
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `UNREAL_MCP_URL` | `http://127.0.0.1:3000/mcp` | The endpoint to forward to. Change the port when **Native MCP Port** or `MCP_NATIVE_PORT` does. |
+| `UNREAL_MCP_URL` | the port in the project's `Saved/MCP/endpoint.json`, else `http://127.0.0.1:3000/mcp` | A fixed endpoint to forward to, for an editor on another machine. Setting it turns the endpoint file off. |
 | `UNREAL_MCP_PROXY_CACHE` | `unreal-mcp/proxy-<port>.json` in your user cache folder (`%LOCALAPPDATA%` on Windows, `$XDG_CACHE_HOME` or `~/.cache` elsewhere) | Where the tool list and instructions are kept |
 
 ### From a clone
@@ -271,19 +279,20 @@ Use `-i` without `-t`: a TTY corrupts the JSON-RPC stream.
 - ✅ The client lists one tool from this server, `unreal`, even while the editor is closed.
 - ✅ The first call connects to the editor. If the editor isn't running, calls answer `NOT_CONNECTED` and name the address they tried, for example `http://127.0.0.1:3000/mcp`.
 - 🔎 The client's server log shows `connected to <address>` when the server reaches the editor, and `lost <address>` when the editor goes away.
+- 🩺 `npx unreal-engine-mcp-server doctor`, with `UE_PROJECT_PATH` set, checks Node.js, the token (its value is never shown), where the editor listens, whether it answers, and whether both sides run the same version.
 
 ## Several editors, several clients
 
 | Setup | How |
 | --- | --- |
-| **Two editors, native route** | Give each editor its own port. Set `MCP_NATIVE_PORT` in the environment that launches the editor (it overrides **Native MCP Port** without touching the project's config), then point each client entry at its port. |
-| **Two editors, stdio route** | Give each editor its own port as above, then set each client entry's `UNREAL_MCP_URL` to that port and its `UE_PROJECT_PATH` to its project. |
+| **Two projects, stdio route** | Set **Native MCP Port** to `0` in each project: it then gets a port of its own, the same on every start, and writes it to `Saved/MCP/endpoint.json`. Each client entry only needs its own `UE_PROJECT_PATH`. |
+| **Two projects, native route** | The same setting; then put each project's port (from `Saved/MCP/endpoint.json`) in its client entry. Or pick the ports yourself with `MCP_NATIVE_PORT`, below. |
 | **Several clients, one editor** | The native route serves up to 16 sessions at once, for example Claude Code and Cursor side by side. |
 
-Starting a second editor on port `3001` from PowerShell:
+`MCP_NATIVE_PORT`, set in the environment that launches the editor, overrides **Native MCP Port** for that run without touching the project's config. A second editor on port `3002`, from PowerShell:
 
 ```powershell
-$env:MCP_NATIVE_PORT = "3001"; & "C:\Program Files\Epic Games\UE_5.7\Engine\Binaries\Win64\UnrealEditor.exe" "C:\Path\To\OtherGame\OtherGame.uproject"
+$env:MCP_NATIVE_PORT = "3002"; & "C:\Program Files\Epic Games\UE_5.7\Engine\Binaries\Win64\UnrealEditor.exe" "C:\Path\To\OtherGame\OtherGame.uproject"
 ```
 
 ## Tell the assistant about your project
@@ -296,12 +305,12 @@ The stdio server passes them on too, from the last time it reached the editor. Y
 
 ## Remote machines
 
-Both routes listen on loopback only. Reaching the editor from another machine takes deliberate settings on both sides: see [🔐 Security › LAN access](Security#lan-access).
+The plugin listens on your own machine only. From another computer, come in through an SSH tunnel or a TLS proxy: [🔐 Security › Other machines](Security#other-machines). ChatGPT, claude.ai and other cloud apps use [☁️ Remote Access](Remote-Access).
 
 ---
 
 <div align="center">
 
-[← 📦 Installation](Installation) &nbsp;·&nbsp; [🏠 Home](Home) &nbsp;·&nbsp; [🧭 Using the Gateway →](Using-the-Gateway)
+[← 📦 Installation](Installation) &nbsp;·&nbsp; [🏠 Home](Home) &nbsp;·&nbsp; [☁️ Remote Access →](Remote-Access)
 
 </div>

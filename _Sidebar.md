@@ -3,7 +3,8 @@
 **Get started**<br>
 🚀 [Quick Start](Quick-Start)<br>
 📦 [Installation](Installation)<br>
-🔌 [Connecting Clients](Connecting-Clients)
+🔌 [Connecting Clients](Connecting-Clients)<br>
+☁️ [Remote Access](Remote-Access)
 
 **Use it**<br>
 🧭 [Using the Gateway](Using-the-Gateway)<br>

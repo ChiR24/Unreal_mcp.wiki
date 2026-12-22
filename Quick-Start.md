@@ -6,9 +6,9 @@ From an empty project to an AI assistant working in your editor, in about ten mi
 
 | | You need |
 | :---: | --- |
-| 🎮 | **Unreal Engine 5.0 – 5.8** on Windows, macOS or Linux |
+| 🎮 | **Unreal Engine 5.0 – 5.9** on Windows, macOS or Linux |
 | 🧱 | **Any project** with the Fab build, Blueprint-only included. Building from source needs **a project with C++ code**, meaning it has a `Source/` folder; a Blueprint-only one can add any class through **Tools › New C++ Class**, or use [prebuilt binaries](Installation#option-c-prebuilt-binaries). |
-| 🤖 | **An MCP client**: Claude Code, Claude Desktop, Cursor, VS Code, … |
+| 🤖 | **An MCP client**: Claude Code, Claude Desktop, Cursor, VS Code, … (ChatGPT and claude.ai: [☁️ Remote Access](Remote-Access)) |
 | 🟩 | **Node.js 20.19 or later**, only if you take Route B in step 3 |
 
 ## ① Add the plugin
@@ -18,16 +18,19 @@ From an empty project to an AI assistant working in your editor, in about ten mi
 **📦 From a release.**
 
 1. On the [Releases page](https://github.com/ChiR24/Unreal_mcp/releases), take the release marked **Latest** and download the plugin zip, `EngineWire-plugin-<version>.zip`.
-2. The zip contains `plugins/EngineWire/`. Copy that `EngineWire` folder into your project's `Plugins` folder:
+2. The zip contains a `plugins/` folder with `EngineWire` and its 16 bridge plugins. Copy them into your project's `Plugins` folder:
 
 ```text
 MyGame/
 ├── MyGame.uproject
 └── Plugins/
-    └── EngineWire/
-        ├── EngineWire.uplugin
-        └── Source/
+    ├── EngineWire/
+    ├── EngineWireDMX/
+    ├── EngineWireGroom/
+    └── …
 ```
+
+   The bridges are off until you need one ([what each is for](Installation#bridge-plugins)); `EngineWire` alone is enough to start.
 
 > [!NOTE]
 > The plugin was called **MCP Automation Bridge** until 0.6.0-beta-f renamed it EngineWire. Releases up to [v0.6.0-beta-e](https://github.com/ChiR24/Unreal_mcp/releases/tag/v0.6.0-beta-e) ship it that way: `McpAutomationBridge-plugin-<version>.zip`, a `McpAutomationBridge` folder, and settings under **Plugins › MCP Automation Bridge**. Every step on this page works the same with the old name.
@@ -36,7 +39,7 @@ MyGame/
 
 Open `MyGame.uproject`. From a release, Unreal asks whether to rebuild the missing modules: choose **Yes**. The plugin is large, so the first build can take several minutes.
 
-**✅ Checkpoint:** the status bar in the editor's bottom-right corner shows **`MCP :3000 (0)`**: the plugin loaded and serves MCP on port 3000, with no client yet. The 0.6.0 Fab build shows **`MCP off`** instead, because it ships with its HTTP server switched off; ③ turns it on.
+**✅ Checkpoint:** the status bar in the editor's bottom-right corner shows **`MCP :3000 (0)`**: the plugin loaded and serves MCP on port 3000, with no client yet. If it reads **`MCP off`**, the server is switched off, which is how the 0.6.0 Fab build came: see step 1 of Route A.
 
 > [!TIP]
 > *"Engine modules cannot be compiled at runtime"* instead of the rebuild prompt? Build the project once in Visual Studio, Rider or Xcode, then open it again. More in [🩺 Troubleshooting](Troubleshooting#the-plugin-does-not-build-or-load).
@@ -78,7 +81,7 @@ Your client launches a small Node.js server.
 
 ### Route A · Native HTTP
 
-1. The native server is on by default, on port `3000`. On the 0.6.0 Fab build, open **Edit › Project Settings › Plugins › EngineWire** and, under **Native MCP**, tick **Enable Native MCP Server**.
+1. The native server is on by default, on port `3000`. Only if the status bar reads **`MCP off`**, open **Edit › Project Settings › Plugins › EngineWire** and, under **Native MCP**, tick **Enable Native MCP Server**.
 
    <img src="assets/screenshots/settings-native-mcp.png" alt="The Native MCP section of the plugin settings, with Enable Native MCP Server ticked and the port set to 3000" width="560">
 
@@ -129,7 +132,13 @@ Add this to your client's MCP configuration. For Claude Desktop the file is `%AP
 }
 ```
 
-`UE_PROJECT_PATH` is your project folder (or its `.uproject` file). The server reads the capability token from it and relays every call to `http://127.0.0.1:3000/mcp`, so the native server must be on (on the 0.6.0 Fab build, tick it as in Route A step 1). Restart the client after editing its config. While the editor is closed every tool call answers `NOT_CONNECTED` (the server still answers `initialize`, `ping` and the tool list itself); the first call after it is back goes through, with no reconnect.
+Or let the package write the entry: `npx unreal-engine-mcp-server init claude --project C:/Path/To/MyGame` shows it for Claude Code's `.mcp.json` (also `cursor`, `vscode`, `gemini` and `codex`), and `--write` saves it, keeping the file's other servers.
+
+`UE_PROJECT_PATH` is your project folder (or its `.uproject` file). The server reads the capability token from it, and the port the editor listens on (`Saved/MCP/endpoint.json`), and relays every call there. Restart the client after editing its config. While the editor is closed every tool call answers `NOT_CONNECTED` (the server still answers `initialize`, `ping` and the tool list itself); the first call after it is back goes through, with no reconnect.
+
+### ChatGPT and claude.ai
+
+They run in the cloud and cannot reach your machine. In the editor, **Tools › Connect AI Apps** makes a one-time link that lets in the app you paste it into: [☁️ Remote Access](Remote-Access).
 
 ## ④ Try it
 
@@ -151,6 +160,7 @@ Behind the scenes, each step is up to three calls to the `unreal` tool: **search
 | Symptom | Go to |
 | --- | --- |
 | The client can't connect, or you get HTTP 401 | [Native HTTP client cannot connect](Troubleshooting#native-http-client-cannot-connect) |
+| Something does not connect and you don't know what | `npx unreal-engine-mcp-server doctor` checks Node.js, the token and the editor's answer |
 | Every call answers `NOT_CONNECTED` | [`NOT_CONNECTED` from the stdio server](Troubleshooting#not_connected-from-the-stdio-server) |
 | The plugin doesn't build | [The plugin does not build or load](Troubleshooting#the-plugin-does-not-build-or-load) |
 
