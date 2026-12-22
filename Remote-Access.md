@@ -4,25 +4,97 @@ ChatGPT and claude.ai run in the cloud, so they cannot reach a server on your ma
 
 Claude Code, Cursor, VS Code and Claude Desktop run on your machine and don't need any of this: [🔌 Connecting Clients](Connecting-Clients).
 
-**On this page** · [Connect an app](#connect-an-app) · [What it can and cannot do](#what-a-cloud-app-can-and-cannot-do) · [If it does not connect](#if-an-app-does-not-connect) · [How it is secured](#how-it-is-secured) · [Settings](#settings)
+**On this page** · [How it works](#how-it-works) · [Connect an app](#connect-an-app) · [What it can and cannot do](#what-a-cloud-app-can-and-cannot-do) · [If it does not connect](#if-an-app-does-not-connect) · [How it is secured](#how-it-is-secured) · [Settings](#settings)
+
+## How it works
+
+```mermaid
+flowchart LR
+    app["☁️ AI app in the cloud<br/>ChatGPT · Codex · Claude"]
+    relay["OpenTunnel<br/>carries bytes it cannot read"]
+    subgraph pc["💻 Your computer"]
+        door["Remote Access Port<br/>is this app signed in?"]
+        editor["Your open project<br/>only what you allowed"]
+        door --> editor
+    end
+    app -- "https" --> relay -- "still encrypted" --> door
+    classDef cloud fill:#30363d,stroke:#8b949e,color:#f0f6fc
+    classDef good fill:#238636,stroke:#3fb950,color:#ffffff
+    class app,relay,door cloud
+    class editor good
+```
+
+You let an app in with a **one-time link**:
+
+1. You tick what the app may do, and the editor makes a link: its public address and a random code. The link stands for exactly what you ticked and works for 10 minutes.
+2. You paste the link into the app as its server address, and the app starts its sign-in with it.
+3. The first app to do so is approved at once, and the link is used up. Anyone who tries it later gets a page that asks for your approval instead.
+4. The app now holds a sign-in of its own and no longer needs the link. It stays signed in for 30 days after its last use, or until you sign it out.
+
+From then on each call the app makes comes through the tunnel to your editor, which checks it against what you allowed and runs it in the open project. So the editor has to be open, and each project has an address and sign-ins of its own.
 
 ## Connect an app
 
-1. In the editor, open **Tools › Connect AI Apps** and switch on **Let AI apps in the cloud use this editor**. Within a few seconds the window shows your editor's address.
-2. Choose what the app may do (look, make changes, delete things) and, if you like, the one folder it may touch. Click **Make a connect link**, then **Copy**.
-3. Paste the link into the app within 10 minutes:
+### 1. In the editor: make a link
 
-   | App | Where the link goes |
+1. Open **Tools › Connect AI Apps**.
+2. Tick what the app may do (look, make changes, delete things) and, if you like, type the one folder it may touch.
+3. Click **Switch on and make a one-time link**. Within a few seconds the link shows: click **Copy**.
+
+<p align="center"><img src="assets/screenshots/remote-link.png" alt="Connect AI apps with a one-time link, a Copy button, the minutes left and a sentence that says what the link allows" width="760"></p>
+
+> [!NOTE]
+> The pictures show the newest build, where the same panel also comes first in **Project Settings › Plugins › EngineWire** (click **MCP** in the status bar). In **0.6.1-beta-c**, switch on **Let AI apps in the cloud use this editor** first, then click **Make a connect link**. Everything after that is the same.
+
+Give the link to nobody else: whoever uses it first is let in. What it allows is fixed when you make it; a box you tick or clear afterwards counts for the next link.
+
+### 2. In the app: paste the link
+
+You have 10 minutes. Whatever the app, it needs the same two things from you: the **server address**, which is the link, and the **sign-in method**, which is OAuth.
+
+#### ChatGPT and Codex
+
+1. On [chatgpt.com/plugins](https://chatgpt.com/plugins), click **Add** (a **+** in some accounts), then **Add custom MCP server**.
+
+<p align="center"><img src="assets/screenshots/remote-chatgpt-add.png" alt="ChatGPT's Plugins page with the Add menu open and Add custom MCP server chosen" width="620"></p>
+
+2. Fill in the form and click **Create as a plugin**:
+
+   | Field | What goes in |
    | --- | --- |
-   | **ChatGPT** (web) | **Plugins**, **+**, **Add custom MCP server**. Paste the link as the **Server URL**, choose **OAuth** as the authentication, confirm, then **Create as a plugin** and install it. |
-   | **claude.ai** | **Customize**, **Connectors**, **Add custom connector**. Paste the link as the server URL, keep the sign-in on, then **Add** and **Connect**. |
+   | **Name** | `EngineWire`, or any name you will know it by |
+   | **Connection** | Keep **Server URL** and paste the link. The **Tunnel** tab is OpenAI's own tunnel, not the one your editor uses |
+   | **Authentication** | **OAuth**; leave the advanced settings as they are |
+   | **I understand and want to continue** | Tick it |
 
-4. The app's sign-in window opens and closes by itself. In a chat, turn on the plugin (ChatGPT) or the connector (claude.ai: **+**, **Connectors**) and ask for editor work.
+<p align="center"><img src="assets/screenshots/remote-chatgpt-form.png" alt="ChatGPT's Add custom MCP server form: name EngineWire, the one-time link as Server URL, OAuth as authentication, the risk box ticked" width="400"></p>
 
-The link approves the first app that uses it, and then works for no one else. The app stays signed in for 30 days after its last use.
+3. The sign-in window opens and closes by itself. Install the plugin that was made, start a **new** conversation, type `@`, pick the plugin and ask for editor work.
+
+An installed plugin can be used in Codex as well ([OpenAI on plugins](https://developers.openai.com/codex/plugins)).
 
 > [!NOTE]
 > Use that form in ChatGPT. A plugin it writes when you ask for one in a chat is files in its own sandbox, and never reaches your editor. Which plans may add a custom MCP server is the app's own rule ([OpenAI's page](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)).
+
+#### Claude
+
+Custom connectors work in claude.ai, Claude Desktop and the mobile app, and all of them connect from the cloud.
+
+1. Open **Customize › Connectors**, click **+ Add**, then **Add custom connector**.
+2. Paste the link as the server URL and click **Continue**. Leave the sign-in method on **OAuth**, with Claude's own OAuth client, then click **Add** and **Connect**. The sign-in window opens and closes by itself.
+3. In a chat, click **+**, **Connectors**, turn it on and ask for editor work.
+
+More on [Anthropic's page](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp). Claude Desktop also has a way in without remote access: the stdio server, in [🔌 Connecting Clients](Connecting-Clients).
+
+#### Any other cloud agent
+
+An app that can add a **remote MCP server** (Streamable HTTP) and sign in with **OAuth** works the same way: paste the link where it asks for the server's address. An agent that takes only an API key can use a [scoped token](Security#scopes-and-scoped-tokens) as its Bearer key, with the plain address, `https://<your address>/mcp`.
+
+### 3. Check that it worked
+
+**Connect AI Apps** lists the app. As a first request, try *"List the actors in the current level."* Each further app needs a link of its own.
+
+<p align="center"><img src="assets/screenshots/remote-connected.png" alt="Connect AI apps after ChatGPT signed in: it is listed with what it may do, when it was last used and a Sign out button" width="760"></p>
 
 **To disconnect an app**, click **Sign out** beside it in the same window: its next request is refused. Switching remote access off shuts the door for every app.
 
@@ -46,6 +118,8 @@ Cloud apps hold at most half of the editor's 16 sessions, so they never lock out
 | --- | --- |
 | A sign-in page instead of a connection | The link was used already, or it is older than its 10 minutes. Make a new one. Or approve the page itself: with your project's capability token, or with **Approve** on the editor notification that shows the same code. |
 | The app says it cannot reach the server | Check that the editor is open and **Tools › Connect AI Apps** shows an address. The Output Log, filtered by `LogMcpRemoteAccess`, has one line for each request from the internet. None at all means the app never reached your editor. |
+| It is connected, but the chat does not use it | ChatGPT: start a new conversation and pick the plugin with `@`. Claude: **+**, **Connectors**, turn it on. |
+| `SCOPE_NOT_GRANTED` or `PATH_NOT_PERMITTED` | The app asked for more than its link allowed. Sign it out and connect it again with a new link that allows more. |
 | `REMOTE_NOT_PERMITTED` | The app asked for something no cloud app may do; see above |
 | `READ_ONLY_TOOL` | The app sent a change to `unreal_look`. The reply holds the same call for `unreal`. |
 
@@ -57,7 +131,7 @@ Cloud apps hold at most half of the editor's 16 sessions, so they never lock out
 - **Links** work once, for 10 minutes, and at most 4 are open at a time.
 - **The log** has a line for each request, with the app's name, the call and the answer, and never a parameter, a token or a search's words.
 
-The tunnel client is part of the plugin and speaks to the free hosted [OpenTunnel](https://opentunnel.xyz) server. To use a tunnel of your own (Cloudflare Tunnel, ngrok, or your own OpenTunnel server), set **Public URL** to its https address and forward it to the **Remote Access Port**. Never point a tunnel at the native MCP port.
+The tunnel client is part of the plugin and speaks to the free hosted [OpenTunnel](https://opentunnel.xyz) server. To use a tunnel of your own (Cloudflare Tunnel, ngrok, or your own OpenTunnel server), set **Public URL** to its https address and forward it to the **Remote Access Port**. Never point a tunnel at the native MCP port. Your address stays the same when the editor restarts; for a new one, delete `Saved/MCP/tunnel` while the editor is closed, and connected apps sign in again.
 
 ## Settings
 
