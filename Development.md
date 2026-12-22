@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/headers/Development.svg" alt="Contribute · Development: records in, everything generated" width="100%"></p>
 
-For contributors: how the code is organized, how to build and test it, and how a capability is added. The repository's `AGENTS.md` files hold the detailed rules for each area; this page is the map. It follows the `dev` branch, where contributions land; the rest of the wiki describes the latest release.
+For contributors: how the code is organized, how to build and test it, and how a capability is added. The repository's `AGENTS.md` files hold the detailed rules for each area; this page is the map. It follows the `dev` branch, where contributions land; the rest of the wiki describes 0.6.1, which is in beta.
 
 **On this page** · [How a call flows](#how-a-call-flows) · [Layout](#repository-layout) · [Build and run](#build-and-run) · [Tests](#tests-and-checks) · [Adding a capability](#adding-or-changing-a-capability) · [Rules](#rules-the-checks-enforce) · [Contributing](#contributing)
 

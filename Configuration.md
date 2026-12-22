@@ -152,7 +152,7 @@ Set these in the client's `env` block. None is required, but without `UE_PROJECT
 | --- | --- | --- |
 | `UE_PROJECT_PATH` | unset | Project folder or `.uproject` file. Used to read `Saved/MCP/capability-token` and `Saved/MCP/endpoint.json`, on every request. |
 | `MCP_AUTOMATION_CAPABILITY_TOKEN` | read from the token file | Token to send. Takes precedence over the file. |
-| `UNREAL_MCP_URL` | the port in `Saved/MCP/endpoint.json`, else `http://127.0.0.1:3000/mcp` | A fixed `/mcp` endpoint, for an editor on another machine. Setting it turns the endpoint file off. |
+| `UNREAL_MCP_URL` | from 0.6.1-beta-c the port in `Saved/MCP/endpoint.json`, else `http://127.0.0.1:3000/mcp` | A fixed `/mcp` endpoint, for an editor on another machine. Setting it turns the endpoint file off. |
 | `UNREAL_MCP_ALLOW_REMOTE_TOKEN` | unset | `1` sends the token to an endpoint on another machine, over plain HTTP. Without it the server sends it only to this machine. |
 | `UNREAL_MCP_PROXY_CACHE` | `unreal-mcp/proxy-<port>.json` in your user cache folder | Where the editor's last tool list and instructions are kept. See [🔌 Connecting Clients](Connecting-Clients#keep-the-session-across-editor-restarts). |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` (`LOGLEVEL` also works). Logs go to stderr. |

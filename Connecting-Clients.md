@@ -161,14 +161,14 @@ The package is `unreal-engine-mcp-server` on npm: a small stdio proxy in front o
 **Let it write the config for you.** Run this where the config file belongs (for Claude Code, Cursor and VS Code, your workspace):
 
 ```bash
-npx unreal-engine-mcp-server init claude --project C:/Path/To/MyGame
+npx unreal-engine-mcp-server@beta init claude --project C:/Path/To/MyGame
 ```
 
 It shows the entry for that client and changes nothing; add `--write` to save it. The file's other servers stay as they are. Clients it knows: `claude` (Claude Code's `.mcp.json`), `cursor`, `vscode`, `gemini` and `codex`. On Windows it writes the `cmd /c npx` form those clients need.
 
 Two environment variables matter:
 
-- **`UE_PROJECT_PATH`**: your project folder or its `.uproject` file. The server reads two things from it: the capability token (`Saved/MCP/capability-token`) and the port the editor listens on (`Saved/MCP/endpoint.json`).
+- **`UE_PROJECT_PATH`**: your project folder or its `.uproject` file. The server reads two things from it: the capability token (`Saved/MCP/capability-token`) and, from 0.6.1-beta-c, the port the editor listens on (`Saved/MCP/endpoint.json`).
 - **`LOG_LEVEL`** (optional): `debug`, `info` (default), `warn` or `error`. Logs go to stderr, never stdout.
 
 Everything else is on [⚙️ Configuration](Configuration#environment-variables-stdio-server).
@@ -227,7 +227,7 @@ The server stays up while the editor is down, so the client never has to reconne
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `UNREAL_MCP_URL` | the port in the project's `Saved/MCP/endpoint.json`, else `http://127.0.0.1:3000/mcp` | A fixed endpoint to forward to, for an editor on another machine. Setting it turns the endpoint file off. |
+| `UNREAL_MCP_URL` | from 0.6.1-beta-c the port in the project's `Saved/MCP/endpoint.json`, else `http://127.0.0.1:3000/mcp` | A fixed endpoint to forward to, for an editor on another machine. Setting it turns the endpoint file off. |
 | `UNREAL_MCP_PROXY_CACHE` | `unreal-mcp/proxy-<port>.json` in your user cache folder (`%LOCALAPPDATA%` on Windows, `$XDG_CACHE_HOME` or `~/.cache` elsewhere) | Where the tool list and instructions are kept |
 
 ### From a clone
@@ -279,13 +279,13 @@ Use `-i` without `-t`: a TTY corrupts the JSON-RPC stream.
 - ✅ The client lists one tool from this server, `unreal`, even while the editor is closed.
 - ✅ The first call connects to the editor. If the editor isn't running, calls answer `NOT_CONNECTED` and name the address they tried, for example `http://127.0.0.1:3000/mcp`.
 - 🔎 The client's server log shows `connected to <address>` when the server reaches the editor, and `lost <address>` when the editor goes away.
-- 🩺 `npx unreal-engine-mcp-server doctor`, with `UE_PROJECT_PATH` set, checks Node.js, the token (its value is never shown), where the editor listens, whether it answers, and whether both sides run the same version.
+- 🩺 `npx unreal-engine-mcp-server@beta doctor`, with `UE_PROJECT_PATH` set, checks Node.js, the token (its value is never shown), where the editor listens, whether it answers, and whether both sides run the same version.
 
 ## Several editors, several clients
 
 | Setup | How |
 | --- | --- |
-| **Two projects, stdio route** | Set **Native MCP Port** to `0` in each project: it then gets a port of its own, the same on every start, and writes it to `Saved/MCP/endpoint.json`. Each client entry only needs its own `UE_PROJECT_PATH`. |
+| **Two projects, stdio route** | From 0.6.1-beta-c: set **Native MCP Port** to `0` in each project: it then gets a port of its own, the same on every start, and writes it to `Saved/MCP/endpoint.json`. Each client entry only needs its own `UE_PROJECT_PATH`. |
 | **Two projects, native route** | The same setting; then put each project's port (from `Saved/MCP/endpoint.json`) in its client entry. Or pick the ports yourself with `MCP_NATIVE_PORT`, below. |
 | **Several clients, one editor** | The native route serves up to 16 sessions at once, for example Claude Code and Cursor side by side. |
 

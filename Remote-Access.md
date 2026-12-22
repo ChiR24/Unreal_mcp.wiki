@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/headers/Remote-Access.svg" alt="Get started · Remote Access: ChatGPT and claude.ai in your editor" width="100%"></p>
 
-ChatGPT and claude.ai run in the cloud, so they cannot reach a server on your machine. Remote access gives your editor an address on the internet and a sign-in for each app, so the ones you invite can work in it, and nobody else can. It is **off by default**.
+ChatGPT and claude.ai run in the cloud, so they cannot reach a server on your machine. Remote access gives your editor an address on the internet and a sign-in for each app, so the ones you invite can work in it, and nobody else can. It is **off by default**, and new in 0.6.1-beta-c: the stable 0.6.0 does not have it.
 
 Claude Code, Cursor, VS Code and Claude Desktop run on your machine and don't need any of this: [🔌 Connecting Clients](Connecting-Clients).
 

@@ -226,17 +226,17 @@ ChatGPT, claude.ai and other cloud apps in your editor.
 
 ## 📌 Versions
 
-| | **0.6** (this wiki) | 0.5.30 |
-| --- | --- | --- |
-| Status | Current. 0.6.1 is the latest release, also [on Fab](https://www.fab.com/listings/9407137f-14b3-44a8-af0e-e9c6a9c9f6fc) | Previous stable release |
-| npm | `unreal-engine-mcp-server` (`latest`) | `unreal-engine-mcp-server@0.5.30` |
-| Capabilities | 783 in 0.6.1, 453 in 0.6.0 | |
-| Unreal Engine | 5.0 to 5.9 (0.6.0: 5.0 to 5.8) | 5.0 to 5.8 |
-| What the client sees | One tool, `unreal`, with `search` · `describe` · `execute` · `configure` | 23 separate tools (`manage_asset`, `control_actor`, …) |
-| Editor plugin | **EngineWire** (releases up to 0.6.0-beta-e ship it as `McpAutomationBridge`) | `McpAutomationBridge` |
+| | **0.6.1** (this wiki) | 0.6.0 | 0.5.30 |
+| --- | --- | --- | --- |
+| Status | In beta. The newest build is [0.6.1-beta-c](https://github.com/ChiR24/Unreal_mcp/releases/tag/v0.6.1-beta-c), a pre-release on GitHub | **Stable**: the release GitHub marks Latest | Previous stable release |
+| npm | `unreal-engine-mcp-server@beta` | `unreal-engine-mcp-server` (`latest`) | `unreal-engine-mcp-server@0.5.30` |
+| Capabilities | 783 | 453 | |
+| Unreal Engine | 5.0 to 5.9 | 5.0 to 5.8 | 5.0 to 5.8 |
+| What the client sees | One tool, `unreal`, with `search` · `describe` · `execute` · `configure` | The same | 23 separate tools (`manage_asset`, `control_actor`, …) |
+| Editor plugin | **EngineWire** | **EngineWire** (betas up to 0.6.0-beta-e ship it as `McpAutomationBridge`) | `McpAutomationBridge` |
 
 > [!NOTE]
-> Coming from 0.5.x? A direct call to an old tool name is no longer run: it answers `DIRECT_TOOL_CALL_REMOVED` with a `nextCall` that runs it through the `unreal` tool. Already on a 0.6 beta? The plugin was renamed from MCP Automation Bridge to EngineWire. [⬆️ Upgrading](Upgrading) walks through both.
+> On 0.6.0? [⬆️ Upgrading](Upgrading#from-060-to-061) lists what 0.6.1 changes. Coming from 0.5.x? A direct call to an old tool name is no longer run: it answers `DIRECT_TOOL_CALL_REMOVED` with a `nextCall` that runs it through the `unreal` tool. Already on a 0.6 beta? The plugin was renamed from MCP Automation Bridge to EngineWire. [⬆️ Upgrading](Upgrading) walks through both.
 
 ## 🤝 Community
 

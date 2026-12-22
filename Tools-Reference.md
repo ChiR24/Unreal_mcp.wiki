@@ -2,7 +2,7 @@
 
 What the server can do, and how it's organized. You never need this page to use it, because `search` finds capabilities from plain words. It's here to show what exists and where.
 
-The catalog holds **783 capabilities** (in 0.6.1; 0.6.0 had 453), organized four ways:
+The catalog holds **783 capabilities** (in 0.6.1-beta-c; the stable 0.6.0 has 453), organized four ways:
 
 | | Layer | Example | Used for |
 | :---: | --- | --- | --- |
@@ -12,7 +12,7 @@ The catalog holds **783 capabilities** (in 0.6.1; 0.6.0 had 453), organized four
 | 🔹 | **Capabilities**: 783 | `control_actor.spawn`, `texture.create_texture` | What you search for, describe and execute |
 
 > [!TIP]
-> The full list, with each capability's effect, required scope and consent, is the generated **[Action Reference](https://github.com/ChiR24/Unreal_mcp/blob/main/docs/action-reference.generated.md)** of the latest release. It is rebuilt from the same records the gateway validates against, so it matches its release exactly; [`dev`'s copy](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/action-reference.generated.md) lists what the next release adds.
+> The full list, with each capability's effect, required scope and consent, is the generated **[Action Reference](https://github.com/ChiR24/Unreal_mcp/blob/v0.6.1-beta-c/docs/action-reference.generated.md)** of 0.6.1-beta-c. It is rebuilt from the same records the gateway validates against, so it matches its version exactly. There is one for [the stable 0.6.0](https://github.com/ChiR24/Unreal_mcp/blob/v0.6.0/docs/action-reference.generated.md) and one for [`dev`](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/action-reference.generated.md).
 
 ```mermaid
 mindmap

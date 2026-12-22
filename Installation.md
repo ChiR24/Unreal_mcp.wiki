@@ -52,7 +52,7 @@ The latest `dev` code, updated with `git pull`. For contributors and early adopt
 
 ### Option A: Fab
 
-[EngineWire on Fab](https://www.fab.com/listings/9407137f-14b3-44a8-af0e-e9c6a9c9f6fc) carries the plugin prebuilt for every engine from 5.0 to 5.9. It leaves out the [bridge plugins](#bridge-plugins); everything else is in it.
+[EngineWire on Fab](https://www.fab.com/listings/9407137f-14b3-44a8-af0e-e9c6a9c9f6fc) carries the plugin prebuilt, for Windows and macOS: 0.6.0 for engines 5.0 to 5.8, and 0.6.1 for 5.0 to 5.9 once the listing shows it. It leaves out the [bridge plugins](#bridge-plugins); everything else is in it.
 
 1. Get EngineWire on Fab, then open the Epic Games Launcher.
 2. In **Unreal Engine › Library › Fab Library**, find **EngineWire** and click **Install to Engine** for your engine version.
@@ -66,8 +66,8 @@ The latest `dev` code, updated with `git pull`. For contributors and early adopt
 
 Each [release](https://github.com/ChiR24/Unreal_mcp/releases) ships `EngineWire-plugin-<version>.zip` (and `.tar.gz`). The archive holds the plugin's source, with no `Binaries/` or `Intermediate/`, and the OR-Tools solver libraries its layout engine loads, for every platform.
 
-1. Open the release marked **Latest** and download the plugin zip. Pre-releases listed above it are betas of the next version; this wiki describes the Latest one.
-2. Inside is a `plugins/` folder with `EngineWire` and its 16 [bridge plugins](#bridge-plugins). Copy those folders to `<YourProject>/Plugins/`.
+1. Open the newest **0.6.1 beta** (marked Pre-release), the one this wiki describes, or the stable **0.6.0** (marked Latest), and download the plugin zip.
+2. Inside is a `plugins/` folder with `EngineWire` and, in the betas, its 16 [bridge plugins](#bridge-plugins). Copy those folders to `<YourProject>/Plugins/`.
 
 `EngineWireRuntime-plugin-<version>.zip` beside it is a separate, opt-in plugin for reading a running Development or Test game and pressing its keys; you don't need it to use the editor ([its README](https://github.com/ChiR24/Unreal_mcp/blob/dev/plugins/EngineWireRuntime/README.md)).
 
@@ -98,7 +98,7 @@ On Windows, if RunUAT trips over long paths, point `MCP_PACKAGE_STAGING_ROOT` at
 git clone https://github.com/ChiR24/Unreal_mcp.git
 ```
 
-The default branch, `dev`, carries the newest code, ahead of the latest release; the repository's README describes it. The layout engine loads the OR-Tools libraries on first use, and a clone does not carry them: fetch them once with `npm run ortools:fetch` (Node.js only, nothing to install). The plugin builds without them, and the layout actions then answer that OR-Tools could not be loaded. Then either **copy** the plugin with the sync script:
+The default branch, `dev`, carries the newest code, ahead of the newest beta; the repository's README describes it. The layout engine loads the OR-Tools libraries on first use, and a clone does not carry them: fetch them once with `npm run ortools:fetch` (Node.js only, nothing to install). The plugin builds without them, and the layout actions then answer that OR-Tools could not be loaded. Then either **copy** the plugin with the sync script:
 
 ```bash
 cd Unreal_mcp

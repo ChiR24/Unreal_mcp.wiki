@@ -166,7 +166,7 @@ No. Any call still going after 27 seconds answers early, so your client's time l
 
 <br>
 
-The generated [Action Reference](https://github.com/ChiR24/Unreal_mcp/blob/main/docs/action-reference.generated.md) lists every capability of the latest release with its effect, scope and consent ([`dev`'s copy](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/action-reference.generated.md) lists what the next release adds). [🧰 Tools Reference](Tools-Reference) gives the overview.
+The generated [Action Reference](https://github.com/ChiR24/Unreal_mcp/blob/v0.6.1-beta-c/docs/action-reference.generated.md) lists every capability of 0.6.1-beta-c with its effect, scope and consent. There is one for [the stable 0.6.0](https://github.com/ChiR24/Unreal_mcp/blob/v0.6.0/docs/action-reference.generated.md) and one for [`dev`](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/action-reference.generated.md), which has what comes next. [🧰 Tools Reference](Tools-Reference) gives the overview.
 
 </details>
 
@@ -206,7 +206,7 @@ Your AI client does send tool results (asset names, property values, screenshots
 
 <br>
 
-Yes. Since 0.6.0 it is the stable release: npm `latest`, the GitHub releases and [Fab](https://www.fab.com/listings/9407137f-14b3-44a8-af0e-e9c6a9c9f6fc), with new capabilities, fixes and the single-tool gateway. [⬆️ Upgrading](Upgrading) lists what changes.
+Yes. 0.6.0 is the stable release: npm `latest`, the GitHub releases and [Fab](https://www.fab.com/listings/9407137f-14b3-44a8-af0e-e9c6a9c9f6fc), with new capabilities, fixes and the single-tool gateway. 0.6.1 is in beta: a pre-release on GitHub, and npm `beta`. [⬆️ Upgrading](Upgrading) lists what changes in each.
 
 </details>
 

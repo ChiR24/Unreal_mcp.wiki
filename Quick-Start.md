@@ -17,8 +17,8 @@ From an empty project to an AI assistant working in your editor, in about ten mi
 
 **📦 From a release.**
 
-1. On the [Releases page](https://github.com/ChiR24/Unreal_mcp/releases), take the release marked **Latest** and download the plugin zip, `EngineWire-plugin-<version>.zip`.
-2. The zip contains a `plugins/` folder with `EngineWire` and its 16 bridge plugins. Copy them into your project's `Plugins` folder:
+1. On the [Releases page](https://github.com/ChiR24/Unreal_mcp/releases), take the newest **0.6.1 beta** (marked Pre-release), the one this wiki describes, or the stable **0.6.0** (marked Latest), and download the plugin zip, `EngineWire-plugin-<version>.zip`.
+2. The zip contains a `plugins/` folder with `EngineWire` and, in the betas, its 16 bridge plugins. Copy them into your project's `Plugins` folder:
 
 ```text
 MyGame/
@@ -132,9 +132,9 @@ Add this to your client's MCP configuration. For Claude Desktop the file is `%AP
 }
 ```
 
-Or let the package write the entry: `npx unreal-engine-mcp-server init claude --project C:/Path/To/MyGame` shows it for Claude Code's `.mcp.json` (also `cursor`, `vscode`, `gemini` and `codex`), and `--write` saves it, keeping the file's other servers.
+Or let the package write the entry (new in the 0.6.1 betas): `npx unreal-engine-mcp-server@beta init claude --project C:/Path/To/MyGame` shows it for Claude Code's `.mcp.json` (also `cursor`, `vscode`, `gemini` and `codex`), and `--write` saves it, keeping the file's other servers.
 
-`UE_PROJECT_PATH` is your project folder (or its `.uproject` file). The server reads the capability token from it, and the port the editor listens on (`Saved/MCP/endpoint.json`), and relays every call there. Restart the client after editing its config. While the editor is closed every tool call answers `NOT_CONNECTED` (the server still answers `initialize`, `ping` and the tool list itself); the first call after it is back goes through, with no reconnect.
+`UE_PROJECT_PATH` is your project folder (or its `.uproject` file). The server reads the capability token from it and, from 0.6.1-beta-c, the port the editor listens on (`Saved/MCP/endpoint.json`), and relays every call there; an older server calls port 3000 unless `UNREAL_MCP_URL` names another. Restart the client after editing its config. While the editor is closed every tool call answers `NOT_CONNECTED` (the server still answers `initialize`, `ping` and the tool list itself); the first call after it is back goes through, with no reconnect.
 
 ### ChatGPT and claude.ai
 
@@ -160,7 +160,7 @@ Behind the scenes, each step is up to three calls to the `unreal` tool: **search
 | Symptom | Go to |
 | --- | --- |
 | The client can't connect, or you get HTTP 401 | [Native HTTP client cannot connect](Troubleshooting#native-http-client-cannot-connect) |
-| Something does not connect and you don't know what | `npx unreal-engine-mcp-server doctor` checks Node.js, the token and the editor's answer |
+| Something does not connect and you don't know what | `npx unreal-engine-mcp-server@beta doctor` checks Node.js, the token and the editor's answer |
 | Every call answers `NOT_CONNECTED` | [`NOT_CONNECTED` from the stdio server](Troubleshooting#not_connected-from-the-stdio-server) |
 | The plugin doesn't build | [The plugin does not build or load](Troubleshooting#the-plugin-does-not-build-or-load) |
 

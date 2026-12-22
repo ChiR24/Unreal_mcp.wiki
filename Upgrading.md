@@ -1,17 +1,18 @@
 <p align="center"><img src="assets/headers/Upgrading.svg" alt="Help · Upgrading: from 0.5.x to one tool" width="100%"></p>
 
-Moving to the current release: from [0.6.0](#from-060-to-061), which is a short list, or from 0.5.x, where your old action names keep working but go through a single tool. On an early 0.6 beta? See [the plugin rename](#from-mcp-automation-bridge-to-enginewire).
+Moving from 0.6.0, the stable release, to [0.6.1](#from-060-to-061), which is in beta: a short list. Or moving from [0.5.x](#from-05x-to-06), where your old action names keep working but go through a single tool. On an early 0.6 beta? See [the plugin rename](#from-mcp-automation-bridge-to-enginewire).
 
 **On this page** · [From 0.6.0 to 0.6.1](#from-060-to-061) · [From 0.5.x to 0.6](#from-05x-to-06) · [The rename](#from-mcp-automation-bridge-to-enginewire) · [Ports and defaults](#ports-and-defaults)
 
 ## From 0.6.0 to 0.6.1
 
-Replace the plugin ([📦 Installation](Installation#updating)) and you're done, unless one of these is yours:
+0.6.1 is in beta. Its newest build is [0.6.1-beta-c](https://github.com/ChiR24/Unreal_mcp/releases/tag/v0.6.1-beta-c), a pre-release on GitHub; 0.6.0 stays the stable release until 0.6.1 is final. Replace the plugin ([📦 Installation](Installation#updating)) and you're done, unless one of these is yours:
 
 | If you… | Then |
 | --- | --- |
 | installed 0.6.0 from Fab | The MCP server now runs from the first start; there is nothing to switch on |
 | reached the editor from another machine | The native server no longer binds a LAN address. Use an SSH tunnel (`ssh -L 3000:127.0.0.1:3000 you@workstation`) and keep the client on `http://127.0.0.1:3000/mcp` ([🔐 Security](Security#other-machines)) |
+| use the stdio route | `unreal-engine-mcp-server` keeps working on port `3000`. `unreal-engine-mcp-server@beta` adds the `init` and `doctor` commands |
 | used the plugin's WebSocket listener | It is off by default: turn on **Always Listen** and restart the editor. A LAN address also needs **Enable TLS** |
 | used DMX, Groom, USD, Mutable, nDisplay, Live Link or another optional engine plugin through EngineWire | Those actions live in [bridge plugins](Installation#bridge-plugins): copy their folders beside `EngineWire`, and run `enable_plugin` on the engine plugin |
 | used Epic's editor toolsets | Turn on **Use Epic's Unreal MCP** ([⚙️ Configuration](Configuration#epics-unreal-mcp)) |

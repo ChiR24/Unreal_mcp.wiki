@@ -18,7 +18,7 @@ Find your symptom, follow the steps. The logs usually name the problem, so the [
 
 | What | Where |
 | --- | --- |
-| **One check for all of it** | `npx unreal-engine-mcp-server doctor`, with `UE_PROJECT_PATH` set: Node.js, the token (its value is never shown), where the editor listens, whether it answers, and whether both sides run the same version |
+| **One check for all of it** | `npx unreal-engine-mcp-server@beta doctor`, with `UE_PROJECT_PATH` set: Node.js, the token (its value is never shown), where the editor listens, whether it answers, and whether both sides run the same version |
 | **Is the plugin loaded?** | The status bar at the bottom-right of the level editor: **`MCP off`** means loaded with native HTTP off; **`MCP :3000 (N)`** means native HTTP is on with *N* sessions open (a client that left without closing its session stays counted for up to an hour). No indicator means the plugin didn't load. |
 | **Plugin log** | **Window › Output Log**, searched for `LogEngineWire` or `LogMcp` (the plugin's log categories start with these, `LogEngineWireSubsystem` among them). The native HTTP server logs as `LogMcpNativeTransport`, one line per call naming the internal tool and action it ran. The same lines are in `<YourProject>/Saved/Logs/<YourProject>.log`. |
 | **stdio server log** | stderr, which your client shows in its MCP server log. Claude Desktop writes it under `%APPDATA%\Claude\logs\` (Windows) or `~/Library/Logs/Claude/` (macOS); in Claude Code, use `claude --debug` or `/mcp`. It shows `connected to <address>` when the server reaches the editor. |
@@ -57,9 +57,9 @@ Then match the HTTP status:
 The stdio server starts without the editor and relays to it on each call, so the tool appears even when nothing is running. Every call then answers `NOT_CONNECTED` and says why: nothing answers at the address it tried, the editor was closed, or it crashed, with the call it was running. Nothing needs reconnecting.
 
 1. **Start the editor** with the plugin, and check that the status bar reads **`MCP :3000`**. **`MCP off`** means the native server is off: tick **Enable Native MCP Server** and restart the editor.
-2. **Check `UE_PROJECT_PATH`.** It must name the project that is open. The server reads the port the editor listens on from that project's `Saved/MCP/endpoint.json`, so a changed port needs nothing more. `UNREAL_MCP_URL` overrides that file: remove one that points at an old port.
+2. **Check `UE_PROJECT_PATH`.** It must name the project that is open. From 0.6.1-beta-c the server reads the port from that project's `Saved/MCP/endpoint.json`, and `UNREAL_MCP_URL` overrides that file: remove one that points at an old port. An older server calls port 3000, so on another port set `UNREAL_MCP_URL`.
 
-**`TOKEN_REFUSED`** instead means the editor is running but did not take the token; the reply says which one was sent. Point `UE_PROJECT_PATH` at the project that is open (the folder or its `.uproject`), or set `MCP_AUTOMATION_CAPABILITY_TOKEN`.
+**`TOKEN_REFUSED`**, or before 0.6.1-beta-c a `NOT_CONNECTED` ending in `initialize answered HTTP 401`, means the editor is running but did not take the token. Point `UE_PROJECT_PATH` at the project that is open (the folder or its `.uproject`), or set `MCP_AUTOMATION_CAPABILITY_TOKEN`.
 
 Once the editor answers, the next call goes through without a reconnect.
 
@@ -72,7 +72,7 @@ If the client shows the `unreal` tool **twice**, it has both routes configured. 
 ### The stdio server doesn't start
 
 - `node --version` must be 20.19 or later.
-- On Windows, some clients can't launch `npx` directly. Use `"command": "cmd"` with `"args": ["/c", "npx", "-y", "unreal-engine-mcp-server"]`, which is what `npx unreal-engine-mcp-server init <client>` writes.
+- On Windows, some clients can't launch `npx` directly. Use `"command": "cmd"` with `"args": ["/c", "npx", "-y", "unreal-engine-mcp-server"]`, which is what `npx unreal-engine-mcp-server@beta init <client>` writes.
 - Run the same command in a terminal to see its error: `npx -y unreal-engine-mcp-server`. Started by hand, it sits waiting for MCP messages on stdin. That's normal; stop it with <kbd>Ctrl</kbd>+<kbd>C</kbd>.
 
 ## The plugin does not build or load
@@ -82,7 +82,7 @@ If the client shows the `unreal` tool **twice**, it has both routes configured. 
 | *"Missing Modules … Engine modules cannot be compiled at runtime. Please build through your IDE."* | Generate project files, build the `Editor` target in Visual Studio, Rider or Xcode, then open the project |
 | No way to compile at all | The project is Blueprint-only. Install the prebuilt plugin from [Fab](Installation#option-a-fab), add a C++ class (**Tools › New C++ Class**), or use [prebuilt binaries](Installation#option-c-prebuilt-binaries). |
 | *"Plugin 'EngineWire' failed to load"* on the first open | Close the editor and open the project again |
-| *"… because module 'EngineWire' could not be loaded"*, on 0.6.0 | 0.6.0 did not load while Movie Render Queue, Takes or MetaSound was switched off. Update to 0.6.1, which switches on the engine plugins it needs, or enable those three in **Edit › Plugins**. |
+| *"… because module 'EngineWire' could not be loaded"*, on 0.6.0 | 0.6.0 did not load while Movie Render Queue, Takes or MetaSound was switched off. Enable those three in **Edit › Plugins**, or take the 0.6.1 beta, which switches on the engine plugins it needs. |
 | Compile errors after an update | Delete `Plugins/EngineWire/Binaries` and `Intermediate`, then rebuild. Make sure the plugin folders were replaced, not merged with the old ones, the bridge plugins included. |
 | UnrealBuildTool refuses the compiler on UE 5.9 | Unreal 5.9 does not accept MSVC 14.51 or the first builds of 14.50 and 14.44. Install 14.50.35723 or 14.44.35211, or a later build of either. |
 | Both `McpAutomationBridge` and `EngineWire` in `Plugins/` | Delete the old `McpAutomationBridge` folder. Two copies would both start listeners on the same ports. See [⬆️ Upgrading](Upgrading#from-mcp-automation-bridge-to-enginewire). |
