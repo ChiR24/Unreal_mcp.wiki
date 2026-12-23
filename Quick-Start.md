@@ -2,6 +2,8 @@
 
 In about ten minutes an AI assistant will be working in your Unreal Editor. Four steps: add the plugin, open the project, connect a client, try it.
 
+On the website, in your language: [日本語](https://enginewire.dev/ja/quick-start) · [中文](https://enginewire.dev/zh/quick-start) · [한국어](https://enginewire.dev/ko/quick-start) · [Español](https://enginewire.dev/es/quick-start) · [Português](https://enginewire.dev/pt/quick-start) · [Français](https://enginewire.dev/fr/quick-start) · [Deutsch](https://enginewire.dev/de/quick-start) · [Русский](https://enginewire.dev/ru/quick-start) · [Italiano](https://enginewire.dev/it/quick-start) · [हिन्दी](https://enginewire.dev/hi/quick-start)
+
 ## Before you start
 
 | You need | Details |
@@ -156,6 +158,8 @@ With the editor open, say to your assistant:
 - *"List the actors in the current level."*<br>It looks. Nothing changes.
 - *"Spawn a point light 300 units above the origin."*<br>It writes: a new actor appears in the level.
 - *"Take a screenshot of the viewport."*<br>The picture comes back, so the model can check its own work.
+
+There are [more to copy](https://enginewire.dev/unreal-mcp-prompts), and a [tutorial](https://enginewire.dev/unreal-mcp-tutorial) that builds a small game with you. At the end you play it.
 
 Behind each of these are up to three calls to the `unreal` tool: **search** finds the capability, **describe** reads its exact parameters (skipped when a clear first hit already carries its `signature`), and **execute** runs it. [Using the Gateway](Using-the-Gateway) shows them.
 

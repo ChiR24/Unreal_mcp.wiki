@@ -53,6 +53,8 @@ Every name is a door.
 </tr>
 </table>
 
+How one goes about it, and which mistakes to expect: [Make a game with AI in Unreal](https://enginewire.dev/make-a-game-with-ai).
+
 ## Say it like this
 
 You ask for something. The assistant finds the capability that does it, out of 783, and calls it. Under each line are some of the calls it makes.

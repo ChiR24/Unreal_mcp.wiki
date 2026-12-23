@@ -8,7 +8,7 @@ You will be on the version this wiki describes, with your settings and your toke
 
 ## From 0.6.0 to 0.6.1
 
-0.6.1 is in beta. Its newest build is [0.6.1-beta-c](https://github.com/ChiR24/Unreal_mcp/releases/tag/v0.6.1-beta-c), a pre-release on GitHub; 0.6.0 stays the stable release until 0.6.1 is final. Replace the plugin ([Installation](Installation#updating)) and you're done, unless one of these is yours:
+0.6.1 is in beta. Its newest build is [0.6.1-beta-c](https://github.com/ChiR24/Unreal_mcp/releases/tag/v0.6.1-beta-c), a pre-release on GitHub; 0.6.0 stays the stable release until 0.6.1 is final. [What's new](https://enginewire.dev/whats-new) says what the beta brings, and whether to wait. Replace the plugin ([Installation](Installation#updating)) and you're done, unless one of these is yours:
 
 | If you… | Then |
 | --- | --- |

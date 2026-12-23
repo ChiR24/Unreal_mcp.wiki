@@ -56,7 +56,7 @@ Listing over 750 capabilities, each with a full schema, would use up much of a m
 
 <br>
 
-On Fab the Personal license is free; studios above Fab's revenue limit take its Professional license. Otherwise you pay only for whatever your AI client or model costs.
+On Fab the Personal license is free; studios above Fab's revenue limit take its Professional license. Otherwise you pay only for whatever your AI client or model costs. [Where the tokens go](https://enginewire.dev/unreal-mcp-tokens) shows how to keep that low.
 
 </details>
 
