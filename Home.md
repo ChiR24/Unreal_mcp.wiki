@@ -1,257 +1,108 @@
-<p align="center">
-  <img src="https://github.com/ChiR24/Unreal_mcp/wiki/assets/banner.svg" alt="EngineWire: let any AI assistant work inside the Unreal Editor" width="100%">
-</p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" type="video/mp4" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/pages/home-night.webp"><source type="video/mp4" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/pages/home-day.webp"><source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: no-preference)" type="image/avif" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/moves/home-night.avif"><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/pages/home-night.avif"><source media="(prefers-reduced-motion: no-preference)" type="image/avif" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/moves/home-day.avif"><source type="image/avif" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/pages/home-day.avif"><img src="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/pages/home-day.webp" alt="COME IN. Big letters stand on the page like buildings, each with a world on its roof: a sea, a meadow, mountains, a forest, lava, a city. The full stop is an open trapdoor with a stair. A red wire runs up to its rim, small people wait around it, and two are on their way down." width="100%"></picture></p>
 
-<p align="center">
-  <a href="https://github.com/ChiR24/Unreal_mcp/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/ChiR24/Unreal_mcp?label=release&color=3dff7a&labelColor=161a16"></a>
-  <a href="https://www.npmjs.com/package/unreal-engine-mcp-server"><img alt="npm version" src="https://img.shields.io/npm/v/unreal-engine-mcp-server?label=npm&color=7dff4f&labelColor=161a16"></a>
-  <img alt="Unreal Engine 5.0 to 5.9" src="https://img.shields.io/badge/Unreal%20Engine-5.0%20%E2%80%93%205.9-9dff2e?labelColor=161a16">
-  <a href="https://github.com/ChiR24/Unreal_mcp/blob/dev/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-d6ff3a?labelColor=161a16"></a>
-  <a href="https://github.com/ChiR24/Unreal_mcp"><img alt="GitHub stars" src="https://img.shields.io/github/stars/ChiR24/Unreal_mcp?style=flat&color=f3ffc2&labelColor=161a16"></a>
-</p>
+**EngineWire lets an AI work inside your Unreal Editor.** Connect Claude, ChatGPT, Cursor, VS Code or any other [MCP](https://modelcontextprotocol.io) client, say what you want in plain words, and it is built in the project you have open: levels, Blueprints, materials, animation, effects, sound. It is a free, open-source plugin for Unreal Engine 5.0 to 5.9.
 
-<p align="center">
-  <b>EngineWire</b> connects <b>Claude</b>, <b>ChatGPT</b>, <b>Cursor</b>, <b>VS Code</b> or any other <a href="https://modelcontextprotocol.io">MCP</a> client to a running Unreal Editor,<br>
-  and lets it build levels, Blueprints, UI, materials, effects and more.
-</p>
+<p align="center"><a href="Quick-Start"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/keys/start-night.svg"><img src="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/keys/start-day.svg" alt="Get started" height="60"></picture></a> <a href="https://www.fab.com/listings/9407137f-14b3-44a8-af0e-e9c6a9c9f6fc"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/keys/fab-night.svg"><img src="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/keys/fab-day.svg" alt="Get it on Fab" height="60"></picture></a> <a href="https://enginewire.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/keys/site-night.svg"><img src="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/keys/site-day.svg" alt="See the website" height="60"></picture></a></p>
 
-<p align="center">
-  <a href="https://www.fab.com/listings/9407137f-14b3-44a8-af0e-e9c6a9c9f6fc"><b>🛒 Get it on Fab</b></a> &nbsp;·&nbsp;
-  <a href="Quick-Start"><b>🚀 Quick Start</b></a> &nbsp;·&nbsp;
-  <a href="Installation"><b>📦 Install</b></a> &nbsp;·&nbsp;
-  <a href="Connecting-Clients"><b>🔌 Connect a client</b></a> &nbsp;·&nbsp;
-  <a href="Troubleshooting"><b>🩺 Troubleshooting</b></a> &nbsp;·&nbsp;
-  <a href="https://enginewire.dev"><b>🌐 Website</b></a>
-</p>
+## Where to?
 
-## 🖥️ See it in action
+Every name is a door.
 
-<p align="center">
-  <a href="https://github.com/ChiR24/Unreal_mcp/wiki/assets/screenshots/editor.webp"><img src="https://github.com/ChiR24/Unreal_mcp/wiki/assets/screenshots/editor.webp" alt="Unreal Editor 5.8 showing a platformer level built with the MCP; the status bar reads MCP :3000 (1)" width="100%"></a>
-</p>
+<p><a href="Quick-Start"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/town/Quick-Start-night.avif"><img src="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/town/Quick-Start-day.avif" alt="Quick Start" width="100%" align="top"></picture></a><a href="Installation"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/town/Installation-night.avif"><img src="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/town/Installation-day.avif" alt="Installation" width="50%" align="top"></picture></a><a href="Connecting-Clients"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/town/Connecting-Clients-night.avif"><img src="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/town/Connecting-Clients-day.avif" alt="Connecting Clients" width="50%" align="top"></picture></a><a href="Remote-Access"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/town/Remote-Access-night.avif"><img src="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/town/Remote-Access-day.avif" alt="Remote Access" width="50%" align="top"></picture></a><a href="Using-the-Gateway"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/town/Using-the-Gateway-night.avif"><img src="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/town/Using-the-Gateway-day.avif" alt="Using the Gateway" width="50%" align="top"></picture></a><a href="Tools-Reference"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/town/Tools-Reference-night.avif"><img src="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/town/Tools-Reference-day.avif" alt="Tools Reference" width="50%" align="top"></picture></a><a href="Resources-and-Prompts"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/town/Resources-and-Prompts-night.avif"><img src="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/town/Resources-and-Prompts-day.avif" alt="Resources and Prompts" width="50%" align="top"></picture></a><a href="Configuration"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/town/Configuration-night.avif"><img src="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/town/Configuration-day.avif" alt="Configuration" width="50%" align="top"></picture></a><a href="Security"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/town/Security-night.avif"><img src="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/town/Security-day.avif" alt="Security" width="50%" align="top"></picture></a><a href="Troubleshooting"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/town/Troubleshooting-night.avif"><img src="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/town/Troubleshooting-day.avif" alt="Troubleshooting" width="50%" align="top"></picture></a><a href="FAQ"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/town/FAQ-night.avif"><img src="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/town/FAQ-day.avif" alt="FAQ" width="50%" align="top"></picture></a><a href="Upgrading"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/town/Upgrading-night.avif"><img src="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/town/Upgrading-day.avif" alt="Upgrading" width="50%" align="top"></picture></a><a href="Development"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/town/Development-night.avif"><img src="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/town/Development-day.avif" alt="Development" width="50%" align="top"></picture></a></p>
 
-<p align="center"><sub>A platformer level built with the MCP, open in Unreal Editor 5.8. Bottom right: the plugin's status, <code>MCP :3000 (1)</code>, meaning the native server is running on port 3000 with one client connected. Click to enlarge.</sub></p>
+<details>
+<summary>The same as a list</summary>
 
-## ✨ What it can do
+| You want to | Go to |
+| --- | --- |
+| See it work, in about ten minutes | [Quick Start](Quick-Start) |
+| Install it, update it or take it out again | [Installation](Installation) |
+| Plug in Claude Code, Cursor, VS Code or Claude Desktop | [Connecting Clients](Connecting-Clients) |
+| Let ChatGPT or claude.ai in | [Remote Access](Remote-Access) |
+| Know what the assistant does while it works | [Using the Gateway](Using-the-Gateway) |
+| See everything it can do | [Tools Reference](Tools-Reference) |
+| Use its ready-made prompts and resources | [Resources and Prompts](Resources-and-Prompts) |
+| Change a setting, a port or a limit | [Configuration](Configuration) |
+| Decide what an AI may touch | [Security](Security) |
+| Fix something that does not work | [Troubleshooting](Troubleshooting) |
+| Get a short answer | [FAQ](FAQ) |
+| Move up from an older version | [Upgrading](Upgrading) |
+| Build it yourself, or add to it | [Development](Development) |
+
+</details>
+
+> [!TIP]
+> Something does not connect? One command checks Node.js, the token and the editor, and says which of them it is: [run the doctor](Troubleshooting).
+
+## Made with it
+
+<p><a href="https://enginewire.dev/slow-time"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/made/slow-time-night.avif"><img src="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/made/slow-time-day.avif" alt="WATCH IT. A crowd before an open-air screen that shows Slow Time: a man bends backwards on a rooftop under a bullet. Left of a red wire the scene is folded from paper, right of it is the finished film." width="56.25%" align="top"></picture></a><a href="https://chir24.itch.io/nario-rider"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/made/nario-rider-night.avif"><img src="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/made/nario-rider-day.avif" alt="PLAY IT. A crowd before a second screen that shows the game NARIO RIDER: a rider on an orange robot in a green cartoon field with coins." width="43.75%" align="top"></picture></a></p>
 
 <table>
 <tr>
-<td width="33%" valign="top">
+<td width="56%" valign="top">
 
-**🏗️ Levels and actors**<br>
-Spawn one actor or hundreds in a single call, place and attach them, find the ones sunk into the floor, and load, stream and save levels.
-
-</td>
-<td width="33%" valign="top">
-
-**🧩 Blueprints and UI**<br>
-Create Blueprints, variables and components, build whole event graphs in one batch, and lay out UMG widgets, with a preview image to check them.
+**[Slow Time](https://enginewire.dev/slow-time)** is a 52-second short, rendered in Unreal Engine 5.8. An AI agent built it shot by shot through EngineWire: the city, the cast, the animation, twelve cameras and the render. A person directed it in plain words.
 
 </td>
-<td width="33%" valign="top">
+<td width="44%" valign="top">
 
-**🎨 Materials and worlds**<br>
-Material graphs and instances, procedural textures, lighting moods, terrain and foliage, buildings and rooms, Niagara effects and PCG graphs.
-
-</td>
-</tr>
-<tr>
-<td width="33%" valign="top">
-
-**🕹️ Gameplay**<br>
-Characters, rigs and animation, Gameplay Ability System, AI (Behavior Trees, State Trees, EQS, crowds and squads), inventory, networking and Enhanced Input.
-
-</td>
-<td width="33%" valign="top">
-
-**🎬 Cinematics and audio**<br>
-Level Sequences, cameras, Movie Render Queue and Take Recorder; Sound Cues, MetaSounds, room acoustics and adaptive music.
-
-</td>
-<td width="33%" valign="top">
-
-**🧪 Play and verify**<br>
-Run Play-In-Editor with synthetic input, take screenshots and video the model can see, read logs, profile, and package builds.
-
-</td>
-</tr>
-<tr>
-<td width="33%" valign="top">
-
-**✅ Build it, then prove it**<br>
-Say what should be true after a call, and the reply says whether it is. Levels proved reachable, dungeons solved so they can be played, and an audit beside most of what it builds.
-
-</td>
-<td width="33%" valign="top">
-
-**🧮 Engines inside**<br>
-A Datalog engine, an answer set solver, OR-Tools CP-SAT and a spatial core run inside the plugin, so layouts and budgets are solved rather than guessed.
-
-</td>
-<td width="33%" valign="top">
-
-**🤝 Agents and evidence**<br>
-Several agents in one editor with leases and rollback, long calls as tasks, and a tamper-evident record of what was run.
+**[NARIO RIDER](https://chir24.itch.io/nario-rider)** is a parody platformer, free for Windows. An AI working inside Unreal through EngineWire made its logic, levels, materials, the two heroes' models and the story, as a person directed it in words. The music, many sounds and many props come from asset packs on Fab.
 
 </td>
 </tr>
 </table>
 
-Over 750 capabilities in all. The assistant finds them by searching in plain words, so nobody has to learn their names.
+## Say it like this
 
-## 🧭 How it works
+You ask for something. The assistant finds the capability that does it, out of 783, and calls it. Under each line are some of the calls it makes.
 
-```mermaid
-flowchart TB
-    client["AI client<br/>Claude Code · Cursor · VS Code · …"]
-    cloud["Cloud AI app<br/>ChatGPT · claude.ai"]
-    node["unreal-engine-mcp-server<br/>Node.js, optional"]
-    subgraph ue["Unreal Editor"]
-        plugin["EngineWire<br/>editor plugin"]
-        apis["Editor APIs<br/>game thread"]
-        plugin --> apis
-    end
-    client -- "Route A · HTTP :3000/mcp" --> plugin
-    client -- "Route B · stdio" --> node
-    node -- "HTTP :3000/mcp" --> plugin
-    cloud -. "Remote access · HTTPS, off by default" .-> plugin
-    classDef ext fill:#30363d,stroke:#8b949e,color:#f0f6fc
-    classDef ours fill:#1f6feb,stroke:#58a6ff,color:#ffffff
-    classDef engine fill:#238636,stroke:#3fb950,color:#ffffff
-    class client,cloud ext
-    class node,plugin ours
-    class apis engine
-    style ue fill:#8b949e1f,stroke:#8b949e
-```
+| Ask for | What happens |
+| --- | --- |
+| **A place** | Hills and valleys rise to the heights you name, water takes its bed, a block fills with buildings from your own kit, and the light is set to the hour.<br>`compile_terrain` `create_water_body` `compile_city_block` `compile_lighting_mood` |
+| **Things in it** | One actor or hundreds in a single call, put where you say in words: the lamp on the table, the shelf against the wall.<br>`spawn` `arrange_by_relations` `audit_placement` |
+| **Something to play** | Blueprints with variables, components and whole event graphs, input that drives them, and widgets shown to the assistant as a picture.<br>`edit_graph` `configure_input` `preview_widget` |
+| **Someone to play against** | Behavior Trees, State Trees, senses, crowds, and squads that take cover.<br>`create_behavior_tree` `compile_squad_tactics` `plan_crowd_schedule` |
+| **Something that moves** | Characters, rigs and animation; a ragdoll made from the mesh itself; a car tuned to take a corner as you asked.<br>`compile_ragdoll` `compile_vehicle` |
+| **A shot** | Level Sequences, cameras that keep their subject in frame, and Movie Render Queue.<br>`frame_shot` `create_render_job` |
+| **A sound** | MetaSounds, music that follows the game, rooms that sound like rooms.<br>`edit_metasound` `compile_adaptive_music` `compile_acoustics` |
+| **Proof** | It presses Play, sends real input, takes a screenshot the model can see, and says whether what you asked for is true.<br>`play` `simulate_input` `screenshot` `prove_reachable` |
 
-- **One plugin does the work.** The editor-only C++ plugin, *EngineWire*, answers `search` and `describe` itself and runs every editor action on the editor's game thread.
-- **Two ways in.** Clients reach it either over HTTP served by the plugin itself (no Node.js), or over stdio through the small Node.js server, which relays to that same HTTP endpoint and keeps the session across editor restarts. Both expose the same single tool, `unreal`.
-- **A third for the cloud.** ChatGPT and claude.ai cannot reach your machine. [Remote access](Remote-Access) lets in the ones you invite, each with its own sign-in and limits.
-- **Safe by default.** Everything listens on `127.0.0.1` and needs your project's capability token. Destructive capabilities need a consent grant in every call. See [🔐 Security](Security).
+Nobody has to learn these names: the assistant searches for them in plain words. The whole list is in the [Tools Reference](Tools-Reference).
 
-## 🗺️ Find your way
+## How it works
 
-<table>
-<tr>
-<td width="33%" valign="top">
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/pages/wiring-night.avif"><source type="image/avif" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/pages/wiring-day.avif"><img src="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/pages/wiring-day.webp" alt="How the parts connect. Claude Code, Cursor and VS Code run by HTTP straight into the plugin, EngineWire. Claude Desktop goes by stdio through a small Node.js relay to the same plugin. A cloud with ChatGPT and claude.ai comes in by HTTPS, through a socket of its own. The plugin is wired to the editor." width="100%"></picture></p>
 
-**[🚀 Quick Start](Quick-Start)**<br>
-From an empty project to a working assistant in about ten minutes.
+- **One plugin does the work.** EngineWire is an editor-only C++ plugin with an MCP server inside. It answers searches itself and runs every change on the editor's own thread.
+- **Two ways in on your machine.** Over HTTP straight into the plugin, with no Node.js. Or over stdio through a small Node.js relay, which keeps the session when the editor restarts. Both show the same single tool, `unreal`. [Connecting Clients](Connecting-Clients) helps you pick.
+- **A third for the cloud.** ChatGPT and claude.ai cannot reach your machine. [Remote Access](Remote-Access) lets in the ones you invite, each with its own sign-in and limits, and is off until you switch it on.
+- **It asks first.** Everything listens on `127.0.0.1` and needs your project's token. What deletes needs a consent grant in every call. [Security](Security) has the whole model.
 
-</td>
-<td width="33%" valign="top">
-
-**[📦 Installation](Installation)**<br>
-Install from Fab, a release or source; the engine plugins it uses, and first-build problems.
-
-</td>
-<td width="33%" valign="top">
-
-**[🔌 Connecting Clients](Connecting-Clients)**<br>
-Setup for Claude Code, Claude Desktop, Cursor, VS Code, ChatGPT and others.
-
-</td>
-</tr>
-<tr>
-<td width="33%" valign="top">
-
-**[🧭 Using the Gateway](Using-the-Gateway)**<br>
-How the `unreal` tool works: search, describe, execute, with real requests and replies.
-
-</td>
-<td width="33%" valign="top">
-
-**[🧰 Tools Reference](Tools-Reference)**<br>
-Everything it can do, grouped into 23 internal tools and capability families.
-
-</td>
-<td width="33%" valign="top">
-
-**[📚 Resources and Prompts](Resources-and-Prompts)**<br>
-MCP resources, prompt templates, completions, progress and protocol versions.
-
-</td>
-</tr>
-<tr>
-<td width="33%" valign="top">
-
-**[⚙️ Configuration](Configuration)**<br>
-Plugin settings, environment variables and timeouts.
-
-</td>
-<td width="33%" valign="top">
-
-**[🔐 Security](Security)**<br>
-Capability tokens, other machines and cloud apps, scopes, consent, and what gets blocked.
-
-</td>
-<td width="33%" valign="top">
-
-**[🩺 Troubleshooting](Troubleshooting)**<br>
-Fixes, sorted by symptom.
-
-</td>
-</tr>
-<tr>
-<td width="33%" valign="top">
-
-**[💬 FAQ](FAQ)**<br>
-Short answers to common questions.
-
-</td>
-<td width="33%" valign="top">
-
-**[⬆️ Upgrading](Upgrading)**<br>
-Moving from 0.5.x to the single-tool gateway, and from MCP Automation Bridge to EngineWire.
-
-</td>
-<td width="33%" valign="top">
-
-**[🛠️ Development](Development)**<br>
-Build from source, run the tests, add a capability.
-
-</td>
-</tr>
-<tr>
-<td width="33%" valign="top">
-
-**[☁️ Remote Access](Remote-Access)**<br>
-ChatGPT, claude.ai and other cloud apps in your editor.
-
-</td>
-<td width="33%" valign="top"></td>
-<td width="33%" valign="top"></td>
-</tr>
-</table>
-
-## 📌 Versions
+## Versions
 
 | | **0.6.1** (this wiki) | 0.6.0 | 0.5.30 |
 | --- | --- | --- | --- |
 | Status | In beta. The newest build is [0.6.1-beta-c](https://github.com/ChiR24/Unreal_mcp/releases/tag/v0.6.1-beta-c), a pre-release on GitHub | **Stable**: the release GitHub marks Latest | Previous stable release |
 | npm | `unreal-engine-mcp-server@beta` | `unreal-engine-mcp-server` (`latest`) | `unreal-engine-mcp-server@0.5.30` |
-| Capabilities | 783 | 453 | |
+| Capabilities | 783 | 453 | — |
 | Unreal Engine | 5.0 to 5.9 | 5.0 to 5.8 | 5.0 to 5.8 |
 | What the client sees | One tool, `unreal`, with `search` · `describe` · `execute` · `configure` | The same | 23 separate tools (`manage_asset`, `control_actor`, …) |
 | Editor plugin | **EngineWire** | **EngineWire** (betas up to 0.6.0-beta-e ship it as `McpAutomationBridge`) | `McpAutomationBridge` |
 
-> [!NOTE]
-> On 0.6.0? [⬆️ Upgrading](Upgrading#from-060-to-061) lists what 0.6.1 changes. Coming from 0.5.x? A direct call to an old tool name is no longer run: it answers `DIRECT_TOOL_CALL_REMOVED` with a `nextCall` that runs it through the `unreal` tool. Already on a 0.6 beta? The plugin was renamed from MCP Automation Bridge to EngineWire. [⬆️ Upgrading](Upgrading) walks through both.
+On an older one? [Upgrading](Upgrading) says what changes and what to do, in a short list for [0.6.0](Upgrading#from-060-to-061) and a longer one for [0.5.x](Upgrading#from-05x-to-06).
 
-## 🤝 Community
+## Community
 
 | Looking for | Go to |
 | --- | --- |
-| 💬 Questions and ideas | [Discussions](https://github.com/ChiR24/Unreal_mcp/discussions) |
-| 🐞 Bugs and feature requests | [Issues](https://github.com/ChiR24/Unreal_mcp/issues/new/choose) |
-| 📦 Downloads | [Fab](https://www.fab.com/listings/9407137f-14b3-44a8-af0e-e9c6a9c9f6fc) · [Releases](https://github.com/ChiR24/Unreal_mcp/releases) · [npm](https://www.npmjs.com/package/unreal-engine-mcp-server) · MCP Registry `io.github.ChiR24/unreal-engine-mcp` |
-| 📝 What changed | [Changelog](https://github.com/ChiR24/Unreal_mcp/blob/dev/CHANGELOG.md) |
-| 🗺️ What's next | [Project roadmap](https://github.com/users/ChiR24/projects/3) |
+| Questions and ideas | [Discussions](https://github.com/ChiR24/Unreal_mcp/discussions) |
+| Bugs and feature requests | [Issues](https://github.com/ChiR24/Unreal_mcp/issues/new/choose) |
+| Downloads | [Fab](https://www.fab.com/listings/9407137f-14b3-44a8-af0e-e9c6a9c9f6fc) · [Releases](https://github.com/ChiR24/Unreal_mcp/releases) · [npm](https://www.npmjs.com/package/unreal-engine-mcp-server) · MCP Registry `io.github.ChiR24/unreal-engine-mcp` |
+| What changed | [Changelog](https://github.com/ChiR24/Unreal_mcp/blob/dev/CHANGELOG.md) |
+| What's next | [Project roadmap](https://github.com/users/ChiR24/projects/3) |
+| The licence | [MIT](https://github.com/ChiR24/Unreal_mcp/blob/dev/LICENSE) |
 
----
+<p align="center"><a href="Quick-Start"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/pages/quickstart-night.avif"><source type="image/avif" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/pages/quickstart-day.avif"><img src="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/pages/quickstart-day.webp" alt="Next: Quick Start" width="56%"></picture></a></p>
 
-<div align="center">
-
-[🚀 Quick Start →](Quick-Start)
-
-</div>
+<p align="center"><a href="Quick-Start">Quick Start →</a></p>

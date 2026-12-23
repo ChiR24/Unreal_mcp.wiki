@@ -1,49 +1,20 @@
-<p align="center"><img src="assets/headers/Configuration.svg" alt="Set it up · Configuration: every setting and its default" width="100%"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" type="video/mp4" srcset="assets/pages/configuration-night.webp"><source type="video/mp4" srcset="assets/pages/configuration-day.webp"><source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: no-preference)" type="image/avif" srcset="assets/moves/configuration-night.avif"><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/pages/configuration-night.avif"><source media="(prefers-reduced-motion: no-preference)" type="image/avif" srcset="assets/moves/configuration-day.avif"><source type="image/avif" srcset="assets/pages/configuration-day.avif"><img src="assets/pages/configuration-day.webp" alt="TUNE IT. The full stop is a dial set to port 3000. Below stand five switches as they are at the start: native MCP, token and all tools are on; remote and consent windows are off." width="100%"></picture></p>
 
-Every setting the plugin and the server read, with its default.
+Every setting the plugin and the server read, with its default. Most setups touch a single one: `UE_PROJECT_PATH`, for the stdio route. The HTTP route needs none, and everything else works as it comes.
 
-> [!TIP]
-> Most setups touch a single setting: `UE_PROJECT_PATH` for the stdio route. The HTTP route needs none. Everything else has a working default.
+<p><a href="#plugin-settings"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/configuration-1-night.avif"><img src="assets/streets/configuration-1-day.avif" alt="Plugin settings" width="25%" align="top"></picture></a><a href="#environment-variables-stdio-server"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/configuration-2-night.avif"><img src="assets/streets/configuration-2-day.avif" alt="Server: environment variables" width="25%" align="top"></picture></a><a href="#mcp_native_port"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/configuration-3-night.avif"><img src="assets/streets/configuration-3-day.avif" alt="Port" width="25%" align="top"></picture></a><a href="#timeouts"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/configuration-4-night.avif"><img src="assets/streets/configuration-4-day.avif" alt="Timeouts" width="25%" align="top"></picture></a></p>
 
-<table>
-<tr>
-<td width="33%" valign="top">
-
-**🧩 [Plugin settings](#plugin-settings)**<br>
-In the editor, under **Edit › Project Settings › Plugins › EngineWire**. Saved per project in `Config/DefaultGame.ini`.
-
-</td>
-<td width="33%" valign="top">
-
-**🟩 [Environment variables](#environment-variables-stdio-server)**<br>
-For the stdio server only, set in your MCP client's `env` block.
-
-</td>
-<td width="33%" valign="top">
-
-**🚪 [`MCP_NATIVE_PORT`](#mcp_native_port)**<br>
-An environment variable for the *editor* process that overrides the native HTTP port.
-
-</td>
-</tr>
-</table>
+| Where a setting lives | What it is for |
+| --- | --- |
+| [**Plugin settings**](#plugin-settings) | In the editor, under **Edit › Project Settings › Plugins › EngineWire**. Saved per project in `Config/DefaultGame.ini`. |
+| [**Environment variables**](#environment-variables-stdio-server) | For the stdio server only, set in your MCP client's `env` block |
+| [**`MCP_NATIVE_PORT`**](#mcp_native_port) | An environment variable for the *editor* process that overrides the native HTTP port |
 
 **On this page** · [Native MCP](#native-mcp) · [Security](#security-settings) · [Epic's Unreal MCP](#epics-unreal-mcp) · [Write contracts](#write-contracts) · [Remote access](#remote-access) · [WebSocket listener](#connection-websocket-listener) · [ini file](#editing-the-ini-directly) · [Environment variables](#environment-variables-stdio-server) · [Timeouts](#timeouts)
 
 ## Plugin settings
 
 Most connection and security settings are read when the listeners start, so restart the editor after changing them.
-
-<details open>
-<summary><b>📸 The settings page in Unreal Editor 5.8</b></summary>
-
-<br>
-
-<p align="center"><img src="assets/screenshots/settings.png" alt="The plugin's page in Project Settings: Connection, Security, Heartbeat, Debug and Native MCP sections" width="432"></p>
-
-<p align="center"><sub>Taken before the rename, with the page title cropped off; the settings are the same under EngineWire. The label and value columns are shown closer together than in the editor. This project has <b>Require Capability Token</b> switched off; it is on by default.</sub></p>
-
-</details>
 
 ### Native MCP
 
@@ -73,10 +44,10 @@ Neither route uses this listener. It is for a client of that protocol, such as a
 
 | Setting | ini key | Default | Meaning |
 | --- | --- | --- | --- |
-| **Require Capability Token** | `bRequireCapabilityToken` | `True` | Both routes refuse clients without the token. See [🔐 Security](Security#capability-tokens). |
+| **Require Capability Token** | `bRequireCapabilityToken` | `True` | Both routes refuse clients without the token. See [Security](Security#capability-tokens). |
 | **Capability Token** | `CapabilityToken` | empty | Your own token. When empty, the plugin generates one in `Saved/MCP/capability-token`. |
-| **Scoped Capability Tokens** | `ScopedCapabilityTokens` | none | Extra tokens with narrower scopes, paths, projects and quotas. See [🔐 Security](Security#scopes-and-scoped-tokens). |
-| **Allow Consent Windows** | `bAllowConsentWindows` | `False` | Let the consent form allow a capability under one folder for a few calls or minutes, never elevated consent or Admin. **Consent Window Max Calls** (`20`, at most 50), **Consent Window Minutes** (`10`, at most 30) and **Confirm Consent Windows In Editor** (on) shape it. See [🔐 Security](Security#consent-windows). |
+| **Scoped Capability Tokens** | `ScopedCapabilityTokens` | none | Extra tokens with narrower scopes, paths, projects and quotas. See [Security](Security#scopes-and-scoped-tokens). |
+| **Allow Consent Windows** | `bAllowConsentWindows` | `False` | Let the consent form allow a capability under one folder for a few calls or minutes, never elevated consent or Admin. **Consent Window Max Calls** (`20`, at most 50), **Consent Window Minutes** (`10`, at most 30) and **Confirm Consent Windows In Editor** (on) shape it. See [Security](Security#consent-windows). |
 | **Trusted Extension Providers** | `TrustedExtensionProviders` | empty | Plugins whose own capabilities may join the catalog |
 | **Allow Non Loopback** | `bAllowNonLoopback` | `False` | Let the *WebSocket listener* bind a LAN **Listen Host**, together with **Require Capability Token** and **Enable TLS**. The native server never binds a LAN address. |
 | **Enable TLS** · **TLS Certificate Path** · **TLS Private Key Path** | `bEnableTls` · `TlsCertificatePath` · `TlsPrivateKeyPath` | off | `wss://` for the WebSocket listener, from PEM files. UE 5.7 and later. |
@@ -126,7 +97,7 @@ Under **EngineWire Write Contracts** in Project Settings:
 
 ### Remote access
 
-The settings for ChatGPT, claude.ai and other cloud apps have a page of their own, **EngineWire Remote Access**: see [☁️ Remote Access](Remote-Access#settings).
+The settings for ChatGPT, claude.ai and other cloud apps have a page of their own, **EngineWire Remote Access**: see [Remote Access](Remote-Access#settings).
 
 ### Editing the ini directly
 
@@ -154,7 +125,7 @@ Set these in the client's `env` block. None is required, but without `UE_PROJECT
 | `MCP_AUTOMATION_CAPABILITY_TOKEN` | read from the token file | Token to send. Takes precedence over the file. |
 | `UNREAL_MCP_URL` | from 0.6.1-beta-c the port in `Saved/MCP/endpoint.json`, else `http://127.0.0.1:3000/mcp` | A fixed `/mcp` endpoint, for an editor on another machine. Setting it turns the endpoint file off. |
 | `UNREAL_MCP_ALLOW_REMOTE_TOKEN` | unset | `1` sends the token to an endpoint on another machine, over plain HTTP. Without it the server sends it only to this machine. |
-| `UNREAL_MCP_PROXY_CACHE` | `unreal-mcp/proxy-<port>.json` in your user cache folder | Where the editor's last tool list and instructions are kept. See [🔌 Connecting Clients](Connecting-Clients#keep-the-session-across-editor-restarts). |
+| `UNREAL_MCP_PROXY_CACHE` | `unreal-mcp/proxy-<port>.json` in your user cache folder | Where the editor's last tool list and instructions are kept. See [Connecting Clients](Connecting-Clients#keep-the-session-across-editor-restarts). |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` (`LOGLEVEL` also works). Logs go to stderr. |
 
 > [!NOTE]
@@ -162,14 +133,14 @@ Set these in the client's `env` block. None is required, but without `UE_PROJECT
 
 ## `MCP_NATIVE_PORT`
 
-Set in the environment that starts the editor, it replaces **Native MCP Port** for that run without editing the project's config. (The editor also reads `MCP_MAX_MESSAGES_PER_MINUTE` and `MCP_MAX_AUTOMATION_REQUESTS_PER_MINUTE`, which override the WebSocket rate limits, and `MCP_MEGASCANS_LIBRARY_DIR` and `MCP_FAB_LIBRARY_DIR`, which point at those libraries' folders.) This is one way to run two editors side by side; **Native MCP Port** `0` is the other. An invalid value is ignored, with a warning in the Output Log. Example: [🔌 Connecting Clients](Connecting-Clients#several-editors-several-clients).
+Set in the environment that starts the editor, it replaces **Native MCP Port** for that run without editing the project's config. (The editor also reads `MCP_MAX_MESSAGES_PER_MINUTE` and `MCP_MAX_AUTOMATION_REQUESTS_PER_MINUTE`, which override the WebSocket rate limits, and `MCP_MEGASCANS_LIBRARY_DIR` and `MCP_FAB_LIBRARY_DIR`, which point at those libraries' folders.) This is one way to run two editors side by side; **Native MCP Port** `0` is the other. An invalid value is ignored, with a warning in the Output Log. Example: [Connecting Clients](Connecting-Clients#several-editors-several-clients).
 
 ## Timeouts
 
 | What | Limit |
 | --- | --- |
 | **One call** | **5 minutes without any sign of progress, 1 hour in all**, on the native server (it pings an open call every 8 s, so a live call runs up to the hour). A Movie Render Queue render can wait up to its render deadline. |
-| **Answer while running** | A call still open after 27 s answers with a task to read later, so the client's own limit doesn't cut it off. The server keeps waiting for the result up to the limits above. See [🧭 Long calls](Using-the-Gateway#long-calls). |
+| **Answer while running** | A call still open after 27 s answers with a task to read later, so the client's own limit doesn't cut it off. The server keeps waiting for the result up to the limits above. See [Long calls](Using-the-Gateway#long-calls). |
 | Your client | Clients have their own limit per tool call. In Claude Code it is `MCP_TOOL_TIMEOUT`. Anything from 30 s up works with the 27 s answer. |
 
 > [!IMPORTANT]
@@ -177,10 +148,6 @@ Set in the environment that starts the editor, it replaces **Native MCP Port** f
 
 An editor with a dialog open answers `EDITOR_MODAL_ACTIVE` straight away, naming the dialog, and one whose game thread has not ticked for more than 15 seconds answers `EDITOR_BLOCKED`, instead of queueing requests behind either.
 
----
+<p align="center"><a href="Security"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/pages/security-night.avif"><source type="image/avif" srcset="assets/pages/security-day.avif"><img src="assets/pages/security-day.webp" alt="Next: Security" width="56%"></picture></a></p>
 
-<div align="center">
-
-[← 📚 Resources and Prompts](Resources-and-Prompts) &nbsp;·&nbsp; [🏠 Home](Home) &nbsp;·&nbsp; [🔐 Security →](Security)
-
-</div>
+<p align="center"><a href="Resources-and-Prompts">← Resources and Prompts</a> &nbsp;·&nbsp; <a href="Home">Home</a> &nbsp;·&nbsp; <a href="Security">Security →</a></p>

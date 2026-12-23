@@ -1,52 +1,26 @@
-<p align="center"><img src="assets/headers/Tools-Reference.svg" alt="Use it · Tools Reference: everything the editor can do" width="100%"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" type="video/mp4" srcset="assets/pages/tools-night.webp"><source type="video/mp4" srcset="assets/pages/tools-day.webp"><source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: no-preference)" type="image/avif" srcset="assets/moves/tools-night.avif"><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/pages/tools-night.avif"><source media="(prefers-reduced-motion: no-preference)" type="image/avif" srcset="assets/moves/tools-day.avif"><source type="image/avif" srcset="assets/pages/tools-day.avif"><img src="assets/pages/tools-day.webp" alt="783 things to ask for. The number is built of 783 small towers, one for each capability." width="100%"></picture></p>
 
-What the server can do, and how it's organized. You never need this page to use it, because `search` finds capabilities from plain words. It's here to show what exists and where.
+Everything EngineWire can do, and where it sits: **783 capabilities** in 0.6.1-beta-c (the stable 0.6.0 has 453). You never need this page to use it, because your assistant finds a capability from plain words. It is here to show you what you can ask for.
 
-The catalog holds **783 capabilities** (in 0.6.1-beta-c; the stable 0.6.0 has 453), organized four ways:
+<p><a href="#core"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/tools-1-night.avif"><img src="assets/streets/tools-1-day.avif" alt="Core" width="25%" align="top"></picture></a><a href="#world"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/tools-2-night.avif"><img src="assets/streets/tools-2-day.avif" alt="World" width="25%" align="top"></picture></a><a href="#gameplay"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/tools-3-night.avif"><img src="assets/streets/tools-3-day.avif" alt="Gameplay" width="25%" align="top"></picture></a><a href="#utility"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/tools-4-night.avif"><img src="assets/streets/tools-4-day.avif" alt="Utility" width="25%" align="top"></picture></a></p>
 
-| | Layer | Example | Used for |
-| :---: | --- | --- | --- |
-| 🎯 | **Intents**: 12 of them | `world.compile`, `verify.prove`, `patch.apply` | The verb a request is. `search` filters by it, and `describe` lists them first. |
-| 🧰 | **Internal tools**: 23 of them | `manage_asset`, `control_actor` | Routing requests to the plugin. Old `{tool, action}` names still resolve through them. |
-| 🗂️ | **Domains and families**: 43 domains | `actor`, `widget`, `material` | How `describe` browses the catalog |
-| 🔹 | **Capabilities**: 783 | `control_actor.spawn`, `texture.create_texture` | What you search for, describe and execute |
+**On this page** · [Core](#core) · [World](#world) · [Gameplay](#gameplay) · [Utility](#utility) · [Compilers and checks](#compilers-and-checks) · [Folded families](#folded-families) · [Effects, scopes and consent](#effects-scopes-and-consent) · [Ids and aliases](#ids-aliases-and-legacy-names)
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/pages/districts-night.avif"><source type="image/avif" srcset="assets/pages/districts-day.avif"><img src="assets/pages/districts-day.webp" alt="The 783 capabilities as towers, in 23 blocks, one for each internal tool. Core has 362: asset 77, blueprint 59, actor 38, editor 36, level 20, system 78, inspect 36, tools 18. World has 121: environment 78, structure 13, geometry 24, PCG 6. Utility has 103: audio 36, sequence 33, networking 34. Gameplay has 197: animation 87, character 15, combat 12, effect 22, GAS 9, AI 41, inventory 7, interaction 4." width="100%"></picture></p>
+
+Each tower is one capability, in 23 blocks, one for each internal tool. The same 783 are organized in four ways:
+
+| Layer | Example | Used for |
+| --- | --- | --- |
+| **Intents**: 12 of them | `world.compile`, `verify.prove`, `patch.apply` | The verb a request is. `search` filters by it, and `describe` lists them first. |
+| **Internal tools**: 23 of them | `manage_asset`, `control_actor` | Routing requests to the plugin. Old `{tool, action}` names still resolve through them. |
+| **Domains and families**: 43 domains | `actor`, `widget`, `material` | How `describe` browses the catalog |
+| **Capabilities**: 783 | `control_actor.spawn`, `texture.create_texture` | What you search for, describe and execute |
 
 > [!TIP]
 > The full list, with each capability's effect, required scope and consent, is the generated **[Action Reference](https://github.com/ChiR24/Unreal_mcp/blob/v0.6.1-beta-c/docs/action-reference.generated.md)** of 0.6.1-beta-c. It is rebuilt from the same records the gateway validates against, so it matches its version exactly. There is one for [the stable 0.6.0](https://github.com/ChiR24/Unreal_mcp/blob/v0.6.0/docs/action-reference.generated.md) and one for [`dev`](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/action-reference.generated.md).
 
-```mermaid
-mindmap
-  root((unreal))
-    Core
-      manage_asset
-      manage_blueprint
-      control_actor
-      control_editor
-      manage_level
-      system_control
-      inspect
-      manage_tools
-    World
-      build_environment
-      manage_level_structure
-      manage_geometry
-      manage_pcg
-    Gameplay
-      animation_physics
-      manage_character
-      manage_combat
-      manage_effect
-      manage_gas
-      manage_ai
-      manage_inventory
-      manage_interaction
-    Utility
-      manage_audio
-      manage_sequence
-      manage_networking
-```
-
-## 🧱 Core
+## Core
 
 | Tool | # | Covers | Examples |
 | --- | ---: | --- | --- |
@@ -59,7 +33,7 @@ mindmap
 | `inspect` | 36 | Read and write any UObject's properties; components, class info, Blueprint details, editor state, runtime reports; a spatial memory of the level; what the viewport sees, as text or as id, depth and normal passes; looks kept and compared; ray traces; mesh, rendering and style audits | `inspect_object` `get_property` `set_property` `inspect_class` `get_components` `query_world` `describe_view` `capture_look` `raycast_world` `audit_rendering` |
 | `manage_tools` | 18 | Which internal tools are enabled; the results of calls that answered "still running"; playbooks for a domain; extensions from other plugins; consent windows; remote access. The tool switches are also reached through `configure`; the rest goes through `execute`. | `get_status` `enable_tools` `disable_category` `reset` `get_task_result` `cancel_task` `get_playbook` `get_remote_access` |
 
-## 🌍 World
+## World
 
 | Tool | # | Covers | Examples |
 | --- | ---: | --- | --- |
@@ -68,7 +42,7 @@ mindmap
 | `manage_geometry` | 24 | Geometry Script meshes: primitives, SDF shapes, booleans, deformers, UVs, simplification, collision, LODs, splitting into parts, Nanite and static-mesh conversion; manifold checks and repair, hard-surface and sculpt passes, baked mesh maps, Texture Graph | `create_box` `boolean_union` `extrude` `bend` `auto_uv` `generate_collision` `convert_to_static_mesh` `compile_hard_surface` `repair_manifold` `bake_mesh_maps` |
 | `manage_pcg` | 6 | PCG graphs: create, add and connect nodes, configure, execute; biomes; hand-placed props turned back into rules | `create_pcg_graph` `add_pcg_node` `execute_pcg_graph` `compile_biome` `decompile_placement` |
 
-## 🕹️ Gameplay
+## Gameplay
 
 | Tool | # | Covers | Examples |
 | --- | ---: | --- | --- |
@@ -81,7 +55,7 @@ mindmap
 | `manage_inventory` | 7 | Item data assets, loot tables, crafting recipes, inventory replication, economy audits | `create_item_data_asset` `add_loot_entry` `add_recipe_ingredient` `audit_economy` |
 | `manage_interaction` | 4 | Doors and other interactable actors; dialogue checks | `create_door_actor` `configure_door_properties` `verify_dialogue` |
 
-## 🎛️ Utility
+## Utility
 
 | Tool | # | Covers | Examples |
 | --- | ---: | --- | --- |
@@ -90,7 +64,7 @@ mindmap
 | `manage_networking` | 34 | Replication, RPCs, prediction, Iris, lag compensation and rollback tests, sessions and LAN hosting, online services, hotfixes, voice, split-screen players, game framework classes (game mode, player controller, player start), Enhanced Input actions and mappings | `configure_replication` `configure_rpc` `configure_iris` `test_rollback` `host_lan_server` `create_framework_class` `configure_game_mode` `configure_input` `get_input_info` |
 
 > [!NOTE]
-> Many capabilities need an engine plugin (Sequencer, Control Rig, Geometry Scripting, PCG, MetaSound, …). [📦 Installation](Installation#engine-plugins-it-uses) lists which, and most capabilities say so under `availability.requiredPlugins`. A few look for their plugin when they run and refuse with a code that names it, such as `WATER_PLUGIN_NOT_ENABLED`. Those that link a plugin most projects leave off live in [bridge plugins](Installation#bridge-plugins).
+> Many capabilities need an engine plugin (Sequencer, Control Rig, Geometry Scripting, PCG, MetaSound, …). [Installation](Installation#engine-plugins-it-uses) lists which, and most capabilities say so under `availability.requiredPlugins`. A few look for their plugin when they run and refuse with a code that names it, such as `WATER_PLUGIN_NOT_ENABLED`. Those that link a plugin most projects leave off live in [bridge plugins](Installation#bridge-plugins).
 
 ## Compilers and checks
 
@@ -126,7 +100,7 @@ Every capability declares three things:
 | **scope** | `read` · `write` · `destructive` · `admin` | What the caller's token must hold |
 | **consent** | `none` · `explicit` · `elevated` | Whether each call needs a consent grant |
 
-95 capabilities need consent: all 44 destructive ones, plus 51 writes. How scopes and consent work is on [🔐 Security](Security).
+95 capabilities need consent: all 44 destructive ones, plus 51 writes. How scopes and consent work is on [Security](Security).
 
 ## Ids, aliases and legacy names
 
@@ -142,10 +116,6 @@ A capability answers to several names:
 
 If an alias ever matched two capabilities, `execute` would refuse the call with `ALIAS_CONFLICT` rather than guess, and `describe` would answer `UNKNOWN_CAPABILITY`.
 
----
+<p align="center"><a href="Resources-and-Prompts"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/pages/resources-night.avif"><source type="image/avif" srcset="assets/pages/resources-day.avif"><img src="assets/pages/resources-day.webp" alt="Next: Resources and Prompts" width="56%"></picture></a></p>
 
-<div align="center">
-
-[← 🧭 Using the Gateway](Using-the-Gateway) &nbsp;·&nbsp; [🏠 Home](Home) &nbsp;·&nbsp; [📚 Resources and Prompts →](Resources-and-Prompts)
-
-</div>
+<p align="center"><a href="Using-the-Gateway">← Using the Gateway</a> &nbsp;·&nbsp; <a href="Home">Home</a> &nbsp;·&nbsp; <a href="Resources-and-Prompts">Resources and Prompts →</a></p>

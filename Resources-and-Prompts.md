@@ -1,35 +1,10 @@
-<p align="center"><img src="assets/headers/Resources-and-Prompts.svg" alt="Use it · Resources and Prompts: beyond the tool" width="100%"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" type="video/mp4" srcset="assets/pages/resources-night.webp"><source type="video/mp4" srcset="assets/pages/resources-day.webp"><source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: no-preference)" type="image/avif" srcset="assets/moves/resources-night.avif"><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/pages/resources-night.avif"><source media="(prefers-reduced-motion: no-preference)" type="image/avif" srcset="assets/moves/resources-day.avif"><source type="image/avif" srcset="assets/pages/resources-day.avif"><img src="assets/pages/resources-day.webp" alt="READ ON. Nine books stand beside the word, one for each playbook: Blueprint logic, input setup, widget UI, Niagara VFX, material authoring, world building, animation setup, cinematics and play testing." width="100%"></picture></p>
 
-Besides the `unreal` tool, the server offers the other MCP building blocks. Client support for them varies, and everything the editor can *do* goes through the tool, so none of this is required.
+Beside its one tool, the server offers what else MCP has: resources a client can attach, prompts it can show as commands, completions and progress. Client support for them varies, and everything the editor can *do* goes through the tool, so none of this is required.
 
-<table>
-<tr>
-<td width="25%" valign="top">
+<p><a href="#resources"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/resources-1-night.avif"><img src="assets/streets/resources-1-day.avif" alt="Resources" width="33.33%" align="top"></picture></a><a href="#prompts"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/resources-2-night.avif"><img src="assets/streets/resources-2-day.avif" alt="Prompts" width="33.33%" align="top"></picture></a><a href="#progress"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/resources-3-night.avif"><img src="assets/streets/resources-3-day.avif" alt="Progress" width="33.33%" align="top"></picture></a></p>
 
-**📖 [Resources](#resources)**<br>
-Read-only context a client can attach.
-
-</td>
-<td width="25%" valign="top">
-
-**🧾 [Prompts](#prompts)**<br>
-Six guided workflow templates.
-
-</td>
-<td width="25%" valign="top">
-
-**⌨️ [Completions](#completions)**<br>
-Suggestions for prompt and resource arguments.
-
-</td>
-<td width="25%" valign="top">
-
-**📶 [Progress](#progress) and [cancellation](#cancellation)**<br>
-For long-running calls.
-
-</td>
-</tr>
-</table>
+**On this page** · [Server instructions](#server-instructions) · [Resources](#resources) · [Prompts](#prompts) · [Completions](#completions) · [Progress](#progress) · [Cancellation](#cancellation) · [Protocol versions](#protocol-versions)
 
 At `initialize` the native route advertises:
 
@@ -41,7 +16,7 @@ A `2025-11-25` session is also told `tasks`: a call can be sent as a task, then 
 
 ## Server instructions
 
-At `initialize`, both routes send the same `instructions` text: the search › describe › execute workflow, how to recover from each kind of error, and path conventions. Most clients inject it into the model's context once per session. The **Server Instructions** plugin setting is appended. The stdio route sends the text it last received from the editor plus a line about itself, and that line alone until it has reached the editor once ([⚙️ Configuration](Configuration#native-mcp)).
+At `initialize`, both routes send the same `instructions` text: the search › describe › execute workflow, how to recover from each kind of error, and path conventions. Most clients inject it into the model's context once per session. The **Server Instructions** plugin setting is appended. The stdio route sends the text it last received from the editor plus a line about itself, and that line alone until it has reached the editor once ([Configuration](Configuration#native-mcp)).
 
 ## Resources
 
@@ -73,26 +48,26 @@ The templates are listed, and their variables completed, but a read of one answe
 
 | Prompt | Walks through | Arguments (* required) |
 | --- | --- | --- |
-| 🔧 `inspect-fix` | Inspecting a UObject and correcting one property, one reviewed call at a time | `objectPath`*, `propertyName`, `newValue` |
-| 📥 `asset-import` | Checking the destination, importing from a source you supply, validating the result | `destinationPath`*, `sourceFormat` |
-| 🏗️ `level-build` | Creating a working level, building its lighting, saving it | `levelPath`* |
-| 🧩 `blueprint-edit` | Reading a Blueprint, adding a variable and a component, compiling | `blueprintPath`*, `variableName` |
-| ✔️ `validation` | Read-only validation of the project, an asset and the current level | `assetPath` |
-| 🎬 `sequence-render` | Preparing and running a Movie Render Queue job for a level sequence | `sequencePath`*, `outputFormat` |
+| `inspect-fix` | Inspecting a UObject and correcting one property, one reviewed call at a time | `objectPath`*, `propertyName`, `newValue` |
+| `asset-import` | Checking the destination, importing from a source you supply, validating the result | `destinationPath`*, `sourceFormat` |
+| `level-build` | Creating a working level, building its lighting, saving it | `levelPath`* |
+| `blueprint-edit` | Reading a Blueprint, adding a variable and a component, compiling | `blueprintPath`*, `variableName` |
+| `validation` | Read-only validation of the project, an asset and the current level | `assetPath` |
+| `sequence-render` | Preparing and running a Movie Render Queue job for a level sequence | `sequencePath`*, `outputFormat` |
 
 Each playbook takes an optional `goal` (what you want to build, in your own words) and lists the traps of its domain, then the capabilities to reach for, in order. A model without prompt support reads the same ones through the tool, with `manage_tools` `get_playbook`:
 
 | Playbook | For |
 | --- | --- |
-| 🧠 `blueprint-logic` | Writing gameplay logic in a Blueprint |
-| 🎮 `input-setup` | Making keys and buttons drive a pawn (Enhanced Input) |
-| 🖼️ `widget-ui` | Building a HUD or menu (UMG) |
-| ✨ `niagara-vfx` | Authoring a Niagara effect |
-| 🎨 `material-authoring` | Building a material |
-| 🗺️ `world-building` | Shaping terrain and laying out a level |
-| 🏃 `animation-setup` | Making a character animate |
-| 🎥 `cinematics` | Shooting and rendering a sequence |
-| 🧪 `play-testing` | Testing the game in Play |
+| `blueprint-logic` | Writing gameplay logic in a Blueprint |
+| `input-setup` | Making keys and buttons drive a pawn (Enhanced Input) |
+| `widget-ui` | Building a HUD or menu (UMG) |
+| `niagara-vfx` | Authoring a Niagara effect |
+| `material-authoring` | Building a material |
+| `world-building` | Shaping terrain and laying out a level |
+| `animation-setup` | Making a character animate |
+| `cinematics` | Shooting and rendering a sequence |
+| `play-testing` | Testing the game in Play |
 
 ## Completions
 
@@ -104,7 +79,7 @@ Send `_meta.progressToken` with a `tools/call`, and you receive `notifications/p
 
 Progress is sent either way, under the server's own request id when you sent no token. A call that has gone 8 seconds without any also gets a note naming what the editor is busy with.
 
-A call still running after 27 seconds answers early, with a task to read later: [🧭 Using the Gateway › Long calls](Using-the-Gateway#long-calls).
+A call still running after 27 seconds answers early, with a task to read later: [Using the Gateway › Long calls](Using-the-Gateway#long-calls).
 
 ## Cancellation
 
@@ -123,10 +98,6 @@ Both routes support `2025-11-25` (latest) · `2025-06-18` · `2025-03-26`, and n
 
 Both routes also serve the newer `2026-07-28` revision per request, with no `initialize` or session, and answer its `server/discover` with that version, the capabilities, the instructions and the server's identity.
 
----
+<p align="center"><a href="Configuration"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/pages/configuration-night.avif"><source type="image/avif" srcset="assets/pages/configuration-day.avif"><img src="assets/pages/configuration-day.webp" alt="Next: Configuration" width="56%"></picture></a></p>
 
-<div align="center">
-
-[← 🧰 Tools Reference](Tools-Reference) &nbsp;·&nbsp; [🏠 Home](Home) &nbsp;·&nbsp; [⚙️ Configuration →](Configuration)
-
-</div>
+<p align="center"><a href="Tools-Reference">← Tools Reference</a> &nbsp;·&nbsp; <a href="Home">Home</a> &nbsp;·&nbsp; <a href="Configuration">Configuration →</a></p>

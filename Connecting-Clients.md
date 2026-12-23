@@ -1,28 +1,22 @@
-<p align="center"><img src="assets/headers/Connecting-Clients.svg" alt="Get started · Connecting Clients: two routes, one tool" width="100%"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" type="video/mp4" srcset="assets/pages/connecting-night.webp"><source type="video/mp4" srcset="assets/pages/connecting-day.webp"><source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: no-preference)" type="image/avif" srcset="assets/moves/connecting-night.avif"><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/pages/connecting-night.avif"><source media="(prefers-reduced-motion: no-preference)" type="image/avif" srcset="assets/moves/connecting-day.avif"><source type="image/avif" srcset="assets/pages/connecting-day.avif"><img src="assets/pages/connecting-day.webp" alt="PLUG IN. The full stop is a socket with a red plug marked CLAUDE CODE in it. Four more plugs lie ready: CURSOR, VS CODE, CLAUDE DESKTOP and ANY OTHER." width="100%"></picture></p>
 
-Two ways for an MCP client on your machine to reach the editor. Both expose the same single `unreal` tool, so pick whichever your client handles best, and give each client **one** of them, not both. An app that runs in the cloud, such as ChatGPT or claude.ai, has a way of its own: [☁️ Remote Access](Remote-Access).
+At the end of this page your client lists one tool, `unreal`, and the editor's status bar counts it in. The plugin must already be installed: [Installation](Installation).
 
-```mermaid
-flowchart LR
-    q["Can your client connect to an HTTP MCP server<br/>and send a custom request header?"]
-    q -- "Yes" --> A["Route A · Native HTTP"]
-    q -- "No, or not sure" --> B["Route B · stdio"]
-    classDef ask fill:#30363d,stroke:#8b949e,color:#f0f6fc
-    classDef route fill:#1f6feb,stroke:#58a6ff,color:#ffffff
-    class q ask
-    class A,B route
-```
+There are two ways in for a client on your machine. Both end at the same tool, so pick one for each client, not both.
 
-| | 🌐 Route A · Native HTTP | 🧩 Route B · stdio |
+<p><a href="#route-a-native-http"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/connecting-1-night.avif"><img src="assets/streets/connecting-1-day.avif" alt="HTTP: Route A, straight into the editor" width="50%" align="top"></picture></a><a href="#route-b-stdio-through-nodejs"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/connecting-2-night.avif"><img src="assets/streets/connecting-2-day.avif" alt="stdio: Route B, through Node.js" width="50%" align="top"></picture></a></p>
+
+| | Route A · Native HTTP | Route B · stdio |
 | --- | --- | --- |
+| **Pick it when** | your client can connect to an HTTP MCP server **and** send a custom request header | it cannot, or you are not sure |
 | **How** | The plugin serves MCP at `http://127.0.0.1:3000/mcp` | The client launches `unreal-engine-mcp-server`, which relays every call to that same `/mcp` |
-| **Node.js** | ❌ Not needed | ✅ 20.19 or later |
+| **Node.js** | Not needed | 20.19 or later |
 | **Capability token** | You put it in the `X-MCP-Capability-Token` header | Read from the project automatically, given `UE_PROJECT_PATH` |
-| **Several clients at once** | ✅ Up to 16 sessions | Each client runs its own server process |
-| **Editor must be running when the client starts** | ✅ Yes: the server lives in the editor | ❌ No: calls answer `NOT_CONNECTED` until it is up |
+| **Several clients at once** | Yes, up to 16 sessions | Each client runs its own server process |
+| **Editor must be running when the client starts** | Yes: the server lives in the editor | No: calls answer `NOT_CONNECTED` until it is up |
 | **After an editor restart** | The client is cut off and may need reconnecting by hand | The next call goes through by itself ([details](#keep-the-session-across-editor-restarts)) |
 
-The plugin must already be installed: [📦 Installation](Installation).
+An app that runs in the cloud, such as ChatGPT or claude.ai, has a way of its own: [Remote Access](Remote-Access).
 
 ## Route A: native HTTP
 
@@ -35,7 +29,7 @@ In **Edit › Project Settings › Plugins › EngineWire › Native MCP** (on r
 
 <p align="center"><img src="assets/screenshots/settings-native-mcp.png" alt="The Native MCP section of the plugin settings, with Enable Native MCP Server ticked and the port set to 3000" width="560"></p>
 
-Restart the editor after changing either. **✅ Checkpoint:** the status bar shows **`MCP :3000 (0)`**, and the Output Log contains:
+Restart the editor after changing either. **Checkpoint:** the status bar shows **`MCP :3000 (0)`**, and the Output Log contains:
 
 ```text
 LogMcpNativeTransport: Native MCP server started on http://127.0.0.1:3000/mcp
@@ -49,7 +43,7 @@ With default settings, the endpoint answers **`401 Invalid capability token`** t
 <YourProject>/Saved/MCP/capability-token
 ```
 
-It is 64 hexadecimal characters. If you type your own **Capability Token** into the plugin settings, that value is used instead; the stdio server does not read the settings, so give it the same value as `MCP_AUTOMATION_CAPABILITY_TOKEN`. Rotation, scoped tokens and turning the token off are covered in [🔐 Security](Security#capability-tokens).
+It is 64 hexadecimal characters. If you type your own **Capability Token** into the plugin settings, that value is used instead; the stdio server does not read the settings, so give it the same value as `MCP_AUTOMATION_CAPABILITY_TOKEN`. Rotation, scoped tokens and turning the token off are covered in [Security](Security#capability-tokens).
 
 ### 3. Add the server to your client
 
@@ -140,9 +134,9 @@ Any client that supports **Streamable HTTP** and custom request headers works wi
 
 <p align="center"><img src="assets/screenshots/status-bar.png" alt="Unreal Editor status bar showing MCP :3000 (1): the native MCP server on port 3000 with one client connected" width="620"></p>
 
-- ✅ The status bar count goes up when the client connects: **`MCP :3000 (1)`**.
-- ✅ The client lists exactly one tool from this server: `unreal`.
-- ✅ The Output Log, filtered by `LogMcpNativeTransport`, shows the session and then two lines per call. Each call is logged under the internal tool and action it was routed to:
+- The status bar count goes up when the client connects: **`MCP :3000 (1)`**.
+- The client lists exactly one tool from this server: `unreal`.
+- The Output Log, filtered by `LogMcpNativeTransport`, shows the session and then two lines per call. Each call is logged under the internal tool and action it was routed to:
 
 ```text
 LogMcpNativeTransport: MCP session initialized (active sessions: 1)
@@ -166,12 +160,7 @@ npx unreal-engine-mcp-server@beta init claude --project C:/Path/To/MyGame
 
 It shows the entry for that client and changes nothing; add `--write` to save it. The file's other servers stay as they are. Clients it knows: `claude` (Claude Code's `.mcp.json`), `cursor`, `vscode`, `gemini` and `codex`. On Windows it writes the `cmd /c npx` form those clients need.
 
-Two environment variables matter:
-
-- **`UE_PROJECT_PATH`**: your project folder or its `.uproject` file. The server reads two things from it: the capability token (`Saved/MCP/capability-token`) and, from 0.6.1-beta-c, the port the editor listens on (`Saved/MCP/endpoint.json`).
-- **`LOG_LEVEL`** (optional): `debug`, `info` (default), `warn` or `error`. Logs go to stderr, never stdout.
-
-Everything else is on [⚙️ Configuration](Configuration#environment-variables-stdio-server).
+**Or add it by hand.**
 
 <details open>
 <summary><b>Claude Desktop</b></summary>
@@ -211,6 +200,15 @@ On native Windows, put `cmd /c` before `npx`.
 The same `command` / `args` / `env` block as Claude Desktop works in Cursor (`~/.cursor/mcp.json`), Windsurf (`~/.codeium/windsurf/mcp_config.json`) and most other clients. VS Code uses `"servers"` instead of `"mcpServers"` and needs `"type": "stdio"`.
 
 </details>
+
+Two environment variables matter:
+
+| Variable | What it is |
+| --- | --- |
+| `UE_PROJECT_PATH` | Your project folder or its `.uproject` file. The server reads two things from it: the capability token (`Saved/MCP/capability-token`) and, from 0.6.1-beta-c, the port the editor listens on (`Saved/MCP/endpoint.json`). |
+| `LOG_LEVEL` | Optional: `debug`, `info` (default), `warn` or `error`. Logs go to stderr, never stdout. |
+
+Everything else is on [Configuration](Configuration#environment-variables-stdio-server).
 
 > [!TIP]
 > If a Windows client reports that it can't find `npx`, launch it through `cmd`: `"command": "cmd"` with `"args": ["/c", "npx", "-y", "unreal-engine-mcp-server"]`.
@@ -276,10 +274,10 @@ Use `-i` without `-t`: a TTY corrupts the JSON-RPC stream.
 
 ### Check it
 
-- ✅ The client lists one tool from this server, `unreal`, even while the editor is closed.
-- ✅ The first call connects to the editor. If the editor isn't running, calls answer `NOT_CONNECTED` and name the address they tried, for example `http://127.0.0.1:3000/mcp`.
-- 🔎 The client's server log shows `connected to <address>` when the server reaches the editor, and `lost <address>` when the editor goes away.
-- 🩺 `npx unreal-engine-mcp-server@beta doctor`, with `UE_PROJECT_PATH` set, checks Node.js, the token (its value is never shown), where the editor listens, whether it answers, and whether both sides run the same version.
+- The client lists one tool from this server, `unreal`, even while the editor is closed.
+- The first call connects to the editor. If the editor isn't running, calls answer `NOT_CONNECTED` and name the address they tried, for example `http://127.0.0.1:3000/mcp`.
+- The client's server log shows `connected to <address>` when the server reaches the editor, and `lost <address>` when the editor goes away.
+- `npx unreal-engine-mcp-server@beta doctor`, with `UE_PROJECT_PATH` set, checks Node.js, the token (its value is never shown), where the editor listens, whether it answers, and whether both sides run the same version.
 
 ## Several editors, several clients
 
@@ -305,12 +303,8 @@ The stdio server passes them on too, from the last time it reached the editor. Y
 
 ## Remote machines
 
-The plugin listens on your own machine only. From another computer, come in through an SSH tunnel or a TLS proxy: [🔐 Security › Other machines](Security#other-machines). ChatGPT, claude.ai and other cloud apps use [☁️ Remote Access](Remote-Access).
+The plugin listens on your own machine only. From another computer, come in through an SSH tunnel or a TLS proxy: [Security › Other machines](Security#other-machines). ChatGPT, claude.ai and other cloud apps use [Remote Access](Remote-Access).
 
----
+<p align="center"><a href="Remote-Access"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/pages/remote-night.avif"><source type="image/avif" srcset="assets/pages/remote-day.avif"><img src="assets/pages/remote-day.webp" alt="Next: Remote Access" width="56%"></picture></a></p>
 
-<div align="center">
-
-[← 📦 Installation](Installation) &nbsp;·&nbsp; [🏠 Home](Home) &nbsp;·&nbsp; [☁️ Remote Access →](Remote-Access)
-
-</div>
+<p align="center"><a href="Installation">← Installation</a> &nbsp;·&nbsp; <a href="Home">Home</a> &nbsp;·&nbsp; <a href="Remote-Access">Remote Access →</a></p>

@@ -1,21 +1,23 @@
-<p align="center"><img src="assets/headers/Upgrading.svg" alt="Help · Upgrading: from 0.5.x to one tool" width="100%"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" type="video/mp4" srcset="assets/pages/upgrading-night.webp"><source type="video/mp4" srcset="assets/pages/upgrading-day.webp"><source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: no-preference)" type="image/avif" srcset="assets/moves/upgrading-night.avif"><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/pages/upgrading-night.avif"><source media="(prefers-reduced-motion: no-preference)" type="image/avif" srcset="assets/moves/upgrading-day.avif"><source type="image/avif" srcset="assets/pages/upgrading-day.avif"><img src="assets/pages/upgrading-day.webp" alt="STEP UP. The letters are steps that rise from left to right, marked 0.5.30, 0.6.0 and 0.6.1 beta. People climb across the roofs to the highest one." width="100%"></picture></p>
 
-Moving from 0.6.0, the stable release, to [0.6.1](#from-060-to-061), which is in beta: a short list. Or moving from [0.5.x](#from-05x-to-06), where your old action names keep working but go through a single tool. On an early 0.6 beta? See [the plugin rename](#from-mcp-automation-bridge-to-enginewire).
+You will be on the version this wiki describes, with your settings and your token still in place. From 0.6.0, the stable release, to 0.6.1, which is in beta, it is a short list. From 0.5.x your old action names keep working, but go through a single tool. On an early 0.6 beta, the plugin still has its [old name](#from-mcp-automation-bridge-to-enginewire).
+
+<p><a href="#from-060-to-061"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/upgrading-1-night.avif"><img src="assets/streets/upgrading-1-day.avif" alt="From 0.6.0 to 0.6.1" width="25%" align="top"></picture></a><a href="#from-05x-to-06"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/upgrading-2-night.avif"><img src="assets/streets/upgrading-2-day.avif" alt="From 0.5.x to 0.6" width="25%" align="top"></picture></a><a href="#from-mcp-automation-bridge-to-enginewire"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/upgrading-3-night.avif"><img src="assets/streets/upgrading-3-day.avif" alt="The rename to EngineWire" width="25%" align="top"></picture></a><a href="#ports-and-defaults"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/upgrading-4-night.avif"><img src="assets/streets/upgrading-4-day.avif" alt="Ports and defaults" width="25%" align="top"></picture></a></p>
 
 **On this page** · [From 0.6.0 to 0.6.1](#from-060-to-061) · [From 0.5.x to 0.6](#from-05x-to-06) · [The rename](#from-mcp-automation-bridge-to-enginewire) · [Ports and defaults](#ports-and-defaults)
 
 ## From 0.6.0 to 0.6.1
 
-0.6.1 is in beta. Its newest build is [0.6.1-beta-c](https://github.com/ChiR24/Unreal_mcp/releases/tag/v0.6.1-beta-c), a pre-release on GitHub; 0.6.0 stays the stable release until 0.6.1 is final. Replace the plugin ([📦 Installation](Installation#updating)) and you're done, unless one of these is yours:
+0.6.1 is in beta. Its newest build is [0.6.1-beta-c](https://github.com/ChiR24/Unreal_mcp/releases/tag/v0.6.1-beta-c), a pre-release on GitHub; 0.6.0 stays the stable release until 0.6.1 is final. Replace the plugin ([Installation](Installation#updating)) and you're done, unless one of these is yours:
 
 | If you… | Then |
 | --- | --- |
 | installed 0.6.0 from Fab | The MCP server now runs from the first start; there is nothing to switch on |
-| reached the editor from another machine | The native server no longer binds a LAN address. Use an SSH tunnel (`ssh -L 3000:127.0.0.1:3000 you@workstation`) and keep the client on `http://127.0.0.1:3000/mcp` ([🔐 Security](Security#other-machines)) |
+| reached the editor from another machine | The native server no longer binds a LAN address. Use an SSH tunnel (`ssh -L 3000:127.0.0.1:3000 you@workstation`) and keep the client on `http://127.0.0.1:3000/mcp` ([Security](Security#other-machines)) |
 | use the stdio route | `unreal-engine-mcp-server` keeps working on port `3000`. `unreal-engine-mcp-server@beta` adds the `init` and `doctor` commands |
 | used the plugin's WebSocket listener | It is off by default: turn on **Always Listen** and restart the editor. A LAN address also needs **Enable TLS** |
 | used DMX, Groom, USD, Mutable, nDisplay, Live Link or another optional engine plugin through EngineWire | Those actions live in [bridge plugins](Installation#bridge-plugins): copy their folders beside `EngineWire`, and run `enable_plugin` on the engine plugin |
-| used Epic's editor toolsets | Turn on **Use Epic's Unreal MCP** ([⚙️ Configuration](Configuration#epics-unreal-mcp)) |
+| used Epic's editor toolsets | Turn on **Use Epic's Unreal MCP** ([Configuration](Configuration#epics-unreal-mcp)) |
 | build from a clone | Run `npm install`, then `npm run ortools:fetch` once. Release archives already hold both |
 | turned off Movie Render Queue, Takes or MetaSound | Enabling EngineWire turns them on again: it needs them to load |
 | hand out [scoped tokens](Security#scopes-and-scoped-tokens) | A token without `write` no longer runs `export_level`, nor `screenshot` with a `path` or `export_mesh` with an `outputPath`. `execute_python` needs `destructive` as well as `write`, and a token held to folders cannot run it at all |
@@ -25,46 +27,29 @@ Calls are stricter in a few places: stop Play before editing the level, copy an 
 
 ## From 0.5.x to 0.6
 
-<table>
-<tr>
-<td width="33%" valign="top">
+Three things are different:
 
-**🧭 One tool**<br>
-The 23 tools (`manage_asset`, `control_actor`, …) became internal. Clients see one tool, `unreal`, and call the old actions through it.
-
-</td>
-<td width="33%" valign="top">
-
-**🧾 Strict parameters**<br>
-Parameter names must match the contract exactly. Unknown ones are refused with a list of the allowed names.
-
-</td>
-<td width="33%" valign="top">
-
-**✋ Consent for deletes**<br>
-Deletes, and some other writes, need a consent grant in each call.
-
-</td>
-</tr>
-</table>
+- **One tool.** The 23 tools (`manage_asset`, `control_actor`, …) became internal. Clients see one tool, `unreal`, and call the old actions through it.
+- **Strict parameters.** Parameter names must match the contract exactly. Unknown ones are refused with a list of the allowed names.
+- **Consent for deletes.** Deletes, and some other writes, need a consent grant in each call.
 
 The full list of changes is in the [changelog](https://github.com/ChiR24/Unreal_mcp/blob/dev/CHANGELOG.md), under the **Migration** sections of the 0.6.0 betas (the 0.6.0 entry itself sums them up under Changed and Removed).
 
 ### Checklist
 
-- [ ] **Update the plugin.** Install the current release from [Fab](https://www.fab.com/listings/9407137f-14b3-44a8-af0e-e9c6a9c9f6fc), or close the editor, replace `Plugins/McpAutomationBridge/` with the plugin from a release, reopen and let it rebuild ([📦 Installation](Installation#updating)). The plugin is now `EngineWire`: follow [the rename steps](#from-mcp-automation-bridge-to-enginewire).
-- [ ] **Update the server, or drop it.** On the stdio route, use the current `unreal-engine-mcp-server` (if `npx` still runs a cached 0.5.30, use `unreal-engine-mcp-server@latest` once). It relays to the plugin's native server, so turn **Enable Native MCP Server** on if your project has it off. The native HTTP route needs no Node.js at all ([🔌 Connecting Clients](Connecting-Clients)).
+- [ ] **Update the plugin.** Install the current release from [Fab](https://www.fab.com/listings/9407137f-14b3-44a8-af0e-e9c6a9c9f6fc), or close the editor, replace `Plugins/McpAutomationBridge/` with the plugin from a release, reopen and let it rebuild ([Installation](Installation#updating)). The plugin is now `EngineWire`: follow [the rename steps](#from-mcp-automation-bridge-to-enginewire).
+- [ ] **Update the server, or drop it.** On the stdio route, use the current `unreal-engine-mcp-server` (if `npx` still runs a cached 0.5.30, use `unreal-engine-mcp-server@latest` once). It relays to the plugin's native server, so turn **Enable Native MCP Server** on if your project has it off. The native HTTP route needs no Node.js at all ([Connecting Clients](Connecting-Clients)).
 - [ ] **Check Node.js.** The stdio server needs 20.19 or later; Node 18 is no longer supported.
 - [ ] **Remove settings that no longer exist** ([table below](#settings-that-no-longer-exist)). They're ignored, so nothing breaks, but they mislead the next reader.
 - [ ] **Update your own scripts, clients and prompts** that name the old tools. For a model, one line usually does it: *"use the unreal tool: search, then describe, then execute"*.
-- [ ] **Add the token header to native HTTP clients**: tokens are required by default since 0.6.0-beta-a, and were off by default in 0.5.30 and earlier ([🔐 Security](Security#capability-tokens)).
+- [ ] **Add the token header to native HTTP clients**: tokens are required by default since 0.6.0-beta-a, and were off by default in 0.5.30 and earlier ([Security](Security#capability-tokens)).
 
 > [!WARNING]
 > Don't mix versions. A 0.5.30 server with a 0.6 plugin, or the other way round, is not supported.
 
 ### Calls: before and after
 
-**❌ 0.5.x:** a direct call to a tool
+**0.5.x:** a direct call to a tool
 
 ```json
 {
@@ -77,7 +62,7 @@ The full list of changes is in the [changelog](https://github.com/ChiR24/Unreal_
 }
 ```
 
-**✅ 0.6:** the same call through `unreal`
+**0.6:** the same call through `unreal`
 
 ```json
 {
@@ -103,7 +88,7 @@ An old-style call isn't executed. It answers with a migration receipt whose `nex
 {
   "success": false,
   "errorCode": "DIRECT_TOOL_CALL_REMOVED",
-  "message": "Direct tool calls are removed. Call the 'unreal' gateway with operation 'execute' to run 'manage_asset.list'.",
+  "message": "Direct tool calls are removed. Call the 'unreal' gateway with ...",
   "nextCall": { "operation": "execute", "tool": "manage_asset", "action": "list", "params": { "path": "/Game" } }
 }
 ```
@@ -112,15 +97,15 @@ An unknown tool name gets `nextCall: { "operation": "search" }`, and a known too
 
 ### Behavior you'll notice
 
-| | 0.5.x | 0.6 |
-| :---: | --- | --- |
-| 🧾 | Unknown or misspelled parameters were often ignored | Refused with `UNDECLARED_PARAMETER`, listing the allowed names. Names must match `describe` exactly. |
-| ✋ | Deletes ran on request | 95 capabilities need a `consent` grant in the call ([🔐 Security](Security#consent)) |
-| ⏳ | A long call ran until the client gave up, and its result was lost | A call still running after 27 seconds answers with a task, and `get_task_result` reads its result later ([🧭 Long calls](Using-the-Gateway#long-calls)) |
-| 🗂️ | Hundreds of separate actions | Related actions are folded into families with a selector (`kind`, `edit`, …). Old names still resolve and fill in the selector for you ([🧰 Tools Reference](Tools-Reference#folded-families)). |
-| 🎯 | Some actions reported success without doing the work | Those actions were fixed or removed. A removed action answers `UNKNOWN_ACTION` with a suggestion. |
-| 📋 | Partial work could report success | Partial results are failures that list what happened (`DELETE_PARTIAL`, `PARTIAL_FAILURE`). `spawn` with a missing mesh fails with `MESH_NOT_FOUND` instead of spawning an empty actor. |
-| 🧰 | Tools could be listed and hidden per client | The listing is always the one `unreal` tool. `configure` still enables or disables internal tools, and all 23 start enabled. |
+| 0.5.x | 0.6 |
+| --- | --- |
+| Unknown or misspelled parameters were often ignored | Refused with `UNDECLARED_PARAMETER`, listing the allowed names. Names must match `describe` exactly. |
+| Deletes ran on request | 95 capabilities need a `consent` grant in the call ([Security](Security#consent)) |
+| A long call ran until the client gave up, and its result was lost | A call still running after 27 seconds answers with a task, and `get_task_result` reads its result later ([Long calls](Using-the-Gateway#long-calls)) |
+| Hundreds of separate actions | Related actions are folded into families with a selector (`kind`, `edit`, …). Old names still resolve and fill in the selector for you ([Tools Reference](Tools-Reference#folded-families)). |
+| Some actions reported success without doing the work | Those actions were fixed or removed. A removed action answers `UNKNOWN_ACTION` with a suggestion. |
+| Partial work could report success | Partial results are failures that list what happened (`DELETE_PARTIAL`, `PARTIAL_FAILURE`). `spawn` with a missing mesh fails with `MESH_NOT_FOUND` instead of spawning an empty actor. |
+| Tools could be listed and hidden per client | The listing is always the one `unreal` tool. `configure` still enables or disables internal tools, and all 23 start enabled. |
 
 Individual parameter renames (for example `sublevelPath` to `subLevelPath` on `manage_level`) are listed per release in the changelog. `describe` always shows the current names.
 
@@ -135,13 +120,13 @@ Individual parameter renames (for example `sublevelPath` to `subLevelPath` on `m
 | `MCP_METRICS_PORT` and the Prometheus endpoint | 0.6.0-beta-c | Diagnostics are in the `ue://health` resource |
 | `MCP_AUTOMATION_CLIENT_MODE`, `MCP_AUTOMATION_WS_PORTS`, `MCP_AUTOMATION_SERVER_LEGACY`, `MCP_AUTOMATION_MAX_AUTOMATION_REQUESTS_PER_MINUTE` (env) | 0.6.0-beta-c | The plugin listens; the server never does |
 | Plugin: `LogVerbosity`, `bApplyLogVerbosityToAll`, `bEnableSocketTelemetry`, `HeartbeatIntervalMs`, `EndpointUrl`, `ClientPort` | 0.6.0-beta-c | The plugin's WebSocket client mode is gone |
-| `MCP_AUTOMATION_HOST`, `MCP_AUTOMATION_PORT`, `MCP_AUTOMATION_USE_TLS`, `MCP_ADDITIONAL_PATH_PREFIXES`, `MCP_CONNECTION_TIMEOUT_MS`, `MCP_REQUEST_TIMEOUT_MS` and the other stdio server settings (env), `.env` files, the `proxy` argument | 0.6.0 | The stdio server is a relay to the plugin's native server. It reads the few variables on [⚙️ Configuration](Configuration#environment-variables-stdio-server); a `proxy` argument is ignored. |
+| `MCP_AUTOMATION_HOST`, `MCP_AUTOMATION_PORT`, `MCP_AUTOMATION_USE_TLS`, `MCP_ADDITIONAL_PATH_PREFIXES`, `MCP_CONNECTION_TIMEOUT_MS`, `MCP_REQUEST_TIMEOUT_MS` and the other stdio server settings (env), `.env` files, the `proxy` argument | 0.6.0 | The stdio server is a relay to the plugin's native server. It reads the few variables on [Configuration](Configuration#environment-variables-stdio-server); a `proxy` argument is ignored. |
 
 ## From MCP Automation Bridge to EngineWire
 
 Since 0.6.0-beta-f the editor plugin is called **EngineWire**; it was MCP Automation Bridge. Releases up to `0.6.0-beta-e` use the old name. Only the plugin's own names changed:
 
-| | Before | Now |
+|  | Before | Now |
 | --- | --- | --- |
 | **Folder** | `Plugins/McpAutomationBridge/` with `McpAutomationBridge.uplugin` | `Plugins/EngineWire/` with `EngineWire.uplugin` |
 | **Release archive** | `McpAutomationBridge-plugin-<version>.zip` | `EngineWire-plugin-<version>.zip` |
@@ -162,17 +147,13 @@ Since 0.6.0-beta-f the editor plugin is called **EngineWire**; it was MCP Automa
 
 ## Ports and defaults
 
-| | Now |
+|  | Now |
 | --- | --- |
 | **Native HTTP server** | On by default, on port `3000`; `0` gives each project a port of its own. Loopback only since 0.6.1. |
 | **WebSocket listener** | Off by default since 0.6.1 (**Always Listen**); `8090` and `8091` when on. Neither route uses it: the stdio server relays to `/mcp`. |
-| **Remote access** | New in 0.6.1, off by default: [☁️ Remote Access](Remote-Access) |
+| **Remote access** | New in 0.6.1, off by default: [Remote Access](Remote-Access) |
 | **Capability token** | Required by default since 0.6.0-beta-a (off by default in 0.5.x) |
 
----
+<p align="center"><a href="Development"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/pages/development-night.avif"><source type="image/avif" srcset="assets/pages/development-day.avif"><img src="assets/pages/development-day.webp" alt="Next: Development" width="56%"></picture></a></p>
 
-<div align="center">
-
-[← 💬 FAQ](FAQ) &nbsp;·&nbsp; [🏠 Home](Home) &nbsp;·&nbsp; [🛠️ Development →](Development)
-
-</div>
+<p align="center"><a href="FAQ">← FAQ</a> &nbsp;·&nbsp; <a href="Home">Home</a> &nbsp;·&nbsp; <a href="Development">Development →</a></p>

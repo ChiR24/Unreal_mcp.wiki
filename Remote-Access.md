@@ -1,52 +1,53 @@
-<p align="center"><img src="assets/headers/Remote-Access.svg" alt="Get started · Remote Access: ChatGPT and claude.ai in your editor" width="100%"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" type="video/mp4" srcset="assets/pages/remote-night.webp"><source type="video/mp4" srcset="assets/pages/remote-day.webp"><source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: no-preference)" type="image/avif" srcset="assets/moves/remote-night.avif"><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/pages/remote-night.avif"><source media="(prefers-reduced-motion: no-preference)" type="image/avif" srcset="assets/moves/remote-day.avif"><source type="image/avif" srcset="assets/pages/remote-day.avif"><img src="assets/pages/remote-day.webp" alt="LET IT IN. A cloud hangs over an open trapdoor in the page. The plug that comes down from it into the door is marked CHATGPT; another, CLAUDE.AI, still hangs outside." width="100%"></picture></p>
 
-ChatGPT and claude.ai run in the cloud, so they cannot reach a server on your machine. Remote access gives your editor an address on the internet and a sign-in for each app, so the ones you invite can work in it, and nobody else can. It is **off by default**, and new in 0.6.1-beta-c: the stable 0.6.0 does not have it.
+At the end of this page ChatGPT, claude.ai or another AI app in the cloud works in your editor, and does there only what you allowed. Those apps cannot reach a server on your machine, so remote access gives your editor an address on the internet and a sign-in for each app: the ones you invite get in, and nobody else. It is **off by default**, and new in 0.6.1-beta-c: the stable 0.6.0 does not have it.
 
-Claude Code, Cursor, VS Code and Claude Desktop run on your machine and don't need any of this: [🔌 Connecting Clients](Connecting-Clients).
+Claude Code, Cursor, VS Code and Claude Desktop run on your machine and don't need any of this: [Connecting Clients](Connecting-Clients).
+
+<p><a href="#1-in-the-editor-make-a-link"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/remote-1-night.avif"><img src="assets/streets/remote-1-day.avif" alt="Link: make one in the editor" width="25%" align="top"></picture></a><a href="#chatgpt-and-codex"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/remote-2-night.avif"><img src="assets/streets/remote-2-day.avif" alt="ChatGPT and Codex" width="25%" align="top"></picture></a><a href="#claude"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/remote-3-night.avif"><img src="assets/streets/remote-3-day.avif" alt="Claude" width="25%" align="top"></picture></a><a href="#what-a-cloud-app-can-and-cannot-do"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/remote-4-night.avif"><img src="assets/streets/remote-4-day.avif" alt="Limits: what a cloud app can and cannot do" width="25%" align="top"></picture></a></p>
 
 **On this page** · [How it works](#how-it-works) · [Connect an app](#connect-an-app) · [What it can and cannot do](#what-a-cloud-app-can-and-cannot-do) · [If it does not connect](#if-an-app-does-not-connect) · [How it is secured](#how-it-is-secured) · [Settings](#settings)
 
 ## How it works
 
-```mermaid
-flowchart LR
-    app["☁️ AI app in the cloud<br/>ChatGPT · Codex · Claude"]
-    relay["OpenTunnel<br/>carries bytes it cannot read"]
-    subgraph pc["💻 Your computer"]
-        door["Remote Access Port<br/>is this app signed in?"]
-        editor["Your open project<br/>only what you allowed"]
-        door --> editor
-    end
-    app -- "https" --> relay -- "still encrypted" --> door
-    classDef cloud fill:#30363d,stroke:#8b949e,color:#f0f6fc
-    classDef good fill:#238636,stroke:#3fb950,color:#ffffff
-    class app,relay,door cloud
-    class editor good
-```
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/pages/tunnel-night.avif"><source type="image/avif" srcset="assets/pages/tunnel-day.avif"><img src="assets/pages/tunnel-day.webp" alt="The way in for a cloud app. A red wire leaves a cloud, the app, and runs through a pipe marked OPENTUNNEL, which carries what it cannot read, to a red box marked DOOR, WHO IS THERE? on port 3001, and from there into the word PROJECT: only what you allowed." width="100%"></picture></p>
 
 You let an app in with a **one-time link**:
 
-1. You tick what the app may do, and the editor makes a link: its public address and a random code. The link stands for exactly what you ticked and works for 10 minutes.
+1. You tick what the app may do, and the editor makes a link: its public address and a random code. The link stands for exactly what you ticked and works for 10 minutes. The editor itself keeps only a hash of the code.
 2. You paste the link into the app as its server address, and the app starts its sign-in with it.
 3. The first app to do so is approved at once, and the link is used up. Anyone who tries it later gets a page that asks for your approval instead.
-4. The app now holds a sign-in of its own and no longer needs the link. It stays signed in for 30 days after its last use, or until you sign it out.
+4. The app now holds a sign-in of its own and no longer needs the link. It renews that by itself, and stays signed in for 30 days after its last use, or until you sign it out.
 
 From then on each call the app makes comes through the tunnel to your editor, which checks it against what you allowed and runs it in the open project. So the editor has to be open, and each project has an address and sign-ins of its own.
+
+The address runs over [OpenTunnel](https://opentunnel.xyz), a free, open-source tunnel ([source](https://github.com/anomalyco/opentunnel), MIT). The plugin has its own client for it, so there is nothing to install and no account to make.
 
 ## Connect an app
 
 ### 1. In the editor: make a link
 
 1. Open **Tools › Connect AI Apps**.
-2. Tick what the app may do (look, make changes, delete things) and, if you like, type the one folder it may touch.
-3. Click **Switch on and make a one-time link**. Within a few seconds the link shows: click **Copy**.
+2. Tick what the next app may do (look, make changes, delete things) and, if you like, type the one folder it may touch, such as `/Game/Levels`.
+3. Click **Switch on and make a one-time link** (**Make a one-time link** once remote access is on). Within a few seconds the editor has its address and the link shows, with the minutes it has left. Click **Copy**.
 
 <p align="center"><img src="assets/screenshots/remote-link.png" alt="Connect AI apps with a one-time link, a Copy button, the minutes left and a sentence that says what the link allows" width="760"></p>
 
-> [!NOTE]
-> The pictures show the newest build, where the same panel also comes first in **Project Settings › Plugins › EngineWire** (click **MCP** in the status bar). In **0.6.1-beta-c**, switch on **Let AI apps in the cloud use this editor** first, then click **Make a connect link**. Everything after that is the same.
+The text below the link says what it allows, and that is fixed when you make it: a box you tick or clear afterwards counts for the next link. Give the link to nobody else: whoever uses it first is let in.
 
-Give the link to nobody else: whoever uses it first is let in. What it allows is fixed when you make it; a box you tick or clear afterwards counts for the next link.
+> [!NOTE]
+> The pictures show the newest build, on `dev`. In **0.6.1-beta-c** the window has other names on it: switch on **Let AI apps in the cloud use this editor** first, then click **Make a connect link**. Everything after that is the same.
+
+<details>
+<summary>In the newest build the same panel is also on the settings page</summary>
+
+<br>
+
+Click the **MCP** item in the status bar: Project Settings opens at **Plugins › EngineWire**, which starts with **Connect AI apps**. It is on the **EngineWire Remote Access** page as well.
+
+<p align="center"><img src="assets/screenshots/remote-page.png" alt="Project Settings, Plugins, EngineWire: Connect AI apps comes first, with the boxes Look, Make changes and Delete things and the button Switch on and make a one-time link" width="100%"></p>
+
+</details>
 
 ### 2. In the app: paste the link
 
@@ -84,7 +85,7 @@ Custom connectors work in claude.ai, Claude Desktop and the mobile app, and all 
 2. Paste the link as the server URL and click **Continue**. Leave the sign-in method on **OAuth**, with Claude's own OAuth client, then click **Add** and **Connect**. The sign-in window opens and closes by itself.
 3. In a chat, click **+**, **Connectors**, turn it on and ask for editor work.
 
-More on [Anthropic's page](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp). Claude Desktop also has a way in without remote access: the stdio server, in [🔌 Connecting Clients](Connecting-Clients).
+More on [Anthropic's page](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp). Claude Desktop also has a way in without remote access: the stdio server, in [Connecting Clients](Connecting-Clients).
 
 #### Any other cloud agent
 
@@ -92,21 +93,23 @@ An app that can add a **remote MCP server** (Streamable HTTP) and sign in with *
 
 ### 3. Check that it worked
 
-**Connect AI Apps** lists the app. As a first request, try *"List the actors in the current level."* Each further app needs a link of its own.
+The panel names the app that connected and lists it, and in the newest build the status bar's **MCP** item reads **remote on**. As a first request, try *"List the actors in the current level."*
 
 <p align="center"><img src="assets/screenshots/remote-connected.png" alt="Connect AI apps after ChatGPT signed in: it is listed with what it may do, when it was last used and a Sign out button" width="760"></p>
 
-**To disconnect an app**, click **Sign out** beside it in the same window: its next request is refused. Switching remote access off shuts the door for every app.
+- **Another app** needs a link of its own.
+- **To disconnect an app**, click **Sign out** beside it: its next request is refused.
+- **To shut the door for every app**, switch remote access off in the same panel. Until you do, it stays on when the editor restarts.
 
 ## What a cloud app can and cannot do
 
-| | |
+| Limit | What it means |
 | --- | --- |
-| ✅ **The scopes you chose** | `read`, `write` and `destructive`, each only if you ticked it. Never `admin`. Anything else is refused with `SCOPE_NOT_GRANTED`. |
-| 📁 **The folder you chose** | With a folder set, it sees and changes only what lies inside; a change that reaches further is undone and refused (`PATH_NOT_PERMITTED`) |
-| ✋ **Consent** | Deletes and other risky actions need the same [consent grant](Security#consent) as for any client |
-| ⛔ **Never, whatever its scopes** | Python, the C++ class tools, project builds and packaging, console commands that compile or load native code, and Blueprint nodes that would run code of its choosing. Each would run code on your computer with your rights (`REMOTE_NOT_PERMITTED`). |
-| 🔑 **Owner's work** | It cannot make links, list or sign out apps, or change settings |
+| **The scopes you chose** | `read`, `write` and `destructive`, each only if you ticked it. Never `admin`. Anything else is refused with `SCOPE_NOT_GRANTED`. |
+| **The folder you chose** | With a folder set, it sees and changes only what lies inside; a change that reaches further is undone and refused (`PATH_NOT_PERMITTED`). |
+| **Consent** | Deletes and other risky actions need the same [consent grant](Security#consent) as for any client. |
+| **Never, whatever its scopes** | Python, the C++ class tools, project builds and packaging, console commands that compile or load native code, and Blueprint nodes that would run code of its choosing. Each would run code on your computer with your rights (`REMOTE_NOT_PERMITTED`). |
+| **Owner's work** | It cannot make links, list or sign out apps, or change settings. |
 
 A cloud app is given two tools: `unreal`, and `unreal_look`, its read-only twin, which runs only capabilities that look. ChatGPT runs `unreal_look` without asking and, by default, asks you to confirm a call of `unreal`. That question is ChatGPT's own, and it can be told to stop asking. The scopes and the folder are what the editor itself enforces.
 
@@ -116,22 +119,30 @@ Cloud apps hold at most half of the editor's 16 sessions, so they never lock out
 
 | You see | Do this |
 | --- | --- |
-| A sign-in page instead of a connection | The link was used already, or it is older than its 10 minutes. Make a new one. Or approve the page itself: with your project's capability token, or with **Approve** on the editor notification that shows the same code. |
-| The app says it cannot reach the server | Check that the editor is open and **Tools › Connect AI Apps** shows an address. The Output Log, filtered by `LogMcpRemoteAccess`, has one line for each request from the internet. None at all means the app never reached your editor. |
+| A sign-in page instead of a connection | The link was used already, or it is older than its 10 minutes: make a new one. Or approve the page itself: with your project's capability token, or with **Approve** on the editor notification that shows the same code as the page. |
+| The app says it cannot reach the server | The editor must be open on that project, and **Tools › Connect AI Apps** must show an address. While the tunnel connects or fails, the newest build says so there, with the reason. |
 | It is connected, but the chat does not use it | ChatGPT: start a new conversation and pick the plugin with `@`. Claude: **+**, **Connectors**, turn it on. |
 | `SCOPE_NOT_GRANTED` or `PATH_NOT_PERMITTED` | The app asked for more than its link allowed. Sign it out and connect it again with a new link that allows more. |
-| `REMOTE_NOT_PERMITTED` | The app asked for something no cloud app may do; see above |
+| `REMOTE_NOT_PERMITTED` | The app asked for something no cloud app may do: [see above](#what-a-cloud-app-can-and-cannot-do) |
 | `READ_ONLY_TOOL` | The app sent a change to `unreal_look`. The reply holds the same call for `unreal`. |
+
+This is the notification an app without a working link brings up in the editor:
+
+<p align="center"><img src="assets/screenshots/remote-approve.png" alt="Editor notification: ChatGPT wants to use this editor: look. Code NSE-3HV: approve only if your browser shows the same code, with Approve and Deny" width="352"></p>
+
+**Nothing of that?** The Output Log, filtered by `LogMcpRemoteAccess`, has one line for each request from the internet and shows how far an app got. None at all means the app never reached your editor.
 
 ## How it is secured
 
 - **A door of its own.** The tunnel forwards only to a second loopback port (3001). Everything that arrives there counts as the internet: it needs an OAuth access token or a scoped token, and the capability token is refused.
 - **Encrypted to your editor.** TLS ends inside the editor. The tunnel service relays bytes it cannot read, and the address is a random name that appears in no certificate transparency log.
 - **OAuth 2.1**, with PKCE and tokens bound to the address they were issued for. Refresh tokens work once: one that is presented again ends that app's sign-in. Every secret the editor hands out is stored only as its SHA-256.
-- **Links** work once, for 10 minutes, and at most 4 are open at a time.
+- **Links** work once, for 10 minutes, and at most 4 are open at a time. While one is on screen, a client that may see the editor's windows can read it too.
 - **The log** has a line for each request, with the app's name, the call and the answer, and never a parameter, a token or a search's words.
 
-The tunnel client is part of the plugin and speaks to the free hosted [OpenTunnel](https://opentunnel.xyz) server. To use a tunnel of your own (Cloudflare Tunnel, ngrok, or your own OpenTunnel server), set **Public URL** to its https address and forward it to the **Remote Access Port**. Never point a tunnel at the native MCP port. Your address stays the same when the editor restarts; for a new one, delete `Saved/MCP/tunnel` while the editor is closed, and connected apps sign in again.
+**A tunnel of your own** (Cloudflare Tunnel, ngrok, or your own OpenTunnel server) works too: set **Public URL** to its https address and forward it to the **Remote Access Port**. Never point a tunnel at the native MCP port.
+
+**Your address** stays the same when the editor restarts. For a new one, delete `Saved/MCP/tunnel` while the editor is closed; connected apps then sign in again.
 
 ## Settings
 
@@ -153,10 +164,6 @@ The tunnel client is part of the plugin and speaks to the free hosted [OpenTunne
 
 The same through the tool, for the owner's token only: `manage_tools` `get_remote_access`, `create_connect_link`, `list_remote_apps` and `revoke_remote_app`. The full document, with the standards behind each part, is [remote-access.md](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/remote-access.md).
 
----
+<p align="center"><a href="Using-the-Gateway"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/pages/gateway-night.avif"><source type="image/avif" srcset="assets/pages/gateway-day.avif"><img src="assets/pages/gateway-day.webp" alt="Next: Using the Gateway" width="56%"></picture></a></p>
 
-<div align="center">
-
-[← 🔌 Connecting Clients](Connecting-Clients) &nbsp;·&nbsp; [🏠 Home](Home) &nbsp;·&nbsp; [🧭 Using the Gateway →](Using-the-Gateway)
-
-</div>
+<p align="center"><a href="Connecting-Clients">← Connecting Clients</a> &nbsp;·&nbsp; <a href="Home">Home</a> &nbsp;·&nbsp; <a href="Using-the-Gateway">Using the Gateway →</a></p>
