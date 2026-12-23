@@ -29,7 +29,7 @@ EngineWire is the editor plugin's name since 0.6.0-beta-f; it used to be MCP Aut
 
 <br>
 
-Claude Code, Claude Desktop, Cursor and VS Code are covered step by step in [Connecting Clients](Connecting-Clients). A client needs either Streamable HTTP with custom headers (native route) or the ability to launch a local command (stdio route). ChatGPT, claude.ai and other apps that run in the cloud come in through [Remote Access](Remote-Access).
+Claude Code, Claude Desktop, Cursor (now Grok Build) and VS Code are covered step by step in [Connecting Clients](Connecting-Clients). A client needs either Streamable HTTP with custom headers (native route) or the ability to launch a local command (stdio route). ChatGPT, claude.ai and other apps that run in the cloud come in through [Remote Access](Remote-Access).
 
 </details>
 

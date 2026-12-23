@@ -77,7 +77,7 @@ Open `MyGame.uproject`. From a release, Unreal asks whether to rebuild the missi
 
 There are two routes, and one is enough. Both end at the same single tool.
 
-- **Claude Code, Cursor, VS Code:** take [Route A](#route-a--native-http), straight into the editor. No Node.js. You paste the project's token once, and several clients can share one editor.
+- **Claude Code, Cursor (now Grok Build), VS Code:** take [Route A](#route-a--native-http), straight into the editor. No Node.js. You paste the project's token once, and several clients can share one editor.
 - **Claude Desktop,** or any client that only launches a command: take [Route B](#route-b--stdio), through a small Node.js server. It finds the token by itself and keeps the session when the editor restarts.
 - **ChatGPT, claude.ai:** they come in [another way](#chatgpt-and-claudeai).
 

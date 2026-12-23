@@ -75,9 +75,9 @@ A call still running after 27 seconds answers anyway, with a `taskId` to read it
 </details>
 
 <details>
-<summary><b>Cursor</b></summary>
+<summary><b>Cursor</b>, now Grok Build</summary>
 
-`~/.cursor/mcp.json`, or `.cursor/mcp.json` in a project:
+`~/.cursor/mcp.json`, or `.cursor/mcp.json` in a project. The files kept their old name:
 
 ```json
 {
