@@ -195,9 +195,9 @@ On native Windows, put `cmd /c` before `npx`.
 </details>
 
 <details>
-<summary><b>Cursor, Windsurf, VS Code and others</b></summary>
+<summary><b>Cursor, Devin Desktop (once Windsurf), VS Code and others</b></summary>
 
-The same `command` / `args` / `env` block as Claude Desktop works in Cursor (`~/.cursor/mcp.json`), Windsurf (`~/.codeium/windsurf/mcp_config.json`) and most other clients. VS Code uses `"servers"` instead of `"mcpServers"` and needs `"type": "stdio"`.
+The same `command` / `args` / `env` block as for Claude Desktop goes into the file of Cursor (`~/.cursor/mcp.json`), of Devin Desktop, which was called Windsurf until June 2026 (`~/.config/devin/mcp_config.json`, on Windows `%APPDATA%\devin\mcp_config.json`), and of most other clients. VS Code uses `"servers"` instead of `"mcpServers"` and needs `"type": "stdio"`.
 
 </details>
 
