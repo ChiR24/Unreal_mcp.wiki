@@ -42,7 +42,7 @@ Every name is a door.
 <tr>
 <td width="56%" valign="top">
 
-**[Slow Time](https://enginewire.dev/slow-time)** is a 52-second short, rendered in Unreal Engine 5.8. An AI agent built it shot by shot through EngineWire: the city, the cast, the animation, twelve cameras and the render. A person directed it in plain words.
+**[Slow Time](https://enginewire.dev/slow-time)** is a 52-second short, rendered in Unreal Engine 5.8. An AI agent built it shot by shot through EngineWire: the rooftop, the animation, the effects, twelve cameras and the render. A person directed it in plain words.
 
 </td>
 <td width="44%" valign="top">
