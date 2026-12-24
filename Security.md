@@ -1,6 +1,6 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" type="video/mp4" srcset="assets/pages/security-night.webp"><source type="video/mp4" srcset="assets/pages/security-day.webp"><source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: no-preference)" type="image/avif" srcset="assets/moves/security-night.avif"><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/pages/security-night.avif"><source media="(prefers-reduced-motion: no-preference)" type="image/avif" srcset="assets/moves/security-day.avif"><source type="image/avif" srcset="assets/pages/security-day.avif"><img src="assets/pages/security-day.webp" alt="ASK FIRST. Three calls come down the red wire: LOOK and SPAWN move along, DELETE waits at a closed barrier. The full stop is a big red button marked YES." width="100%"></picture></p>
 
-This server lets a program drive your editor: create, change and delete assets, run console commands, even run Python. As it comes, only programs on your own machine that hold your project's token get in, and what deletes has to be agreed to in every call. This page says how, and how to allow less or more.
+EngineWire can create, change and delete assets, run console commands and execute Python. By default the editor listens locally and requires a token. Scopes limit what a caller may do; some actions and parameters also require consent. This page describes 0.6.1-beta-c.
 
 <p><a href="#capability-tokens"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/security-1-night.avif"><img src="assets/streets/security-1-day.avif" alt="Tokens" width="25%" align="top"></picture></a><a href="#scopes-and-scoped-tokens"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/security-2-night.avif"><img src="assets/streets/security-2-day.avif" alt="Scopes" width="25%" align="top"></picture></a><a href="#consent"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/security-3-night.avif"><img src="assets/streets/security-3-day.avif" alt="Consent" width="25%" align="top"></picture></a><a href="#refusal-codes"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/security-4-night.avif"><img src="assets/streets/security-4-day.avif" alt="Refusals" width="25%" align="top"></picture></a></p>
 
@@ -13,15 +13,15 @@ This server lets a program drive your editor: create, change and delete assets, 
 | **Network** | The plugin listens on `127.0.0.1` only. Both routes reach its native HTTP server on port `3000`, on by default. The WebSocket listener, which neither route uses, is off. |
 | **Cloud apps** | Shut out. ChatGPT, claude.ai and others get in only through [remote access](Remote-Access), off until you switch it on, with a sign-in per app |
 | **Capability token** | Required on both routes |
-| **Consent** | Required in every call to 95 capabilities: the 44 whose effect is destructive, plus 51 other writes. A removal folded into a write capability (a component, a sequence binding) asks for none |
+| **Consent** | In beta-c, 44 destructive capabilities and 51 writes require consent by default. Four more have [conditional requirements](#consent) |
 | **Console commands** | Filtered: no command chaining, no quit or crash commands |
 | **Asset paths** | `/Game`, `/Engine`, `/Script`, `/Temp`, `/Niagara`, the content mounts the editor reports (plugin and Fab content) |
-| **Record** | Every `execute` that reaches the editor, and every one the policy refuses, goes into a tamper-evident log, `Saved/EngineWire/Ledger/receipts.log`, without parameter values |
+| **Record** | The native receipt ledger records editor executions and policy refusals in `Saved/EngineWire/Ledger/receipts.log`, without the parameter values. It is not a log of discovery or every request |
 | **The plugin's own settings** | Automation can't change them, so an assistant can't lift its own limits |
 
 ## How a request is checked
 
-The plugin is the only authority. The Node.js server only relays; the plugin checks every request, whichever route it came from, **before** it reaches the editor's queue. A refused request does no editor work at all.
+The plugin is the authority. Both local routes use the same pre-queue checks. A refusal there means the handler did not run. A later failure, such as a failed save or an out-of-scope change, can occur after work has begun; check the receipt before retrying.
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/pages/checks-night.avif"><source type="image/avif" srcset="assets/pages/checks-day.avif"><img src="assets/pages/checks-day.webp" alt="The four checks on the wire before the editor. TOKEN: who is it? SCOPE: may it? CONSENT: is it sure? RULES: where to? Then the word EDITOR." width="100%"></picture></p>
 
@@ -46,13 +46,13 @@ The first time the editor starts with the plugin, it generates a random 32-byte 
 | --- | --- |
 | **Native HTTP clients** | In the `X-MCP-Capability-Token` header. Without it they get `401 Invalid capability token`. |
 | **The stdio server** | Reads the file itself (it finds the project through `UE_PROJECT_PATH`) and sends the token in the `X-MCP-Capability-Token` header, reading the file again on every request. `MCP_AUTOMATION_CAPABILITY_TOKEN` overrides the file, for when the server can't read the project folder. |
-| **Your own token** | A value typed into **Capability Token** in the plugin settings replaces the generated file |
+| **Your own token** | A value typed into **Capability Token** takes precedence over the file. Set the corresponding client token separately |
 
 - Tokens are compared in constant time, and never written to logs, receipts or health output.
-- A native session can't switch tokens halfway through.
+- A client whose token no longer matches its session needs to open a new session.
 - The file is readable by your OS user, like the rest of the project. If `Saved/` sits on a shared drive, tighten its permissions. `Saved/` is normally not committed; keep it that way.
 
-**To rotate the token**, delete `Saved/MCP/capability-token` (or clear **Capability Token**), restart the editor, and update your HTTP clients. The restart matters: the native server keeps the tokens it accepts until then. The stdio server reads the new file on its next request.
+**To rotate a generated token**, close the editor, remove `Saved/MCP/capability-token`, then reopen with authentication enabled. Update clients that store the old token. For a manual token, replace it in **Capability Token** and update the clients or `MCP_AUTOMATION_CAPABILITY_TOKEN`. Clearing that setting alone is not a file rotation.
 
 ### Turning the token off
 
@@ -110,27 +110,38 @@ For anything narrower, add entries under **Security › Scoped Tokens › Scoped
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/pages/folder-night.avif"><source type="image/avif" srcset="assets/pages/folder-day.avif"><img src="assets/pages/folder-day.webp" alt="A token held to one folder. From a red box marked TOKEN, TEAM A the wire runs in a loop round the words TEAM A, each letter with a world of its own, marked held to /Game/TeamA/. Outside the loop stand TEAM B and SHARED, grey, marked [outside this caller's paths]." width="680"></picture></p>
 
-Typical uses: a read-only token for an assistant that should only look, a token confined to one folder for an experimental agent, or a rate-limited token on a shared machine. With a path-limited token, write targets must be named explicitly: when the plugin can't prove that a write stays inside the allowed prefixes, it refuses it. It also judges what a call changed, not only what it named: a change outside the prefixes is undone and refused, and replies, listings, searches and log lines show `[outside this caller's paths]` where they would name what lies there, or leave it out.
+Typical uses: a read-only token for an assistant that should only look, a token confined to one folder for an experimental agent, or a rate-limited token on a shared machine. With a path-limited token, write targets must be named explicitly: when the plugin can't prove that a write stays inside the allowed prefixes, it refuses it. It also judges what a call changed, not only what it named: if a change spreads outside those prefixes, the plugin refuses it and attempts to undo it. Check `fullyUndone`. Replies and log lines can omit or mask paths outside the caller's scope.
 
 ## Consent
 
-95 capabilities declare a consent mode: `explicit`, or `elevated` for the most destructive, such as bulk deletes. A call to one of them must carry a grant that names that capability:
+In beta-c, 95 capabilities require consent by default, including `asset.import` and `system_control.run_script`. Four more ask only for specific parameters:
+
+| Capability | Trigger | Consent |
+| --- | --- | --- |
+| `control_actor.get_transform` (motion sampling) | a nonempty `calls` list | `elevated` |
+| `blueprint.write_graph_from_code` | `replace: true` | `explicit` |
+| `manage_pcg.decompile_placement` | `replace: true` | `explicit` |
+| `system_control.save_recipe` | a nonempty `destructive` list | `elevated` |
+
+For example, this is the `consent` part of an execute request, beside `params`. Replace the placeholder with a fresh nonce:
 
 ```json
-"consent": {
-  "capability": "control_actor.delete",
-  "acknowledge": "explicit",
-  "nonce": "62A12661-4F6A-1C97-339E-69921EE9E2A7"
+{
+  "consent": {
+    "capability": "control_actor.delete",
+    "acknowledge": "explicit",
+    "nonce": "<from describe>"
+  }
 }
 ```
 
-- `describe` returns the exact grant, as `consentGrant`. Send it back unchanged.
-- A grant covers one call to one capability. Its `nonce` makes it single-use: a replay is refused with `CONSENT_REUSED`.
+- Copy `capability`, `acknowledge` and `nonce` from `describe`'s `consentGrant`. `onlyWith` lists conditional triggers; do not send it as part of `consent`.
+- A grant covers one call to one capability. Its `nonce` is single-use: reusing a spent grant is refused with `CONSENT_REUSED`. An eligible [consent window](#consent-windows) can cover later calls without reusing that nonce.
 - It is never inferred from localhost, from earlier calls, or from an idempotency key.
 - `elevated` also satisfies an `explicit` requirement, not the other way round.
 - Consent is not permission: the caller still needs the capability's scope.
 - The plugin checks consent itself, on every route.
-- A client that can show forms (MCP `2026-07-28` with elicitation) asks you directly when the grant is missing.
+- An eligible client that supports form elicitation (MCP `2026-07-28`) can ask you directly for a missing grant. That is separate from any tool approval your client requires.
 
 > [!TIP]
 > Consent makes deleting work a deliberate step the model has to take, rather than a side effect of a loosely worded request. To approve such calls yourself, use your client's tool-approval setting for the `unreal` tool.
@@ -139,7 +150,7 @@ Typical uses: a read-only token for an assistant that should only look, a token 
 
 Off by default (**Allow Consent Windows**). When on, the consent form offers a second answer: also allow this capability, while every path it names is under the call's folder, for its next few calls or minutes, whichever ends first.
 
-- Only you open one, by that answer, and the editor asks you to press **Allow** as well.
+- The form offers a window only when eligible. By default the editor also asks you to press **Allow**.
 - It covers one capability and one caller; never elevated consent, never an `Admin` capability, never a whole content root such as `/Game/`.
 - `manage_tools list_consent_windows` lists the open ones, `revoke_consent_window` closes them, and an editor restart closes them all.
 
@@ -153,7 +164,7 @@ Off by default (**Allow Consent Windows**). When on, the consent form offers a s
 | **Epic's editor toolsets** (UE 5.8 and later, with **Use Epic's Unreal MCP** on) | `control_editor.call_editor_tool` runs a tool from Epic's Toolset Registry behind the same scopes. A tool named for deleting or resetting is refused with `DESTRUCTIVE_EDITOR_TOOL` and runs only through `call_editor_tool_destructive` (`Destructive` scope, elevated consent). A tool that would run scripts or console code, and every tool of `ConfigSettingsToolset`, which can write any settings section including this plugin's, is never called (`EDITOR_TOOL_BLOCKED`). |
 | **Rate limits** | Native HTTP allows 16 sessions and 32 connections, and per client 600 requests and 120 tool calls a minute. The WebSocket listener has optional per-client message limits (off by default). |
 | **Leases** | With several agents in one editor, `system_control lease` reserves actors, assets or folders for one of them, and another agent's write to them is refused with `LEASE_HELD`. Agents are told apart by their tokens, so give each its own [scoped token](#scopes-and-scoped-tokens). |
-| **Receipt ledger** | `system_control read_ledger` reads the log of what was run, `verify_ledger` proves nothing in it was changed, and `prove_ledger` proves one entry. A failed write to the log does not fail the call. |
+| **Receipt ledger** | `system_control read_ledger` reads recorded receipts, `verify_ledger` checks the log against its recorded head, and `prove_ledger` supplies an inclusion proof for an entry. Keep an independent copy of the head for comparison. A failed log write does not fail the call. |
 
 ## Refusal codes
 

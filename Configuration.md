@@ -123,7 +123,7 @@ Set these in the client's `env` block. None is required, but without `UE_PROJECT
 | --- | --- | --- |
 | `UE_PROJECT_PATH` | unset | Project folder or `.uproject` file. Used to read `Saved/MCP/capability-token` and `Saved/MCP/endpoint.json`, on every request. |
 | `MCP_AUTOMATION_CAPABILITY_TOKEN` | read from the token file | Token to send. Takes precedence over the file. |
-| `UNREAL_MCP_URL` | from 0.6.1-beta-c the port in `Saved/MCP/endpoint.json`, else `http://127.0.0.1:3000/mcp` | A fixed `/mcp` endpoint, for an editor on another machine. Setting it turns the endpoint file off. |
+| `UNREAL_MCP_URL` | unset | A fixed `/mcp` URL overrides project discovery. From 0.6.1-beta-c, the proxy otherwise uses the project's `Saved/MCP/endpoint.json`. An absent or invalid file falls back to `http://127.0.0.1:3000/mcp`; a valid file reporting a stopped editor does not. |
 | `UNREAL_MCP_ALLOW_REMOTE_TOKEN` | unset | `1` sends the token to an endpoint on another machine, over plain HTTP. Without it the server sends it only to this machine. |
 | `UNREAL_MCP_PROXY_CACHE` | `unreal-mcp/proxy-<port>.json` in your user cache folder | Where the editor's last tool list and instructions are kept. See [Connecting Clients](Connecting-Clients#keep-the-session-across-editor-restarts). |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` (`LOGLEVEL` also works). Logs go to stderr. |
@@ -139,12 +139,12 @@ Set in the environment that starts the editor, it replaces **Native MCP Port** f
 
 | What | Limit |
 | --- | --- |
-| **One call** | **5 minutes without any sign of progress, 1 hour in all**, on the native server (it pings an open call every 8 s, so a live call runs up to the hour). A Movie Render Queue render can wait up to its render deadline. |
-| **Answer while running** | A call still open after 27 s answers with a task to read later, so the client's own limit doesn't cut it off. The server keeps waiting for the result up to the limits above. See [Long calls](Using-the-Gateway#long-calls). |
-| Your client | Clients have their own limit per tool call. In Claude Code it is `MCP_TOOL_TIMEOUT`. Anything from 30 s up works with the 27 s answer. |
+| **One call** | The native server normally allows five minutes without progress and sends progress after eight seconds of silence. Movie Render Queue has its own render and cancellation limits. Once a running task has been returned, work with a registered cancellation handler can continue beyond the ordinary lifetime limit. |
+| **Answer while running** | An ordinary call still open after about 27 seconds returns a task to follow. The work continues. See [Long calls](Using-the-Gateway#long-calls). |
+| Your client | A 30-second client limit leaves about three seconds for overhead on the usual task path. Network delays or retries can still exceed it. |
 
 > [!IMPORTANT]
-> When a client or the server stops waiting, the editor keeps working on the request. Read a still-running call's result with `get_task_result`, or read the state again (with `inspect` or `get_summary`, for example) before retrying, or retry with the same `idempotencyKey` so the work can't run twice.
+> A client timeout does not prove that work stopped. Follow the task with `get_task_result` or check the state before retrying. A key can prevent a duplicate while the editor still holds it, not after an editor restart.
 
 An editor with a dialog open answers `EDITOR_MODAL_ACTIVE` straight away, naming the dialog, and one whose game thread has not ticked for more than 15 seconds answers `EDITOR_BLOCKED`, instead of queueing requests behind either.
 

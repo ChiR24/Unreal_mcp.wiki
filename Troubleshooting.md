@@ -66,7 +66,7 @@ Then match the HTTP status:
 
 ### `NOT_CONNECTED` from the stdio server
 
-The stdio server starts without the editor and relays to it on each call, so the tool appears even when nothing is running. Every call then answers `NOT_CONNECTED` and says why: nothing answers at the address it tried, the editor was closed, or it crashed, with the call it was running. Nothing needs reconnecting.
+The stdio proxy can list a cached or placeholder tool while the editor is offline. A tool call then returns `NOT_CONNECTED`. This means the endpoint is unavailable, not necessarily that the editor crashed. Recent proxies can use the project's endpoint, crash and in-flight records to give more detail. Check whether the last operation took effect before retrying it.
 
 1. **Start the editor** with the plugin, and check that the status bar reads **`MCP :3000`**. **`MCP off`** means the native server is off: tick **Enable Native MCP Server** and restart the editor.
 2. **Check `UE_PROJECT_PATH`.** It must name the project that is open. From 0.6.1-beta-c the server reads the port from that project's `Saved/MCP/endpoint.json`, and `UNREAL_MCP_URL` overrides that file: remove one that points at an old port. An older server calls port 3000, so on another port set `UNREAL_MCP_URL`.

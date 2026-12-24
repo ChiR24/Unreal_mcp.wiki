@@ -18,7 +18,7 @@ Each tower is one capability, in 23 blocks, one for each internal tool. The same
 | **Capabilities**: 783 | `control_actor.spawn`, `texture.create_texture` | What you search for, describe and execute |
 
 > [!TIP]
-> The full list, with each capability's effect, required scope and consent, is the generated **[Action Reference](https://github.com/ChiR24/Unreal_mcp/blob/v0.6.1-beta-c/docs/action-reference.generated.md)** of 0.6.1-beta-c. It is rebuilt from the same records the gateway validates against, so it matches its version exactly. There is one for [the stable 0.6.0](https://github.com/ChiR24/Unreal_mcp/blob/v0.6.0/docs/action-reference.generated.md) and one for [`dev`](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/action-reference.generated.md).
+> The [beta-c action reference](https://github.com/ChiR24/Unreal_mcp/blob/v0.6.1-beta-c/docs/action-reference.generated.md) lists capability IDs, effects and base requirements. Its Action column sometimes shows an internal dispatch name. Use the full ID with `describe`, then follow `nextCall` for the public action and check parameter-specific requirements. The [stable](https://github.com/ChiR24/Unreal_mcp/blob/v0.6.0/docs/action-reference.generated.md) and [`dev`](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/action-reference.generated.md) catalogs cover different versions.
 
 ## Core
 
@@ -79,12 +79,12 @@ Most compilers run the matching check on what they made and put its verdict in t
 
 ## Folded families
 
-More than a quarter of the capabilities are **families** (220 of 783), and they hold most of the callable `{tool, action}` pairs: one capability whose *selector* parameter picks the variant. That keeps the catalog small without losing any operation. Two of them:
+In beta-c, 242 of 783 capabilities have multiple `{tool, action}` pairs. Of those, 220 use a *selector* to pick the variant; the other 22 group aliases. That keeps the catalog small without losing any operation. Two of them:
 
 | Capability | Selector | Values |
 | --- | --- | --- |
 | `control_actor.spawn` | `spawnKind` | `class` (default) · `blueprint` · `batch` |
-| `texture.create_texture` | `kind` | `gradient` · `noise` · `pattern` · `text` · `ao_from_mesh` · `normal_from_height` · `resized` · `channel_pack` · `channel_extract` · `combined` |
+| `texture.create_texture` | `kind` | `gradient` · `noise` · `pattern` · `text` · `vector` · `ao_from_mesh` · `normal_from_height` · `resized` · `channel_pack` · `channel_extract` · `combined` · `from_render_target` |
 
 - `describe` shows the selector with its allowed values. A parameter only some variants read carries `variants`, naming them.
 - **Old names keep working.** Before folding, `create_noise_texture` was its own action. `{ "tool": "manage_asset", "action": "create_noise_texture" }` still describes and executes, and it fills in `kind: "noise"` for you. A value you pass yourself is never overridden: one that disagrees with the old name (`create_noise_texture` with `kind: "pattern"`) is refused with `INVALID_PARAMETER_VALUE`.
@@ -100,7 +100,7 @@ Every capability declares three things:
 | **scope** | `read` · `write` · `destructive` · `admin` | What the caller's token must hold |
 | **consent** | `none` · `explicit` · `elevated` | Whether each call needs a consent grant |
 
-95 capabilities need consent: all 44 destructive ones, plus 51 writes. How scopes and consent work is on [Security](Security).
+In beta-c, 95 capabilities require consent by default: all 44 destructive ones and 51 writes. Four others require it for [specific parameters](Security#consent). Check the installed version with `describe`.
 
 ## Ids, aliases and legacy names
 

@@ -16,7 +16,7 @@ A `2025-11-25` session is also told `tasks`: a call can be sent as a task, then 
 
 ## Server instructions
 
-At `initialize`, both routes send the same `instructions` text: the search › describe › execute workflow, how to recover from each kind of error, and path conventions. Most clients inject it into the model's context once per session. The **Server Instructions** plugin setting is appended. The stdio route sends the text it last received from the editor plus a line about itself, and that line alone until it has reached the editor once ([Configuration](Configuration#native-mcp)).
+At `initialize`, beta-c's native server describes the search › describe › execute workflow, recovery and path conventions, then appends the project's **Server Instructions**. The proxy adds its own line to the cached editor text. Without cached instructions it can return just a proxy note ([Configuration](Configuration#native-mcp)).
 
 ## Resources
 
@@ -44,15 +44,15 @@ The templates are listed, and their variables completed, but a read of one answe
 
 ## Prompts
 
-`prompts/list` returns fifteen prompts: six workflow templates and nine domain playbooks. Getting a prompt only returns text messages; it never runs anything. Clients that surface prompts often show them as slash commands.
+`prompts/list` returns fifteen prompts: six workflow templates and nine domain playbooks. Getting a prompt returns text, not an executed call. Check the step with `describe`, supply real values in `params` and obtain any required consent before execution.
 
 | Prompt | Walks through | Arguments (* required) |
 | --- | --- | --- |
 | `inspect-fix` | Inspecting a UObject and correcting one property, one reviewed call at a time | `objectPath`*, `propertyName`, `newValue` |
 | `asset-import` | Checking the destination, importing from a source you supply, validating the result | `destinationPath`*, `sourceFormat` |
-| `level-build` | Creating a working level, building its lighting, saving it | `levelPath`* |
+| `level-build` | Supply `levelName` at execution. Despite the beta-c prompt's wording, `create_level` saves and opens a new map, or opens an existing one. Check unsaved work first | `levelPath`* |
 | `blueprint-edit` | Reading a Blueprint, adding a variable and a component, compiling | `blueprintPath`*, `variableName` |
-| `validation` | Read-only validation of the project, an asset and the current level | `assetPath` |
+| `validation` | Project and asset checks. `validate_level` checks existence at `levelPath`, not the map's contents | `assetPath` |
 | `sequence-render` | Preparing and running a Movie Render Queue job for a level sequence | `sequencePath`*, `outputFormat` |
 
 Each playbook takes an optional `goal` (what you want to build, in your own words) and lists the traps of its domain, then the capabilities to reach for, in order. A model without prompt support reads the same ones through the tool, with `manage_tools` `get_playbook`:
@@ -71,7 +71,9 @@ Each playbook takes an optional `goal` (what you want to build, in your own word
 
 ## Completions
 
-`completion/complete` suggests values for prompt arguments and for the three template variables (`capabilityId`, `topic`, `assetPath`). Matches rank prefix first, then substring, subsequence, and single typos. Results are capped at 100 values and 8 KiB, and a prefix over 128 characters returns nothing.
+`completion/complete` suggests `sourceFormat` for `asset-import`, `outputFormat` for `sequence-render` and values for the template variables `capabilityId`, `topic` and `assetPath`. It tries prefix, substring and subsequence matches, falling back to one edit only when none match. The limit is 100 values, with an 8 KiB UTF-8 budget for the values after allowing the first result. Prefixes over 128 characters return no suggestions.
+
+In beta-c the render prompt suggests `jpeg` and `custom`, but the action accepts `png`, `jpg`, `bmp`, `exr` or `video`. Some steps also suggest unavailable resources. Use `describe` and the corresponding tool call instead. For an import, supply a project-local `sourcePath` and the required consent; the tagged action has no `sourceData` upload parameter.
 
 ## Progress
 

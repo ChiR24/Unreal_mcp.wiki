@@ -15,10 +15,10 @@ You will be on the version this wiki describes, with your settings and your toke
 | installed 0.6.0 from Fab | The MCP server now runs from the first start; there is nothing to switch on |
 | reached the editor from another machine | The native server no longer binds a LAN address. Use an SSH tunnel (`ssh -L 3000:127.0.0.1:3000 you@workstation`) and keep the client on `http://127.0.0.1:3000/mcp` ([Security](Security#other-machines)) |
 | use the stdio route | `unreal-engine-mcp-server` keeps working on port `3000`. `unreal-engine-mcp-server@beta` adds the `init` and `doctor` commands |
-| used the plugin's WebSocket listener | It is off by default: turn on **Always Listen** and restart the editor. A LAN address also needs **Enable TLS** |
+| used the plugin's WebSocket listener | It is off by default. Turn on **Always Listen** and restart the editor. A LAN address also requires **Allow Non Loopback**, **Require Capability Token** and **Enable TLS** |
 | used DMX, Groom, USD, Mutable, nDisplay, Live Link or another optional engine plugin through EngineWire | Those actions live in [bridge plugins](Installation#bridge-plugins): copy their folders beside `EngineWire`, and run `enable_plugin` on the engine plugin |
 | used Epic's editor toolsets | Turn on **Use Epic's Unreal MCP** ([Configuration](Configuration#epics-unreal-mcp)) |
-| build from a clone | Run `npm install`, then `npm run ortools:fetch` once. Release archives already hold both |
+| build from a clone | Run `npm ci` for the proxy and `npm run ortools:fetch` for the plugin. The editor plugin release archive includes the solver libraries |
 | turned off Movie Render Queue, Takes or MetaSound | Enabling EngineWire turns them on again: it needs them to load |
 | hand out [scoped tokens](Security#scopes-and-scoped-tokens) | A token without `write` no longer runs `export_level`, nor `screenshot` with a `path` or `export_mesh` with an `outputPath`. `execute_python` needs `destructive` as well as `write`, and a token held to folders cannot run it at all |
 | match error codes in a script | Expect `MISSING_PARAMETER`, `PIE_ACTIVE`, `PIE_NOT_RUNNING`, `INVALID_SEQUENCE` and `INVALID_ARGUMENT` where several spellings were in use, and `FEATURE_UNAVAILABLE` or `SWITCHED_OFF` instead of `ENGINE_VERSION_UNSUPPORTED` |
@@ -100,12 +100,12 @@ An unknown tool name gets `nextCall: { "operation": "search" }`, and a known too
 | 0.5.x | 0.6 |
 | --- | --- |
 | Unknown or misspelled parameters were often ignored | Refused with `UNDECLARED_PARAMETER`, listing the allowed names. Names must match `describe` exactly. |
-| Deletes ran on request | 95 capabilities need a `consent` grant in the call ([Security](Security#consent)) |
+| Deletes ran on request | In beta-c, 95 capabilities require consent by default and four more require it for specific parameters ([Security](Security#consent)) |
 | A long call ran until the client gave up, and its result was lost | A call still running after 27 seconds answers with a task, and `get_task_result` reads its result later ([Long calls](Using-the-Gateway#long-calls)) |
 | Hundreds of separate actions | Related actions are folded into families with a selector (`kind`, `edit`, …). Old names still resolve and fill in the selector for you ([Tools Reference](Tools-Reference#folded-families)). |
 | Some actions reported success without doing the work | Those actions were fixed or removed. A removed action answers `UNKNOWN_ACTION` with a suggestion. |
 | Partial work could report success | Partial results are failures that list what happened (`DELETE_PARTIAL`, `PARTIAL_FAILURE`). `spawn` with a missing mesh fails with `MESH_NOT_FOUND` instead of spawning an empty actor. |
-| Tools could be listed and hidden per client | The listing is always the one `unreal` tool. `configure` still enables or disables internal tools, and all 23 start enabled. |
+| Tools could be listed and hidden per client | Local clients see `unreal`; beta-c remote access also lists `unreal_look`. `configure` enables or disables internal tools without changing the listing. |
 
 Individual parameter renames (for example `sublevelPath` to `subLevelPath` on `manage_level`) are listed per release in the changelog. `describe` always shows the current names.
 

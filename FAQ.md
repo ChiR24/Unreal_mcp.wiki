@@ -112,7 +112,7 @@ The native HTTP route runs entirely inside the editor.
 
 <br>
 
-**Native HTTP** suits Claude Code, Cursor and VS Code: no Node.js, and several clients can share one editor. **stdio** is for Claude Desktop, or any client that only launches local commands; it also picks up the token by itself and keeps the session across editor restarts. Both expose exactly the same tool. Comparison: [Connecting Clients](Connecting-Clients).
+**Native HTTP** suits Claude Code, Cursor and VS Code: no Node.js, and several clients can share one editor. **stdio** is for Claude Desktop, or any client that only launches local commands; it reads the project token and keeps the client connected while it opens a new editor session after a restart. Both expose exactly the same tool. Comparison: [Connecting Clients](Connecting-Clients).
 
 </details>
 
@@ -121,7 +121,7 @@ The native HTTP route runs entirely inside the editor.
 
 <br>
 
-They are released together under the same number, but the stdio server only relays to the plugin's native server, so the current npm package works with any 0.6 plugin, the Fab build included. A 0.5.x plugin serves 23 separate tools instead of `unreal`. The plugin's version is in **Edit › Plugins** and in `EngineWire.uplugin`.
+The 0.6 proxy relays calls to the plugin's native gateway, but versions differ in how they find the port. Before 0.6.1-beta-c, set `UNREAL_MCP_URL` for a non-default port. The npm beta tag may lag the GitHub pre-release. A 0.5.30 plugin serves 23 separate tools instead of `unreal`. The plugin's version is in **Edit › Plugins** and in `EngineWire.uplugin`.
 
 </details>
 
@@ -130,7 +130,7 @@ They are released together under the same number, but the stdio server only rela
 
 <br>
 
-While the editor is down, calls answer `NOT_CONNECTED`, and the first call after it's back goes through, with no reconnect. A client connected straight to the native HTTP route may have to be reconnected by hand. See [Connecting Clients](Connecting-Clients#keep-the-session-across-editor-restarts).
+While the editor is down, tool calls answer `NOT_CONNECTED`. The proxy automatically opens a new session when the editor is available again. A client connected straight to the native HTTP route may have to be reconnected by hand. See [Connecting Clients](Connecting-Clients#keep-the-session-across-editor-restarts).
 
 </details>
 
@@ -168,7 +168,7 @@ One editor serves up to 16 native HTTP sessions, for example Claude Code and Cur
 
 <br>
 
-Any call still going after 27 seconds answers early, so your client's time limit doesn't cut it off, and the editor keeps working on it. Don't send it again: read its result with `get_task_result` and the `taskId` the answer gave, or stop it with `cancel_task`. A client that speaks MCP tasks gets a task instead. See [Using the Gateway › Long calls](Using-the-Gateway#long-calls).
+An ordinary long-running call returns a task after about 27 seconds while the editor continues working. Don't send it again: read its result with `get_task_result` and the `taskId` the answer gave, or stop it with `cancel_task`. A client that speaks MCP tasks gets a task instead. See [Using the Gateway › Long calls](Using-the-Gateway#long-calls).
 
 </details>
 
@@ -184,13 +184,13 @@ The generated [Action Reference](https://github.com/ChiR24/Unreal_mcp/blob/v0.6.
 ## Safety and privacy
 
 <details>
-<summary><b>Can it wreck my project?</b> It can change and delete things, so it asks first and keeps a record.</summary>
+<summary><b>Can it wreck my project?</b> It can change or delete work. Use source control and limit permissions.</summary>
 
 <br>
 
 - Destructive capabilities need a per-call [consent grant](Security#consent).
-- `control_editor.undo` steps back through editor transactions, and each reply says whether undo takes that change back.
-- Every call that ran is in a tamper-evident log ([receipt ledger](Security#other-safeguards)).
+- `control_editor.undo` steps back through editor transactions, not every change. Check the `undo` information when present; it does not restore saved files.
+- The [receipt ledger](Security#other-safeguards) records editor executions and policy refusals, not every request. A failed log write does not stop the action.
 - Partial failures are reported, not hidden.
 
 **Use source control anyway**, and commit before letting an assistant loose on a big task.

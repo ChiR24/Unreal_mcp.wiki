@@ -80,7 +80,7 @@ Open `MyGame.uproject`. From a release, Unreal asks whether to rebuild the missi
 There are two routes, and one is enough. Both end at the same single tool.
 
 - **Claude Code, Cursor (now Grok Build), VS Code:** take [Route A](#route-a--native-http), straight into the editor. No Node.js. You paste the project's token once, and several clients can share one editor.
-- **Claude Desktop,** or any client that only launches a command: take [Route B](#route-b--stdio), through a small Node.js server. It finds the token by itself and keeps the session when the editor restarts.
+- **Claude Desktop,** or any client that only launches a command: take [Route B](#route-b--stdio), through a small Node.js server. It reads the project token and keeps the client connected across editor restarts.
 - **ChatGPT, claude.ai:** they come in [another way](#chatgpt-and-claudeai).
 
 ### Route A · Native HTTP
@@ -115,7 +115,7 @@ There are two routes, and one is enough. Both end at the same single tool.
 > Treat the token like a password. Anyone who has it can drive your editor. See [Security](Security#capability-tokens).
 
 > [!TIP]
-> This route is cut off whenever the editor closes, and the client may have to be reconnected by hand. To keep one session through editor restarts, take [Route B](#route-b--stdio).
+> This route is cut off whenever the editor closes, and the client may have to be reconnected by hand. To keep the client connected while the proxy opens a new editor session, take [Route B](#route-b--stdio).
 
 ### Route B · stdio
 
@@ -137,13 +137,13 @@ Add this to your client's MCP configuration. For Claude Desktop the file is `%AP
 
 `UE_PROJECT_PATH` is your project folder, or its `.uproject` file. Restart the client after editing its config.
 
-**Or let the package write the entry** (new in the 0.6.1 betas). This shows it for Claude Code's `.mcp.json`; `cursor`, `vscode`, `gemini` and `codex` work too, and `--write` saves it and keeps the file's other servers:
+**For Claude Code, not Claude Desktop**, run this in the workspace where `.mcp.json` belongs. `--project` sets the Unreal project path, not the config destination. Review the preview before adding `--write`. See [client setup](Connecting-Clients#route-b-stdio-through-nodejs) for other targets:
 
 ```bash
 npx unreal-engine-mcp-server@beta init claude --project C:/Path/To/MyGame
 ```
 
-The server reads two things from your project: the capability token and, from 0.6.1-beta-c, the port the editor listens on (`Saved/MCP/endpoint.json`). An older one calls port 3000 unless `UNREAL_MCP_URL` names another. While the editor is closed every tool call answers `NOT_CONNECTED`, and the first call after it is back goes through, with no reconnect.
+The proxy reads the project token and, from 0.6.1-beta-c, the port in `Saved/MCP/endpoint.json`. The generated entry launches the untagged npm package, which can be older than the beta. Older proxies use port 3000 unless you set `UNREAL_MCP_URL`. If the endpoint is unavailable, tool calls answer `NOT_CONNECTED`; the proxy can reconnect automatically.
 
 ### ChatGPT and claude.ai
 

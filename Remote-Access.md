@@ -99,19 +99,19 @@ The panel names the app that connected and lists it, and in the newest build the
 
 - **Another app** needs a link of its own.
 - **To disconnect an app**, click **Sign out** beside it: its next request is refused.
-- **To shut the door for every app**, switch remote access off in the same panel. Until you do, it stays on when the editor restarts.
+- **To shut the door for every app**, switch remote access off in the same panel. A saved allowance can persist across restarts. A run-only allowance is not saved; setting `ENGINEWIRE_REMOTE_URL` again at launch allows that run.
 
 ## What a cloud app can and cannot do
 
 | Limit | What it means |
 | --- | --- |
 | **The scopes you chose** | `read`, `write` and `destructive`, each only if you ticked it. Never `admin`. Anything else is refused with `SCOPE_NOT_GRANTED`. |
-| **The folder you chose** | With a folder set, it sees and changes only what lies inside; a change that reaches further is undone and refused (`PATH_NOT_PERMITTED`). |
+| **The folder you chose** | With a folder set, the plugin restricts paths and filters replies. If an edit spreads outside the folder it attempts to undo the change and reports `PATH_NOT_PERMITTED`. Check `fullyUndone` rather than assuming rollback succeeded. |
 | **Consent** | Deletes and other risky actions need the same [consent grant](Security#consent) as for any client. |
 | **Never, whatever its scopes** | Python, the C++ class tools, project builds and packaging, console commands that compile or load native code, and Blueprint nodes that would run code of its choosing. Each would run code on your computer with your rights (`REMOTE_NOT_PERMITTED`). |
 | **Owner's work** | It cannot make links, list or sign out apps, or change settings. |
 
-A cloud app is given two tools: `unreal`, and `unreal_look`, its read-only twin, which runs only capabilities that look. ChatGPT runs `unreal_look` without asking and, by default, asks you to confirm a call of `unreal`. That question is ChatGPT's own, and it can be told to stop asking. The scopes and the folder are what the editor itself enforces.
+A cloud app sees `unreal` and `unreal_look`. The latter permits search, describe and execution of capabilities classified as `read`. Some reads affect the viewport, and some parameters require additional scopes or consent. `readOnlyHint` is advice to the client, not a promise about when it will ask you. The editor enforces permissions.
 
 Cloud apps hold at most half of the editor's 16 sessions, so they never lock out the clients on your machine.
 

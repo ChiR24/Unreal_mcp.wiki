@@ -77,19 +77,19 @@ Nobody has to learn these names: the assistant searches for them in plain words.
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/pages/wiring-night.avif"><source type="image/avif" srcset="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/pages/wiring-day.avif"><img src="https://raw.githubusercontent.com/wiki/ChiR24/Unreal_mcp/assets/pages/wiring-day.webp" alt="How the parts connect. Claude Code, Cursor and VS Code run by HTTP straight into the plugin, EngineWire. Claude Desktop goes by stdio through a small Node.js relay to the same plugin. A cloud with ChatGPT and claude.ai comes in by HTTPS, through a socket of its own. The plugin is wired to the editor." width="100%"></picture></p>
 
 - **One plugin does the work.** EngineWire is an editor-only C++ plugin with an MCP server inside. It answers searches itself and runs every change on the editor's own thread.
-- **Two ways in on your machine.** Over HTTP straight into the plugin, with no Node.js. Or over stdio through a small Node.js relay, which keeps the session when the editor restarts. Both show the same single tool, `unreal`. [Connecting Clients](Connecting-Clients) helps you pick.
+- **Two ways in on your machine.** Use HTTP directly, with no Node.js, or use the stdio proxy. It keeps the client connected and opens a new editor session after a restart. Both list `unreal`. [Connecting Clients](Connecting-Clients) compares the routes.
 - **A third for the cloud.** ChatGPT and claude.ai cannot reach your machine. [Remote Access](Remote-Access) lets in the ones you invite, each with its own sign-in and limits, and is off until you switch it on.
-- **It asks first.** Everything listens on `127.0.0.1` and needs your project's token. What deletes needs a consent grant in every call. [Security](Security) has the whole model.
+- **Permissions.** Local MCP uses loopback and requires a token by default. Cloud apps use a separate endpoint. The action and its parameters determine when [consent](Security#consent) is required.
 
 ## Versions
 
 | | **0.6.1** (this wiki) | 0.6.0 | 0.5.30 |
 | --- | --- | --- | --- |
 | Status | In beta. The newest build is [0.6.1-beta-c](https://github.com/ChiR24/Unreal_mcp/releases/tag/v0.6.1-beta-c), a pre-release on GitHub | **Stable**: the release GitHub marks Latest | Previous stable release |
-| npm | `unreal-engine-mcp-server@beta` | `unreal-engine-mcp-server` (`latest`) | `unreal-engine-mcp-server@0.5.30` |
+| npm | `unreal-engine-mcp-server@beta` (can lag the GitHub pre-release) | `unreal-engine-mcp-server@0.6.0` | `unreal-engine-mcp-server@0.5.30` |
 | Capabilities | 783 | 453 | — |
 | Unreal Engine | 5.0 to 5.9 | 5.0 to 5.8 | 5.0 to 5.8 |
-| What the client sees | One tool, `unreal`, with `search` · `describe` · `execute` · `configure` | The same | 23 separate tools (`manage_asset`, `control_actor`, …) |
+| Local tool listing | `unreal`, with `search` · `describe` · `execute` · `configure` | The same | 23 separate tools (`manage_asset`, `control_actor`, …) |
 | Editor plugin | **EngineWire** | **EngineWire** (betas up to 0.6.0-beta-e ship it as `McpAutomationBridge`) | `McpAutomationBridge` |
 
 On an older one? [Upgrading](Upgrading) says what changes and what to do, in a short list for [0.6.0](Upgrading#from-060-to-061) and a longer one for [0.5.x](Upgrading#from-05x-to-06).

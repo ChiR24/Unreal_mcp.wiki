@@ -1,6 +1,6 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" type="video/mp4" srcset="assets/pages/gateway-night.webp"><source type="video/mp4" srcset="assets/pages/gateway-day.webp"><source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: no-preference)" type="image/avif" srcset="assets/moves/gateway-night.avif"><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/pages/gateway-night.avif"><source media="(prefers-reduced-motion: no-preference)" type="image/avif" srcset="assets/moves/gateway-day.avif"><source type="image/avif" srcset="assets/pages/gateway-day.avif"><img src="assets/pages/gateway-day.webp" alt="ONE TOOL. The red wire runs through three stops, SEARCH, DESCRIBE and EXECUTE, and then into the full stop." width="100%"></picture></p>
 
-Your client sees exactly one tool, **`unreal`**, and everything the editor can do sits behind it. Your assistant drives it by itself. Read this page to know what it does, to write better requests, to find out why a call failed, or to build a client of your own.
+A local client sees one tool, **`unreal`**, for the editor capabilities. Remote access also lists `unreal_look`. Read this page to know what it does, to write better requests, to find out why a call failed, or to build a client of your own.
 
 <p><a href="#search"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/gateway-1-night.avif"><img src="assets/streets/gateway-1-day.avif" alt="Search" width="25%" align="top"></picture></a><a href="#describe"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/gateway-2-night.avif"><img src="assets/streets/gateway-2-day.avif" alt="Describe" width="25%" align="top"></picture></a><a href="#execute"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/gateway-3-night.avif"><img src="assets/streets/gateway-3-day.avif" alt="Execute" width="25%" align="top"></picture></a><a href="#when-a-call-fails"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/gateway-4-night.avif"><img src="assets/streets/gateway-4-day.avif" alt="Errors: when a call fails" width="25%" align="top"></picture></a></p>
 
@@ -10,16 +10,16 @@ Your client sees exactly one tool, **`unreal`**, and everything the editor can d
 
 | | The model sends | The tool answers |
 | :---: | --- | --- |
-| **1** | **`search`**, with 2 to 4 words that name a verb and an object: `spawn actor` | The capabilities that match, each with a one-line summary and a `nextCall` |
+| **1** | **`search`**, with 2 to 4 words that name a verb and an object: `spawn actor` | Matching capabilities with a summary and a `nextCall`. A confident first hit can include the full summary |
 | **2** | **`describe`**: the `nextCall` of the row that fits, unchanged | The exact contract of that one capability, and the `nextCall` to run it |
 | **3** | **`execute`**: that `nextCall`, with `params` filled in from the names `describe` listed | The request is checked, runs in the editor, and comes back as data with a receipt of what it changed |
 
-A fourth operation, [**`configure`**](#configure), switches groups of internal tools on and off and never touches the editor. An app signed in through [remote access](Remote-Access) also gets `unreal_look`, the read-only twin of `unreal`.
+Use [**`configure`**](#configure) to inspect and switch internal tools. Through [remote access](Remote-Access), `unreal_look` allows discovery and execution of actions classified as `read`, not `configure`.
 
 > [!TIP]
 > Search rows, describe replies and most refusals carry a **`nextCall`**, a ready-to-send request for the next step. A model that follows `nextCall` rarely gets lost. Nothing is built from guessed names.
 
-The replies on this page come from the plugin, trimmed for length. Both routes return them as they are: the stdio server relays them.
+The trimmed examples show the beta-c response format. Results, counts and ordering vary by project and ranking mode. Use the values returned by your editor, not the example IDs or nonces.
 
 ## search
 
@@ -34,7 +34,7 @@ The replies on this page come from the plugin, trimmed for length. Both routes r
 {
   "success": true,
   "operation": "search",
-  "catalogRevision": "8baedf318cc69404",
+  "catalogRevision": "39b3f1128a6ed393",
   "filters": {},
   "results": [
     {
@@ -46,7 +46,6 @@ The replies on this page come from the plugin, trimmed for length. Both routes r
       "summary": "Place actors in the level, or in the running game ...",
       "effect": "write",
       "intent": "world.compile",
-      "outputs": ["success", "message", "details", "name", "undo", "groundZ", "..."],
       "runnable": true,
       "nextCall": { "operation": "describe", "capability": "control_actor.spawn" },
       "signature": {
@@ -83,17 +82,19 @@ The replies on this page come from the plugin, trimmed for length. Both routes r
 
 </details>
 
-Each row names the capability and the `parentTool` and `action` that run it, whether it reads, writes or destroys (`effect`), whether it can run here (`runnable`, with `availability` saying why when it cannot), its `policy` when it needs consent, the fields its reply carries (`outputs`) and a one-line summary. A clear first hit that needs no consent also carries `signature` and `executeCall`: fill `params` from the signature and send `executeCall` to skip `describe`. `total` counts every match; `hasMore` and `nextCursor` page through them. Rows also name `planners`: the capabilities that do the whole job the row is one step of. `ranking` says whether the plugin ranked by words and meaning (`hybrid`) or by words alone (`lexical`, for the first minute or two after the first start). Recipes the project saved come back under `recipes` when they match.
+A row names the capability, `parentTool`, `action` and `effect`. If it cannot run here, `runnable: false` and `availability` explain why. Use `describe` for the output fields. The `policy` block appears for base consent; a parameter can still require a grant when that block is absent.
+
+A clear first hit with no base consent can include `signature` and `executeCall` if they fit the budget. `total`, `hasMore` and `nextCursor` describe paging. `planners` can suggest a larger job. `ranking` distinguishes word matching (`lexical`) from hybrid ranking. An unfiltered first page can also list matching saved `recipes` if the caller may read this project.
 
 | Field | Use |
 | --- | --- |
-| `query` | 2-4 plain words: `spawn actor`, `add variable blueprint`, `save level`, `set light intensity`. A typo is read as the word it was meant to be, and `corrected` says so. |
-| `goal` | The user's whole task, in their own words. The capabilities that do the whole job come back under `forGoal`, so the model can check those before building it step by step. |
+| `query` | Try 2–4 plain words such as `spawn actor`, `add variable blueprint`, `save level` or `set light intensity`. `corrected` lists spelling changes when the server makes them. |
+| `goal` | The user's wider task. `forGoal` can suggest capabilities that handle more of it in one operation. |
 | `intent` | One of 12 verbs a request can be, such as `world.compile`, `verify.prove` or `patch.apply`. The first page of a search groups its matches by them (`intents`). |
 | `domain` `family` `tool` `action` `capability` | Narrow to one area, for example `"domain": "widget"` or `"tool": "manage_sequence"`, or to one capability. The reply echoes them as `filters`. |
-| `effect` | `read`, `write` or `destructive`. `"effect": "read"` is handy for "look, don't touch". |
+| `effect` | `read`, `write` or `destructive`. This is the action's classification, not a guarantee that no transient state changes. Check its parameters and policy. |
 | `limit` `offset` `cursor` | Paging. `limit` defaults to 12 and caps at 25 (a value outside that is clamped, and `coercions` says so); pass `nextCursor` back as `cursor` to continue. |
-| `maxBytes` | Byte ceiling for the reply (512 to 262,144). Rows drop from the end until it fits, and `truncationReason` says `byte-budget`; when not even one row fits, `budgetExceeded` says so. |
+| `maxBytes` | Character budget for the serialized rows, not a byte limit on the entire reply (default 24,576; range 512–262,144). The wire reason is still `byte-budget`. If no row fits, `budgetExceeded` is true and there is no `nextCursor`; increase the budget. |
 
 ## describe
 
@@ -168,7 +169,7 @@ The reply is the whole contract for that one capability and nothing else: parame
 | `{ "operation": "describe", "tool": "manage_asset", "action": "create_noise_texture" }` | The contract an old name resolves to: the `texture.create_texture` family, with `migratedFrom` naming the old pair. Executing the old name fills in `kind: "noise"` for you. |
 | `{ "operation": "describe", "capability": "control_actor.spawn", "grammar": "gbnf" }` | A grammar of that capability's execute call, for a local model (llama.cpp, XGrammar; `json-schema` for Outlines or vLLM). A model held to it cannot name an undeclared parameter or send a value of the wrong type. |
 
-A listing shows 50 rows unless `limit` is set, and `offset` pages through it.
+Browse listings default to 50 rows. A tool summary lists its actions without that limit unless you request a page. Use `offset` for the next page.
 
 ## execute
 
@@ -243,7 +244,7 @@ When every expectation of a change holds, it is kept as a **play test** of the l
 
 ### Consent
 
-95 capabilities require a consent grant: all 44 destructive ones, plus 51 writes such as duplicating an asset. `describe` returns the exact grant, here from `{ "operation": "describe", "tool": "control_actor", "action": "delete", "param": "actorName" }`:
+In beta-c, 95 capabilities require consent by default (44 destructive and 51 writes), and four more ask only for [specific parameters](Security#consent). Copy `capability`, `acknowledge` and `nonce` from `consentGrant`; `onlyWith`, if present, explains the triggers. For example, describe `{ "operation": "describe", "tool": "control_actor", "action": "delete", "param": "actorName" }` to get a fresh grant:
 
 ```json
 {
@@ -281,7 +282,7 @@ Optional controls go in a top-level `options` object, never inside `params`:
 
 | Option | Effect |
 | --- | --- |
-| `idempotencyKey` | 1-128 characters. Repeating an execute with the same key and parameters returns the first receipt instead of running again, so retries are safe. |
+| `idempotencyKey` | 1–128 characters. A matching completed request can replay its receipt for the same caller while the editor retains the entry. The ledger does not survive an editor restart. |
 | `expectedCatalogRevision` | Refuse with `STALE_STATE` if the catalog changed since you read it |
 | `expectedRevisions` | `{ selection, level, assetRegistry, package }` counters, as the `ue://state/revisions` resource reports them. Refuse with `STALE_STATE` if any moved. |
 | `timeoutMs` | Accepted (1 to 600,000 ms) but not applied yet: a call runs under the server's own limits |
@@ -323,14 +324,14 @@ Clients commonly give up on a tool call after 30 seconds, while a lighting build
 }
 ```
 
-- `outcome` is the reply the call would have given. Each caller's last 32 tasks are kept on disk (`Saved/MCP/Tasks`), so they survive an editor restart: a finished one still answers its result, and one the restart cut off says so. An unknown id answers `TASK_NOT_FOUND`.
+- `outcome` is the reply the call would have given. The store normally keeps up to 32 tasks per caller on disk (`Saved/MCP/Tasks`), without evicting a working task to meet that limit. After a restart, retained completed tasks can still return results; interrupted tasks report the loss. An unknown id answers `TASK_NOT_FOUND`.
 - **Stop it** with `manage_tools` `cancel_task`. A queued call never runs; a package, a cook, a lighting, HLOD or UBT build is stopped; a step that cannot be interrupted is said to run to its end.
-- **A client that speaks MCP tasks** gets a task instead of this receipt, and reads or cancels it with `tasks/get` and `tasks/cancel`.
-- A call sent with `options.idempotencyKey` can also be sent again with the same key once it is done: it answers with the real result instead of running twice.
+- **MCP task clients** can request a task handle. Use `tasks/get` for its status and `tasks/cancel` to request cancellation. In a `2025-11-25` session, use `tasks/result` to read the completed result.
+- For a keyed call, the same caller can recover a completed result by replaying the same request while the editor still holds the key. After a restart or eviction, check what changed before sending another write.
 
 ## configure
 
-`configure` runs one `manage_tools` action. It changes which internal tools `execute` may use. The visible tool list never changes: it is always just `unreal`.
+In beta-c, use `configure` for the internal tool manager and `execute` for task results and cancellation. Enabling a group does not change the MCP tool listing: local clients see `unreal`, remote apps also see `unreal_look`.
 
 ```json
 { "operation": "configure", "action": "disable_category", "params": { "category": "gameplay" } }
@@ -378,7 +379,7 @@ Every failure carries `errorCode` and `message`. Where the gateway can name the 
 | `UNKNOWN_TOOL` `UNKNOWN_ACTION` `UNKNOWN_CAPABILITY` | A name was guessed | `search` again |
 | `REPEATED_FAILURE` | The same call already failed three times in a row, so it was not run | Change its params, or read its contract with `describe` |
 | `UNDECLARED_PARAMETER` `MISSING_REQUIRED_PARAMETER` `MISSING_REQUIRED_ONEOF` `INVALID_PARAMETER_VALUE` `INVALID_PARAMETER_TYPE` `OUT_OF_RANGE` | Parameters don't match the contract (`OUT_OF_RANGE`: a number, a text's length or a list's size outside its bounds) | Read `pointer` and `suggestions`, or send the `nextCall` |
-| `CONSENT_REQUIRED` `CONSENT_REUSED` `CONSENT_NOT_ISSUED` | The capability needs a (fresh) consent grant; `CONSENT_NOT_ISSUED` means the grant's nonce was missing, made up, too old or minted for another capability | `describe` for a grant, send it once and unchanged |
+| `CONSENT_REQUIRED` `CONSENT_REUSED` `CONSENT_NOT_ISSUED` | The capability or one of its parameters requires a fresh grant, or the supplied nonce was invalid or already spent | `describe` the capability and triggering parameter. Copy `capability`, `acknowledge` and `nonce` into `consent` |
 | `NOT_CONNECTED` `TOKEN_REFUSED` | The editor isn't reachable; it runs but refused the token | Start the editor, or fix the token; see [Troubleshooting](Troubleshooting) |
 | `FEATURE_UNAVAILABLE` `SWITCHED_OFF` `..._PLUGIN_NOT_ENABLED` `..._NOT_BUILT` | This engine or build lacks what the capability needs, or an engine plugin is off | Enable the plugin it names ([bridge plugins](Installation#bridge-plugins)) |
 | `EDITOR_STATE_MISMATCH` | The capability doesn't run in this state, such as an edit while Play runs | Stop Play, then retry |

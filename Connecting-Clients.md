@@ -70,7 +70,7 @@ Or commit a project-scoped `.mcp.json` that reads the token from an environment 
 }
 ```
 
-A call still running after 27 seconds answers anyway, with a `taskId` to read its result once the editor is done ([long calls](Using-the-Gateway#long-calls)), so a client limit per tool call of 30 seconds or more is enough. In Claude Code that limit is the `MCP_TOOL_TIMEOUT` environment variable (milliseconds).
+An ordinary call still running after about 27 seconds returns a `taskId` ([long calls](Using-the-Gateway#long-calls)). A 30-second client limit leaves little room for network delays. Follow the task instead of repeating the write.
 
 </details>
 
@@ -126,7 +126,7 @@ A call still running after 27 seconds answers anyway, with a `taskId` to read it
 <details>
 <summary><b>Other clients</b></summary>
 
-Any client that supports **Streamable HTTP** and custom request headers works with the URL and header above. If yours can't send headers, use [Route B](#route-b-stdio-through-nodejs) instead, or switch off **Require Capability Token**. Read [Security › Turning the token off](Security#turning-the-token-off) first: that lets any program on your machine drive the editor.
+Any client that supports **Streamable HTTP** and custom request headers works with the URL and header above. If yours can't send headers, use [Route B](#route-b-stdio-through-nodejs) instead. Keep **Require Capability Token** on.
 
 </details>
 
@@ -150,7 +150,7 @@ LogMcpNativeTransport: tools/call completed: DF2B071B48E19342B5BC1D92188B5605 (t
 
 ## Route B: stdio through Node.js
 
-The package is `unreal-engine-mcp-server` on npm: a small stdio proxy in front of the plugin's native server, which must be on ([step 1 of Route A](#1-switch-it-on)). It relays every call to the port the editor of your project listens on.
+The package is `unreal-engine-mcp-server` on npm: a small stdio proxy in front of the plugin's native server, which must be on for editor calls ([step 1 of Route A](#1-switch-it-on)). It answers `initialize` and `ping` itself and relays tool calls to the editor. The proxy version determines whether it discovers the project's port.
 
 **Let it write the config for you.** Run this where the config file belongs (for Claude Code, Cursor and VS Code, your workspace):
 
@@ -158,7 +158,7 @@ The package is `unreal-engine-mcp-server` on npm: a small stdio proxy in front o
 npx unreal-engine-mcp-server@beta init claude --project C:/Path/To/MyGame
 ```
 
-It shows the entry for that client and changes nothing; add `--write` to save it. The file's other servers stay as they are. Clients it knows: `claude` (Claude Code's `.mcp.json`), `cursor`, `vscode`, `gemini` and `codex`. On Windows it writes the `cmd /c npx` form those clients need.
+The preview writes nothing. Review it privately: it can include other servers' settings. `--write` updates `unreal-engine` in the current folder's JSON config for `claude` (Claude Code, not Desktop), `cursor`, `vscode` or `gemini`. `codex` uses the home folder's `.codex/config.toml`; edit an existing server section by hand. `--project` sets `UE_PROJECT_PATH`, not the config location. The entry launches the untagged npm package (`cmd /c npx` on Windows), even when `init` itself ran with `@beta`.
 
 **Or add it by hand.**
 
@@ -215,9 +215,9 @@ Everything else is on [Configuration](Configuration#environment-variables-stdio-
 
 ### Keep the session across editor restarts
 
-The server stays up while the editor is down, so the client never has to reconnect:
+The stdio connection stays open while the editor is down. The proxy replaces the upstream session; it does not preserve the editor's in-memory state:
 
-- **Editor down:** every tool call answers `NOT_CONNECTED` instead of failing the connection, and the client stays connected. After a crash the answer names the call the editor was running.
+- **Editor down:** tool calls answer `NOT_CONNECTED` and the client stays connected to the proxy. Where crash and in-flight records are available, the proxy can identify the interrupted call. Check its effect before repeating it.
 - **Editor back:** the next call opens a new session with the editor and runs. After an editor restart, the call that finds the old session gone is sent again once, on the new one.
 - **Tool list:** the server keeps the editor's last tool list and instructions in a cache file, so a client that starts before the editor still sees the real `unreal` tool (on a first run, before any list was kept, a short placeholder `unreal` tool stands in until the editor answers).
 - **Token:** `MCP_AUTOMATION_CAPABILITY_TOKEN`, else the token file of the project in `UE_PROJECT_PATH`, read on every request. It travels in the `X-MCP-Capability-Token` header.
