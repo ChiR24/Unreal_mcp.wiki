@@ -36,10 +36,10 @@ The address runs over [OpenTunnel](https://opentunnel.xyz), a free, open-source 
 The text below the link says what it allows, and that is fixed when you make it: a box you tick or clear afterwards counts for the next link. Give the link to nobody else: whoever uses it first is let in.
 
 > [!NOTE]
-> The pictures show the newest build, on `dev`. In **0.6.1-beta-c** the window has other names on it: switch on **Let AI apps in the cloud use this editor** first, then click **Make a connect link**. Everything after that is the same.
+> **Still on 0.6.1-beta-c?** The window has other names there: switch on **Let AI apps in the cloud use this editor** first, then click **Make a connect link**. Everything after that is the same.
 
 <details>
-<summary>In the newest build the same panel is also on the settings page</summary>
+<summary>The same panel is also on the settings page</summary>
 
 <br>
 
@@ -93,12 +93,12 @@ An app that can add a **remote MCP server** (Streamable HTTP) and sign in with *
 
 ### 3. Check that it worked
 
-The panel names the app that connected and lists it, and in the newest build the status bar's **MCP** item reads **remote on**. As a first request, try *"List the actors in the current level."*
+The panel names the app that connected and lists it, and the status bar's **MCP** item reads **remote on**. As a first request, try *"List the actors in the current level."*
 
 <p align="center"><img src="assets/screenshots/remote-connected.png" alt="Connect AI apps after ChatGPT signed in: it is listed with what it may do, when it was last used and a Sign out button" width="760"></p>
 
 - **Another app** needs a link of its own.
-- **To disconnect an app**, click **Sign out** beside it: its next request is refused.
+- **To disconnect an app**, click **Sign out** beside it. What it has open ends within a second, and its next request is refused.
 - **To shut the door for every app**, switch remote access off in the same panel. A saved allowance can persist across restarts. A run-only allowance is not saved; setting `ENGINEWIRE_REMOTE_URL` again at launch allows that run.
 
 ## What a cloud app can and cannot do
@@ -106,7 +106,7 @@ The panel names the app that connected and lists it, and in the newest build the
 | Limit | What it means |
 | --- | --- |
 | **The scopes you chose** | `read`, `write` and `destructive`, each only if you ticked it. Never `admin`. Anything else is refused with `SCOPE_NOT_GRANTED`. |
-| **The folder you chose** | With a folder set, the plugin restricts paths and filters replies. If an edit spreads outside the folder it attempts to undo the change and reports `PATH_NOT_PERMITTED`. Check `fullyUndone` rather than assuming rollback succeeded. |
+| **The folder you chose** | With a folder set, the plugin restricts paths and filters replies. If an edit spreads outside the folder it attempts to undo the change and reports `PATH_NOT_PERMITTED`. Check `fullyUndone` rather than assuming rollback succeeded. What acts on the whole project is refused. |
 | **Consent** | Deletes and other risky actions need the same [consent grant](Security#consent) as for any client. |
 | **Never, whatever its scopes** | Python, the C++ class tools, project builds and packaging, console commands that compile or load native code, and Blueprint nodes that would run code of its choosing. Each would run code on your computer with your rights (`REMOTE_NOT_PERMITTED`). |
 | **Owner's work** | It cannot make links, list or sign out apps, or change settings. |
@@ -119,8 +119,9 @@ Cloud apps hold at most half of the editor's 16 sessions, so they never lock out
 
 | You see | Do this |
 | --- | --- |
-| A sign-in page instead of a connection | The link was used already, or it is older than its 10 minutes: make a new one. Or approve the page itself: with your project's capability token, or with **Approve** on the editor notification that shows the same code as the page. |
-| The app says it cannot reach the server | The editor must be open on that project, and **Tools › Connect AI Apps** must show an address. While the tunnel connects or fails, the newest build says so there, with the reason. |
+| A sign-in page instead of a connection | The link was used already, or it is older than its 10 minutes: make a new one. Or approve the page itself, with **Approve** on the editor notification that shows the same code as the page or, through the built-in tunnel, with your project's capability token. |
+| The app says it cannot reach the server | The editor must be open on that project, and **Tools › Connect AI Apps** must show an address. While the tunnel connects or fails, it says so there, with the reason. |
+| The panel says remote access was not switched on on this machine | The project came with the setting on, from a teammate or another computer. Click **Switch on and make a one-time link** to let apps into this one. |
 | It is connected, but the chat does not use it | ChatGPT: start a new conversation and pick the plugin with `@`. Claude: **+**, **Connectors**, turn it on. |
 | `SCOPE_NOT_GRANTED` or `PATH_NOT_PERMITTED` | The app asked for more than its link allowed. Sign it out and connect it again with a new link that allows more. |
 | `REMOTE_NOT_PERMITTED` | The app asked for something no cloud app may do: [see above](#what-a-cloud-app-can-and-cannot-do) |
@@ -130,11 +131,14 @@ This is the notification an app without a working link brings up in the editor:
 
 <p align="center"><img src="assets/screenshots/remote-approve.png" alt="Editor notification: ChatGPT wants to use this editor: look. Code NSE-3HV: approve only if your browser shows the same code, with Approve and Deny" width="352"></p>
 
+The sign-in page itself never names your project, and leaves deleting for you to tick.
+
 **Nothing of that?** The Output Log, filtered by `LogMcpRemoteAccess`, has one line for each request from the internet and shows how far an app got. None at all means the app never reached your editor.
 
 ## How it is secured
 
 - **A door of its own.** The tunnel forwards only to a second loopback port (3001). Everything that arrives there counts as the internet: it needs an OAuth access token or a scoped token, and the capability token is refused.
+- **One machine at a time.** The switch is remembered on the machine where you set it, outside source control. A teammate who gets your project gets it closed.
 - **Encrypted to your editor.** TLS ends inside the editor. The tunnel service relays bytes it cannot read, and the address is a random name that appears in no certificate transparency log.
 - **OAuth 2.1**, with PKCE and tokens bound to the address they were issued for. Refresh tokens work once: one that is presented again ends that app's sign-in. Every secret the editor hands out is stored only as its SHA-256.
 - **Links** work once, for 10 minutes, and at most 4 are open at a time. While one is on screen, a client that may see the editor's windows can read it too.
@@ -150,7 +154,7 @@ This is the notification an app without a working link brings up in the editor:
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| **Allow Remote Clients** | off | The switch in the window. Switching it off ends every connect link not used yet. |
+| **Allow Remote Clients** | off | The switch in the window. The project carries the setting, but it lets apps in only on a machine where it was switched on. Switching it off ends what the apps have open, and every link not used yet. |
 | **Use Built-In Tunnel** | on | Used while **Public URL** is empty |
 | **Tunnel Server** | `https://opentunnel.xyz` | The free hosted OpenTunnel server, or your own (https only) |
 | **Public URL** | empty | Your own tunnel's https address, forwarding to the port below |

@@ -57,7 +57,7 @@ How one goes about it, and which mistakes to expect: [Make a game with AI in Unr
 
 ## Say it like this
 
-You ask for something. The assistant finds the capability that does it, out of 783, and calls it. Under each line are some of the calls it makes.
+You ask for something. The assistant finds the capability that does it, out of 795, and calls it. Under each line are some of the calls it makes.
 
 | Ask for | What happens |
 | --- | --- |
@@ -85,9 +85,9 @@ Nobody has to learn these names: the assistant searches for them in plain words.
 
 | | **0.6.1** (this wiki) | 0.6.0 | 0.5.30 |
 | --- | --- | --- | --- |
-| Status | In beta. The newest build is [0.6.1-beta-c](https://github.com/ChiR24/Unreal_mcp/releases/tag/v0.6.1-beta-c), a pre-release on GitHub | **Stable**: the release GitHub marks Latest | Previous stable release |
+| Status | In beta. The newest build is [0.6.1-beta-d](https://github.com/ChiR24/Unreal_mcp/releases/tag/v0.6.1-beta-d), a pre-release on GitHub | **Stable**: the release GitHub marks Latest | Previous stable release |
 | npm | `unreal-engine-mcp-server@beta` (can lag the GitHub pre-release) | `unreal-engine-mcp-server@0.6.0` | `unreal-engine-mcp-server@0.5.30` |
-| Capabilities | 783 | 453 | — |
+| Capabilities | 795 | 453 | — |
 | Unreal Engine | 5.0 to 5.9 | 5.0 to 5.8 | 5.0 to 5.8 |
 | Local tool listing | `unreal`, with `search` · `describe` · `execute` · `configure` | The same | 23 separate tools (`manage_asset`, `control_actor`, …) |
 | Editor plugin | **EngineWire** | **EngineWire** (betas up to 0.6.0-beta-e ship it as `McpAutomationBridge`) | `McpAutomationBridge` |

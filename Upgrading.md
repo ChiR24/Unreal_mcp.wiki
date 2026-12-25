@@ -8,7 +8,7 @@ You will be on the version this wiki describes, with your settings and your toke
 
 ## From 0.6.0 to 0.6.1
 
-0.6.1 is in beta. Its newest build is [0.6.1-beta-c](https://github.com/ChiR24/Unreal_mcp/releases/tag/v0.6.1-beta-c), a pre-release on GitHub; 0.6.0 stays the stable release until 0.6.1 is final. [What's new](https://enginewire.dev/whats-new) says what the beta brings, and whether to wait. Replace the plugin ([Installation](Installation#updating)) and you're done, unless one of these is yours:
+0.6.1 is in beta. Its newest build is [0.6.1-beta-d](https://github.com/ChiR24/Unreal_mcp/releases/tag/v0.6.1-beta-d), a pre-release on GitHub; 0.6.0 stays the stable release until 0.6.1 is final. [What's new](https://enginewire.dev/whats-new) says what the beta brings, and whether to wait. Replace the plugin ([Installation](Installation#updating)) and you're done, unless one of these is yours:
 
 | If you… | Then |
 | --- | --- |
@@ -20,10 +20,15 @@ You will be on the version this wiki describes, with your settings and your toke
 | used Epic's editor toolsets | Turn on **Use Epic's Unreal MCP** ([Configuration](Configuration#epics-unreal-mcp)) |
 | build from a clone | Run `npm ci` for the proxy and `npm run ortools:fetch` for the plugin. The editor plugin release archive includes the solver libraries |
 | turned off Movie Render Queue, Takes or MetaSound | Enabling EngineWire turns them on again: it needs them to load |
-| hand out [scoped tokens](Security#scopes-and-scoped-tokens) | A token without `write` no longer runs `export_level`, nor `screenshot` with a `path` or `export_mesh` with an `outputPath`. `execute_python` needs `destructive` as well as `write`, and a token held to folders cannot run it at all |
+| hand out [scoped tokens](Security#scopes-and-scoped-tokens) | A token without `write` no longer runs `export_level`, nor `screenshot` with a `path` or `export_mesh` with an `outputPath`. `execute_python` needs `destructive` as well as `write`. A token held to folders cannot run it at all, nor anything else that acts on the whole project, such as builds, settings and plugins |
+| call the server with `curl` or a client of your own | Send `Content-Type: application/json` with every `POST`. Without it the answer is `415` |
+| delete folders through the tool | A folder that something outside it uses is kept. `force: true` deletes it anyway |
+| read `inspect_class` or property values in a script | A default is the `defaultValue` of its property's row, inherited properties come with `inherited` or `propertyNames`, an engine struct is an object of its fields, and a whole number past 2^53 is text |
 | match error codes in a script | Expect `MISSING_PARAMETER`, `PIE_ACTIVE`, `PIE_NOT_RUNNING`, `INVALID_SEQUENCE` and `INVALID_ARGUMENT` where several spellings were in use, and `FEATURE_UNAVAILABLE` or `SWITCHED_OFF` instead of `ENGINE_VERSION_UNSUPPORTED` |
 
-Calls are stricter in a few places: stop Play before editing the level, copy an engine material into `/Game` before changing it, and send long text only in the parameters that take it. `describe` shows each contract as it is now, and the [changelog](https://github.com/ChiR24/Unreal_mcp/blob/dev/CHANGELOG.md) lists every change under **Migration**.
+Calls are stricter in a few places: stop Play before editing the level (or send `options.afterPlay`), copy an engine material into `/Game` before changing it, and send long text only in the parameters that take it. `describe` shows each contract as it is now, and the [changelog](https://github.com/ChiR24/Unreal_mcp/blob/dev/CHANGELOG.md) lists every change under **Migration**.
+
+**From an earlier 0.6.1 beta:** if cloud apps use your editor, switch remote access on once on each machine, in **Tools › Connect AI Apps**. The project's own setting, which source control shares, lets no app in by itself any more. A machine whose apps have signed in before counts as switched on.
 
 ## From 0.5.x to 0.6
 
@@ -99,13 +104,13 @@ An unknown tool name gets `nextCall: { "operation": "search" }`, and a known too
 
 | 0.5.x | 0.6 |
 | --- | --- |
-| Unknown or misspelled parameters were often ignored | Refused with `UNDECLARED_PARAMETER`, listing the allowed names. Names must match `describe` exactly. |
-| Deletes ran on request | In beta-c, 95 capabilities require consent by default and four more require it for specific parameters ([Security](Security#consent)) |
+| Unknown or misspelled parameters were often ignored | Refused with `UNDECLARED_PARAMETER`, listing the allowed names. Names must match `describe`; only a close neighbour of one, such as `mesh` for `meshPath`, is taken. |
+| Deletes ran on request | 66 capabilities need a consent grant in each call, and 13 more when a parameter makes them risky ([Security](Security#consent)) |
 | A long call ran until the client gave up, and its result was lost | A call still running after 27 seconds answers with a task, and `get_task_result` reads its result later ([Long calls](Using-the-Gateway#long-calls)) |
 | Hundreds of separate actions | Related actions are folded into families with a selector (`kind`, `edit`, …). Old names still resolve and fill in the selector for you ([Tools Reference](Tools-Reference#folded-families)). |
 | Some actions reported success without doing the work | Those actions were fixed or removed. A removed action answers `UNKNOWN_ACTION` with a suggestion. |
 | Partial work could report success | Partial results are failures that list what happened (`DELETE_PARTIAL`, `PARTIAL_FAILURE`). `spawn` with a missing mesh fails with `MESH_NOT_FOUND` instead of spawning an empty actor. |
-| Tools could be listed and hidden per client | Local clients see `unreal`; beta-c remote access also lists `unreal_look`. `configure` enables or disables internal tools without changing the listing. |
+| Tools could be listed and hidden per client | Local clients see `unreal`; remote access also lists `unreal_look`. `configure` enables or disables internal tools without changing the listing. |
 
 Individual parameter renames (for example `sublevelPath` to `subLevelPath` on `manage_level`) are listed per release in the changelog. `describe` always shows the current names.
 

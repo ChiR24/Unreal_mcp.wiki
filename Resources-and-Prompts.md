@@ -16,7 +16,7 @@ A `2025-11-25` session is also told `tasks`: a call can be sent as a task, then 
 
 ## Server instructions
 
-At `initialize`, beta-c's native server describes the search › describe › execute workflow, recovery and path conventions, then appends the project's **Server Instructions**. The proxy adds its own line to the cached editor text. Without cached instructions it can return just a proxy note ([Configuration](Configuration#native-mcp)).
+At `initialize`, the native server names what it covers, then gives the project's **Server Instructions**, then the rules: the search › describe › execute workflow, recovery and paths. Without your own text that fits in 2,048 characters, where some clients cut. The proxy adds its own line to the cached editor text. Without cached instructions it can return just a proxy note ([Configuration](Configuration#native-mcp)).
 
 ## Resources
 
@@ -50,7 +50,7 @@ The templates are listed, and their variables completed, but a read of one answe
 | --- | --- | --- |
 | `inspect-fix` | Inspecting a UObject and correcting one property, one reviewed call at a time | `objectPath`*, `propertyName`, `newValue` |
 | `asset-import` | Checking the destination, importing from a source you supply, validating the result | `destinationPath`*, `sourceFormat` |
-| `level-build` | Supply `levelName` at execution. Despite the beta-c prompt's wording, `create_level` saves and opens a new map, or opens an existing one. Check unsaved work first | `levelPath`* |
+| `level-build` | Creating a map, which is saved and opened (one that exists is only opened), and building in it. Check unsaved work first | `levelPath`* |
 | `blueprint-edit` | Reading a Blueprint, adding a variable and a component, compiling | `blueprintPath`*, `variableName` |
 | `validation` | Project and asset checks. `validate_level` checks existence at `levelPath`, not the map's contents | `assetPath` |
 | `sequence-render` | Preparing and running a Movie Render Queue job for a level sequence | `sequencePath`*, `outputFormat` |
@@ -73,7 +73,7 @@ Each playbook takes an optional `goal` (what you want to build, in your own word
 
 `completion/complete` suggests `sourceFormat` for `asset-import`, `outputFormat` for `sequence-render` and values for the template variables `capabilityId`, `topic` and `assetPath`. It tries prefix, substring and subsequence matches, falling back to one edit only when none match. The limit is 100 values, with an 8 KiB UTF-8 budget for the values after allowing the first result. Prefixes over 128 characters return no suggestions.
 
-In beta-c the render prompt suggests `jpeg` and `custom`, but the action accepts `png`, `jpg`, `bmp`, `exr` or `video`. Some steps also suggest unavailable resources. Use `describe` and the corresponding tool call instead. For an import, supply a project-local `sourcePath` and the required consent; the tagged action has no `sourceData` upload parameter.
+A render takes `png`, `jpg`, `bmp`, `exr` or `video`. An import takes a `sourcePath` inside the project, or the file itself as base64 `sourceData` with a `fileName`; only `overwrite: true` needs consent.
 
 ## Progress
 

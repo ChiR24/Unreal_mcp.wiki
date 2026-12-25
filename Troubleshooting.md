@@ -58,6 +58,9 @@ Then match the HTTP status:
 | **401** `Capability token does not match this session` | The token changed mid-session | Reconnect the client |
 | **400** | A request the native server can't take: an `MCP-Protocol-Version` header it doesn't support, a missing `Mcp-Session-Id` header, or a malformed body. An unknown or expired session answers **404** | Reconnect the client so it starts a new session; if it keeps failing, update the client or use the stdio route ([protocol versions](Resources-and-Prompts#protocol-versions)) |
 | **403** `Invalid Origin` | The request came from a web page | Browser origins are only accepted while token auth is on |
+| **415** | A `POST` whose body is not declared as JSON | Send `Content-Type: application/json`. MCP clients do; `curl -d` alone does not |
+| **421** | Token auth is off, and the request names another host or came through a proxy | Call `127.0.0.1` directly, or turn token auth on |
+| **429** `TOO_MANY_PENDING_TOOL_CALLS` | 4 calls of this session, or 16 of all clients, are open at once | It was not run. Send it again once one of them has answered |
 | **503** | More than 32 simultaneous connections | Close clients you don't use |
 | `RATE_LIMITED` | More than 600 requests or 120 tool calls a minute from one client | Wait the `retryAfterSeconds` it names (the stdio server does this by itself), or raise the two limits in the [settings](Configuration#security-settings) |
 
@@ -116,25 +119,25 @@ If the client shows the `unreal` tool **twice**, it has both routes configured. 
 | Code | Why | Fix |
 | --- | --- | --- |
 | `CONSENT_REQUIRED` | Expected for deletes and some other writes | The model should send the `consentGrant` from `describe` as `consent`; if it doesn't, tell it to ([Security › Consent](Security#consent)) |
-| `PATH_NOT_PERMITTED` | With a [scoped token](Security#scopes-and-scoped-tokens): the path is outside the token's allowed prefixes, or could not be proven inside them | Use a path under those prefixes. A path outside `/Game`, `/Engine`, `/Script`, `/Temp`, `/Niagara` and the content mounts the editor reports is refused by the action itself (`INVALID_PATH`); a plugin's or Fab pack's mount (e.g. `/MyPlugin/...`) is accepted once the editor reports it. |
+| `PATH_NOT_PERMITTED` | With a [scoped token](Security#scopes-and-scoped-tokens): the path is outside the token's allowed prefixes, or could not be proven inside them, or the action works on the whole project | Use a path under those prefixes. A path outside `/Game`, `/Engine`, `/Script`, `/Temp`, `/Niagara` and the content mounts the editor reports is refused by the action itself (`INVALID_PATH`); a plugin's or Fab pack's mount (e.g. `/MyPlugin/...`) is accepted once the editor reports it. |
 | `LEASE_HELD` | Another agent holds a lease on what the call would change | Wait until that agent is done, or work elsewhere |
 | `REPEATED_FAILURE` | The same call failed three times in a row, each within a minute of the one before, so it was not run again | Change the call: read the last error, or `describe` the action again |
 | `COMMAND_BLOCKED` | The console command chains commands (`;`, `&&`, `\|`, …) or is blocked, such as `quit` | Send one command per call |
-| `RESULT_TOO_LARGE` | The reply would exceed about 100,000 characters (an image may add up to 6,000,000) and can't be split into pages | A reply whose size is one long list comes in pages instead (`page.nextCall` reads on). Otherwise narrow it with a filter, a folder or a `limit` |
+| `RESULT_TOO_LARGE` | The reply would exceed about 100,000 characters (an image may add up to 6,000,000) and can't be split into pages | Narrow it with a filter, a folder or a `limit`, or keep only the fields you need with `options.select`. After a write, read the result back instead of sending it again |
 
 ### Calls time out, or the client gives up
 
-- **A reply with `task.state: running`** (or `queued`) is not a failure. The call was still going after 27 seconds, so it answered early and the editor keeps working. Don't send it again: read the result with `get_task_result` once it's done, or stop it with `cancel_task` ([Long calls](Using-the-Gateway#long-calls)).
+- **A reply with `task.state: running`** (or `queued`) is not a failure. The call was still going after 27 seconds, so it answered early and the editor keeps working. Don't send it again: read the result with `get_task_result` (`waitSeconds: 25` answers the moment it ends), or stop it with `cancel_task` ([Long calls](Using-the-Gateway#long-calls)).
 - A client whose own limit per tool call is under 30 seconds can still cut a call off before that answer. In Claude Code, raise `MCP_TOOL_TIMEOUT`.
 - The native server ends a call when the editor has shown no progress on it for 5 minutes (a stuck game thread), and any call after an hour (a Movie Render Queue render has its own deadline); the stdio server waits up to 10 minutes for the editor's answer. A call that already answered `running` keeps going, and its result stays readable. See [Configuration › Timeouts](Configuration#timeouts).
-- `EDITOR_MODAL_ACTIVE` means a dialog (save prompt, restore packages, an error) is waiting in the editor; the reply names its title. Close it and retry. `EDITOR_BLOCKED` means the editor's game thread hasn't ticked for over 15 seconds: wait for the blocking work (a Fab import, a long build) to end, then retry.
+- `EDITOR_MODAL_ACTIVE` means a dialog (save prompt, restore packages, an error) is waiting in the editor; the reply names its title. Close it and retry. `EDITOR_BLOCKED` means the editor's game thread hasn't ticked for over 15 seconds, or for a minute while another call holds it: wait for the blocking work (a Fab import, a long build) to end, then retry.
 
 > [!IMPORTANT]
 > **The editor keeps working after a timeout.** Read the state again before retrying, or retry with the same `options.idempotencyKey` so the work can't run twice.
 
 ## The editor is slow, or Play-In-Editor runs at a few frames per second
 
-Unreal throttles an editor that isn't the foreground window. Automation mostly runs while you're in another window, so everything slows down, and timing-sensitive Play-In-Editor checks (movement, physics) give nonsense results.
+Unreal throttles an editor that isn't the foreground window, and automation mostly runs while you're in another one. From Unreal 5.1 on, a Play that a call started keeps its full speed while calls keep coming. A Play you started yourself, and the viewports, keep the editor's setting, and timing-sensitive checks there (movement, physics) can give nonsense results.
 
 1. Turn off **Edit › Editor Preferences › General › Performance › Use Less CPU when in Background**.
 2. Don't minimize the editor. A minimized editor is throttled even with that setting off.

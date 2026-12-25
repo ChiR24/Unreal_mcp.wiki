@@ -1,6 +1,6 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" type="video/mp4" srcset="assets/pages/security-night.webp"><source type="video/mp4" srcset="assets/pages/security-day.webp"><source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: no-preference)" type="image/avif" srcset="assets/moves/security-night.avif"><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/pages/security-night.avif"><source media="(prefers-reduced-motion: no-preference)" type="image/avif" srcset="assets/moves/security-day.avif"><source type="image/avif" srcset="assets/pages/security-day.avif"><img src="assets/pages/security-day.webp" alt="ASK FIRST. Three calls come down the red wire: LOOK and SPAWN move along, DELETE waits at a closed barrier. The full stop is a big red button marked YES." width="100%"></picture></p>
 
-EngineWire can create, change and delete assets, run console commands and execute Python. By default the editor listens locally and requires a token. Scopes limit what a caller may do; some actions and parameters also require consent. This page describes 0.6.1-beta-c.
+EngineWire can create, change and delete assets, run console commands and execute Python. By default the editor listens locally and requires a token. Scopes limit what a caller may do; some actions and parameters also require consent. This page describes 0.6.1-beta-d.
 
 <p><a href="#capability-tokens"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/security-1-night.avif"><img src="assets/streets/security-1-day.avif" alt="Tokens" width="25%" align="top"></picture></a><a href="#scopes-and-scoped-tokens"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/security-2-night.avif"><img src="assets/streets/security-2-day.avif" alt="Scopes" width="25%" align="top"></picture></a><a href="#consent"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/security-3-night.avif"><img src="assets/streets/security-3-day.avif" alt="Consent" width="25%" align="top"></picture></a><a href="#refusal-codes"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/streets/security-4-night.avif"><img src="assets/streets/security-4-day.avif" alt="Refusals" width="25%" align="top"></picture></a></p>
 
@@ -11,9 +11,9 @@ EngineWire can create, change and delete assets, run console commands and execut
 | Area | Default |
 | --- | --- |
 | **Network** | The plugin listens on `127.0.0.1` only. Both routes reach its native HTTP server on port `3000`, on by default. The WebSocket listener, which neither route uses, is off. |
-| **Cloud apps** | Shut out. ChatGPT, claude.ai and others get in only through [remote access](Remote-Access), off until you switch it on, with a sign-in per app |
+| **Cloud apps** | Shut out. ChatGPT, claude.ai and others get in only through [remote access](Remote-Access), off until you switch it on, on each machine, with a sign-in per app |
 | **Capability token** | Required on both routes |
-| **Consent** | In beta-c, 44 destructive capabilities and 51 writes require consent by default. Four more have [conditional requirements](#consent) |
+| **Consent** | 43 destructive capabilities and 23 writes need consent in each call. 13 more need it when a [parameter](#consent) makes them risky |
 | **Console commands** | Filtered: no command chaining, no quit or crash commands |
 | **Asset paths** | `/Game`, `/Engine`, `/Script`, `/Temp`, `/Niagara`, the content mounts the editor reports (plugin and Fab content) |
 | **Record** | The native receipt ledger records editor executions and policy refusals in `Saved/EngineWire/Ledger/receipts.log`, without the parameter values. It is not a log of discovery or every request |
@@ -59,7 +59,7 @@ The first time the editor starts with the plugin, it generates a random 32-byte 
 > [!WARNING]
 > Unticking **Require Capability Token** lets any program running on your machine drive the editor through either route, with no credentials. That can be acceptable on a single-user machine where nothing else runs. Keep it on in every other case.
 
-Even with the token off, the native server refuses requests that come from web pages (requests with an `Origin` header). Web pages are only let through while token auth is on, so a website open in your browser can't reach the editor.
+Even with the token off, the native server refuses requests that come from web pages (requests with an `Origin` header). Web pages are only let through while token auth is on, so a website open in your browser can't reach the editor. A request without a token must also name this machine in its `Host` header and come through no proxy (`421`).
 
 <a id="lan-access"></a>
 
@@ -79,7 +79,7 @@ The WebSocket listener, which neither route uses, binds a LAN address only with 
 
 ChatGPT and claude.ai run in the cloud and cannot reach your machine. [Remote Access](Remote-Access) lets in the ones you invite, through a door of its own:
 
-- off until you switch it on in **Tools › Connect AI Apps**; no tool call can switch it on;
+- off until you switch it on in **Tools › Connect AI Apps**, on each machine; no tool call and no shared project setting can switch it on;
 - each app signs in with OAuth through a one-time link, and the capability token is refused at that door;
 - an app gets the scopes and the folder you chose, never `Admin`, and never Python, C++, builds or packaging;
 - TLS ends inside the editor, so the tunnel in between carries bytes it cannot read.
@@ -110,18 +110,22 @@ For anything narrower, add entries under **Security › Scoped Tokens › Scoped
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/pages/folder-night.avif"><source type="image/avif" srcset="assets/pages/folder-day.avif"><img src="assets/pages/folder-day.webp" alt="A token held to one folder. From a red box marked TOKEN, TEAM A the wire runs in a loop round the words TEAM A, each letter with a world of its own, marked held to /Game/TeamA/. Outside the loop stand TEAM B and SHARED, grey, marked [outside this caller's paths]." width="680"></picture></p>
 
-Typical uses: a read-only token for an assistant that should only look, a token confined to one folder for an experimental agent, or a rate-limited token on a shared machine. With a path-limited token, write targets must be named explicitly: when the plugin can't prove that a write stays inside the allowed prefixes, it refuses it. It also judges what a call changed, not only what it named: if a change spreads outside those prefixes, the plugin refuses it and attempts to undo it. Check `fullyUndone`. Replies and log lines can omit or mask paths outside the caller's scope.
+Typical uses: a read-only token for an assistant that should only look, a token confined to one folder for an experimental agent, or a rate-limited token on a shared machine. With a path-limited token, write targets must be named explicitly: when the plugin can't prove that a write stays inside the allowed prefixes, it refuses it, and so it does with what acts on the whole project, such as builds, settings, plugins and Python. It also judges what a call changed, not only what it named: if a change spreads outside those prefixes, the plugin refuses it and attempts to undo it. Check `fullyUndone`. Replies and log lines can omit or mask paths outside the caller's scope.
 
 ## Consent
 
-In beta-c, 95 capabilities require consent by default, including `asset.import` and `system_control.run_script`. Four more ask only for specific parameters:
+66 capabilities need consent in each call: 43 destructive ones, and 23 writes that can lose work, such as `asset.move`, `asset.rename`, `asset.reimport` and `system_control.execute_python`. 13 more ask only when a parameter makes the call risky:
 
 | Capability | Trigger | Consent |
 | --- | --- | --- |
+| `asset.import` · `asset.process_asset` · `texture.export_texture` | `overwrite: true` | `explicit` |
+| `asset.process_asset` | `replaceImportedLods: true` | `explicit` |
+| `asset.share_material_parents` · `asset.simplify_material_graph` · `asset.simplify_blueprint_graph` | `apply: true` | `explicit` |
+| `blueprint.write_graph_from_code` · `manage_pcg.decompile_placement` | `replace: true` | `explicit` |
+| `asset.open_usd_stage` | `actorName` | `explicit` |
+| `enum.edit_enum` | `key` | `explicit` |
 | `control_actor.get_transform` (motion sampling) | a nonempty `calls` list | `elevated` |
-| `blueprint.write_graph_from_code` | `replace: true` | `explicit` |
-| `manage_pcg.decompile_placement` | `replace: true` | `explicit` |
-| `system_control.save_recipe` | a nonempty `destructive` list | `elevated` |
+| `system_control.run_script` · `system_control.save_recipe` | a nonempty `destructive` list: the steps of the script that ask | `elevated` |
 
 For example, this is the `consent` part of an execute request, beside `params`. Replace the placeholder with a fresh nonce:
 
@@ -162,7 +166,7 @@ Off by default (**Allow Consent Windows**). When on, the consent form offers a s
 | **Console commands** | Command chaining (`;`, `&&`, `\|\|`, `\|`, backticks, newlines) is refused, as are commands that quit or crash the editor (`quit`, `exit`, `shutdown`, `crash`, `gpucrash`, …) and attempts to reach Python or a shell through the console. |
 | **Python** | `system_control.execute_python` exists. It needs `Write` and `Destructive` scope and explicit consent per call, inline code is limited to 1 MB, and it is refused to a token held to folders and to every cloud app. Anything that can run Python can do anything the editor can, so treat that consent as a real decision. |
 | **Epic's editor toolsets** (UE 5.8 and later, with **Use Epic's Unreal MCP** on) | `control_editor.call_editor_tool` runs a tool from Epic's Toolset Registry behind the same scopes. A tool named for deleting or resetting is refused with `DESTRUCTIVE_EDITOR_TOOL` and runs only through `call_editor_tool_destructive` (`Destructive` scope, elevated consent). A tool that would run scripts or console code, and every tool of `ConfigSettingsToolset`, which can write any settings section including this plugin's, is never called (`EDITOR_TOOL_BLOCKED`). |
-| **Rate limits** | Native HTTP allows 16 sessions and 32 connections, and per client 600 requests and 120 tool calls a minute. The WebSocket listener has optional per-client message limits (off by default). |
+| **Rate limits** | Native HTTP allows 16 sessions and 32 connections, and per client 600 requests and 120 tool calls a minute. One session may have 4 calls open at once, all clients together 16. The WebSocket listener has optional per-client message limits (off by default). |
 | **Leases** | With several agents in one editor, `system_control lease` reserves actors, assets or folders for one of them, and another agent's write to them is refused with `LEASE_HELD`. Agents are told apart by their tokens, so give each its own [scoped token](#scopes-and-scoped-tokens). |
 | **Receipt ledger** | `system_control read_ledger` reads recorded receipts, `verify_ledger` checks the log against its recorded head, and `prove_ledger` supplies an inclusion proof for an entry. Keep an independent copy of the head for comparison. A failed log write does not fail the call. |
 
@@ -174,7 +178,7 @@ Off by default (**Allow Consent Windows**). When on, the consent form offers a s
 | `CONSENT_REQUIRED` | The capability needs a consent grant, and no matching one was sent |
 | `CONSENT_REUSED` | A single-use grant was sent a second time |
 | `CONSENT_NOT_ISSUED` | The grant's nonce was not minted by `describe` for this capability, or has expired (native route). Run `describe` again for a fresh grant |
-| `PATH_NOT_PERMITTED` | A path is outside the allowed prefixes, or couldn't be proven to be inside them |
+| `PATH_NOT_PERMITTED` | A path is outside the allowed prefixes, or couldn't be proven to be inside them, or the action works on the whole project |
 | `PROJECT_NOT_PERMITTED` | The token isn't allowed on this project |
 | `QUOTA_EXCEEDED` | The token's per-minute quota is used up. The one refusal worth retrying later. |
 | `COMMAND_BLOCKED` | A console command matched the block list |

@@ -23,7 +23,7 @@ Most connection and security settings are read when the listeners start, so rest
 | **Enable Native MCP Server** | `bEnableNativeMCP` | `True` | Serve MCP over Streamable HTTP at `/mcp`. Both routes use it. |
 | **Native MCP Port** | `NativeMCPPort` | `3000` | `0` gives the project a port of its own (49152 to 65535, from its path; the next free one when taken). Whatever the port, the editor writes it to `Saved/MCP/endpoint.json` once it listens. `MCP_NATIVE_PORT` overrides it at startup. |
 | **Load All Tools on Start** | `bLoadAllToolsOnStart` | `True` | When off, only the `core` internal tools start enabled; `configure` can enable the rest. |
-| **Server Instructions** | `NativeMCPInstructions` | empty | Text appended to the instructions clients receive at `initialize`, on both routes. Good for project conventions. |
+| **Server Instructions** | `NativeMCPInstructions` | empty | Text for the instructions clients receive at `initialize`, on both routes. It stands before the rules, so a client that cuts a long text keeps it. Good for project conventions. |
 
 ### Connection (WebSocket listener)
 
@@ -146,7 +146,7 @@ Set in the environment that starts the editor, it replaces **Native MCP Port** f
 > [!IMPORTANT]
 > A client timeout does not prove that work stopped. Follow the task with `get_task_result` or check the state before retrying. A key can prevent a duplicate while the editor still holds it, not after an editor restart.
 
-An editor with a dialog open answers `EDITOR_MODAL_ACTIVE` straight away, naming the dialog, and one whose game thread has not ticked for more than 15 seconds answers `EDITOR_BLOCKED`, instead of queueing requests behind either.
+An editor with a dialog open answers `EDITOR_MODAL_ACTIVE` straight away, naming the dialog. One whose game thread has not ticked for more than 15 seconds, or for a minute while another call holds it, answers `EDITOR_BLOCKED`. Until then a call waits its turn.
 
 <p align="center"><a href="Security"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/pages/security-night.avif"><source type="image/avif" srcset="assets/pages/security-day.avif"><img src="assets/pages/security-day.webp" alt="Next: Security" width="56%"></picture></a></p>
 

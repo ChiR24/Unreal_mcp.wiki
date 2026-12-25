@@ -19,34 +19,26 @@ Use [**`configure`**](#configure) to inspect and switch internal tools. Through 
 > [!TIP]
 > Search rows, describe replies and most refusals carry a **`nextCall`**, a ready-to-send request for the next step. A model that follows `nextCall` rarely gets lost. Nothing is built from guessed names.
 
-The trimmed examples show the beta-c response format. Results, counts and ordering vary by project and ranking mode. Use the values returned by your editor, not the example IDs or nonces.
+The trimmed examples show the replies of 0.6.1-beta-d. Results, counts and ordering vary by project and ranking mode. Use the values returned by your editor, not the example IDs or nonces.
 
 ## search
 
 ```json
-{ "operation": "search", "query": "spawn actor", "limit": 2 }
+{ "operation": "search", "query": "spawn actor", "limit": 1 }
 ```
 
 <details open>
-<summary><b>Reply</b></summary>
+<summary><b>Reply</b> (trimmed)</summary>
 
 ```json
 {
   "success": true,
-  "operation": "search",
-  "catalogRevision": "39b3f1128a6ed393",
-  "filters": {},
+  "catalogRevision": "5c24d53f17cff2c1",
   "results": [
     {
       "capability": "control_actor.spawn",
-      "parentTool": "control_actor",
-      "action": "spawn",
-      "domain": "actor",
-      "family": "spawn",
       "summary": "Place actors in the level, or in the running game ...",
       "effect": "write",
-      "intent": "world.compile",
-      "runnable": true,
       "nextCall": { "operation": "describe", "capability": "control_actor.spawn" },
       "signature": {
         "required": {},
@@ -61,30 +53,22 @@ The trimmed examples show the beta-c response format. Results, counts and orderi
         "operation": "execute", "tool": "control_actor", "action": "spawn",
         "capability": "control_actor.spawn", "params": {}
       }
-    },
-    {
-      "capability": "sequence.edit_sequence_bindings",
-      "parentTool": "manage_sequence",
-      "effect": "write",
-      "summary": "Bind actors to a Level Sequence at path, chosen by edit; ...",
-      "nextCall": { "operation": "describe", "capability": "sequence.edit_sequence_bindings" }
     }
   ],
-  "total": 163,
-  "offset": 0,
-  "limit": 2,
-  "maxBytes": 24576,
+  "limit": 1,
   "hasMore": true,
   "truncationReason": "limit",
-  "nextCursor": "c:2"
+  "nextCursor": "c:1"
 }
 ```
 
 </details>
 
-A row names the capability, `parentTool`, `action` and `effect`. If it cannot run here, `runnable: false` and `availability` explain why. Use `describe` for the output fields. The `policy` block appears for base consent; a parameter can still require a grant when that block is absent.
+A row names the capability, says in a line what it does and gives its `effect` and `nextCall`. When your words name one member of a [family](Tools-Reference#folded-families), its `nextCall` describes that member. If it cannot run here, `runnable: false` and `availability` explain why. Use `describe` for the output fields. The `policy` block appears for base consent; a parameter can still require a grant when that block is absent.
 
 A clear first hit with no base consent can include `signature` and `executeCall` if they fit the budget. `total`, `hasMore` and `nextCursor` describe paging. `planners` can suggest a larger job. `ranking` distinguishes word matching (`lexical`) from hybrid ranking. An unfiltered first page can also list matching saved `recipes` if the caller may read this project.
+
+When nothing clearly answers the request, the reply opens with `noClearMatch`: the rows are only the nearest. Take one if its summary does the job, or ask in other words. What was asked in vain is kept in the project, and `system_control list_capability_gaps` lists it.
 
 | Field | Use |
 | --- | --- |
@@ -110,7 +94,6 @@ Send the row's `nextCall`:
 ```json
 {
   "success": true,
-  "operation": "describe",
   "scope": "capability",
   "capability": "control_actor.spawn",
   "parentTool": "control_actor",
@@ -153,20 +136,22 @@ The reply is the whole contract for that one capability and nothing else: parame
 
 `variants` shows up when a capability is a **family**: one capability whose selector parameter picks the variant. Here `spawnKind` is `class` (the default), `blueprint` or `batch`, and `actors` is only read by the batch variant. More in [Tools Reference](Tools-Reference#folded-families).
 
+A family with many members answers with an index instead of one long contract: what every member takes, then a row for each `member` with the `nextCall` that describes it. `wholeFamily` is the call for everything at once.
+
 ### Browsing instead of searching
 
 `describe` with fewer selectors walks the catalog:
 
 | Request | Returns |
 | --- | --- |
-| `{ "operation": "describe" }` | The 12 intents, then the 43 domains, each with its counts and a `nextCall` |
+| `{ "operation": "describe" }` | The 12 intents, then the 44 domains, each with its counts and a `nextCall` |
 | `{ "operation": "describe", "intent": "verify.prove" }` | The capabilities of that intent, with a count per domain |
 | `{ "operation": "describe", "domain": "actor" }` | That domain's families |
 | `{ "operation": "describe", "domain": "actor", "family": "spawn" }` | The capabilities in that family, each with a `nextCall` to its contract. `domain` can be left out when the family's name is used by one domain only; 16 names are shared (`lifecycle` is one), and without `domain` the first domain in name order answers. |
 | `{ "operation": "describe", "tool": "control_actor" }` | That tool's action names (all of them unless `limit` is set), a `drillDown` call and a `browse` call: a search filtered to the tool |
 | `{ "operation": "describe", "capability": "control_actor.spawn" }` | One exact contract; `tool` + `action` work too |
 | `{ "operation": "describe", "capability": "control_actor.spawn", "param": "actors" }` | One parameter's full schema, plus the consent grant when the capability needs one |
-| `{ "operation": "describe", "tool": "manage_asset", "action": "create_noise_texture" }` | The contract an old name resolves to: the `texture.create_texture` family, with `migratedFrom` naming the old pair. Executing the old name fills in `kind: "noise"` for you. |
+| `{ "operation": "describe", "tool": "manage_asset", "action": "create_noise_texture" }` | That member of the `texture.create_texture` family alone: its parameters, what it needs and an example. `member` names the others and the call for the whole family. Executing the old name fills in `kind: "noise"` for you. |
 | `{ "operation": "describe", "capability": "control_actor.spawn", "grammar": "gbnf" }` | A grammar of that capability's execute call, for a local model (llama.cpp, XGrammar; `json-schema` for Outlines or vLLM). A model held to it cannot name an undeclared parameter or send a value of the wrong type. |
 
 Browse listings default to 50 rows. A tool summary lists its actions without that limit unless you request a page. Use `offset` for the next page.
@@ -190,7 +175,7 @@ The gateway checks four things before anything reaches the editor:
 
 | Rule | Detail |
 | --- | --- |
-| **Only declared parameters** | An unknown name is refused with `UNDECLARED_PARAMETER` and the list of allowed names. Casing matters. |
+| **Only declared parameters** | An unknown name is refused with `UNDECLARED_PARAMETER` and the list of allowed names. Only a close neighbour of a declared one, such as `mesh` for `meshPath`, is taken. |
 | **Types as described** | Use the shapes `describe` lists. `control_actor.spawn` takes `location` as `[x, y, z]`, for example. |
 | **No control fields in `params`** | `subAction`, an `action` other than the one being run, and the `options` keys (`idempotencyKey`, `timeoutMs`, `expect` and the rest) are refused inside `params`. `consent` goes beside `params`, never in it. (`operation` is a real parameter of a few capabilities, such as `material.add_material_node`.) |
 | **Name the target as describe did** | By `capability`, or `tool` + `action`, exactly as describe's `nextCall` gives them. That `nextCall` carries both; sending both is fine when they agree, otherwise the call gets `FORM_CONFLICT`. |
@@ -206,7 +191,7 @@ Each receipt field appears only when it has something in it:
 | Receipt field | Meaning |
 | --- | --- |
 | `changes` | What the call changed, named once each: assets, actors, levels |
-| `handles` | Typed references to what it created or touched, for follow-up calls |
+| `handles` | Typed references to what it created or touched, where the rest of the reply doesn't name it already |
 | `warnings` | Things that worked but deserve a look |
 | `task` | A call that is still running: its `taskId` and `state` ([Long calls](#long-calls)) |
 | `verified` | A write whose reply reads back what it wrote: `true` when every field matches what was sent, `false` with `mismatches` |
@@ -215,7 +200,7 @@ Each receipt field appears only when it has something in it:
 
 Replies leave out bookkeeping that only logs use (revision hashes, correlation ids, timings) and anything that repeats another field. When a call named its target differently, an alias or an old action name, the reply also names the `capabilityId`, `tool` and `action` that ran.
 
-Beside the receipt, `undo` says whether `control_editor.undo` takes the change back, and why not when it doesn't.
+`undo`, in the payload of a write, says whether `control_editor.undo` takes the call back, and why not when it doesn't: `NO_UNDO_STEP` for a new asset, for example. One undo takes back everything that call did.
 
 Replies report what actually happened. A partial result is a failure (`DELETE_PARTIAL`, `PARTIAL_FAILURE`) that lists what did and didn't happen, rather than a quiet success.
 
@@ -244,7 +229,7 @@ When every expectation of a change holds, it is kept as a **play test** of the l
 
 ### Consent
 
-In beta-c, 95 capabilities require consent by default (44 destructive and 51 writes), and four more ask only for [specific parameters](Security#consent). Copy `capability`, `acknowledge` and `nonce` from `consentGrant`; `onlyWith`, if present, explains the triggers. For example, describe `{ "operation": "describe", "tool": "control_actor", "action": "delete", "param": "actorName" }` to get a fresh grant:
+66 capabilities need consent in each call (43 destructive ones and 23 writes), and 13 more only when a [parameter](Security#consent) makes the call risky. Copy `capability`, `acknowledge` and `nonce` from `consentGrant`; `onlyWith`, if present, explains the triggers. For example, describe `{ "operation": "describe", "tool": "control_actor", "action": "delete", "param": "actorName" }` to get a fresh grant:
 
 ```json
 {
@@ -286,12 +271,13 @@ Optional controls go in a top-level `options` object, never inside `params`:
 | `expectedCatalogRevision` | Refuse with `STALE_STATE` if the catalog changed since you read it |
 | `expectedRevisions` | `{ selection, level, assetRegistry, package }` counters, as the `ue://state/revisions` resource reports them. Refuse with `STALE_STATE` if any moved. |
 | `timeoutMs` | Accepted (1 to 600,000 ms) but not applied yet: a call runs under the server's own limits |
-| `pageCursor` | Continues a long list. A list over about 5,000 characters comes in pages by itself: the reply carries `page` (`offset`, `returned`, `total`) with a `nextCall` that reads the next one. Nothing runs again. |
+| `pageCursor` | Continues a long list. A list over about 5,000 characters comes in pages by itself: the reply carries `page` (`offset`, `returned`, `total`) with a `nextCall` that reads the next one. Nothing runs again. To filter, sort, group or count all rows at once, send `page.queryCall` (`system_control query_result`) instead. |
 | `expect` `require` `generateTest` | [Say what should be true](#say-what-should-be-true) |
 | `aggregate` | Count a long list instead of reading it: `{ "groupBy": "class" }` answers how many of each, with a few by name |
 | `select` `omit` | Keep or drop fields of the reply, by dotted path (`actors.label`) |
 | `maxReplyChars` | Keep the reply under this many characters (1,000 to 100,000), for a model with a small context. Details go first, then long lists come in pages; `cuts` names each step. |
 | `verify` | `false` skips comparing a write's read-back with what was sent |
+| `afterPlay` | `true` lets an edit wait while somebody plays in the editor, and runs it the moment Play has ended. It is answered at once with a [task](#long-calls) |
 
 Anything else is refused with `UNSUPPORTED_OPTION`. [Configuration › Timeouts](Configuration#timeouts) has the limits a call runs under.
 
@@ -304,14 +290,14 @@ Clients commonly give up on a tool call after 30 seconds, while a lighting build
 ```
 
 - **The work goes on.** The answer doesn't stop it, and its message says not to send the call again. `state` is `queued` when the editor hasn't started the call yet, and `progress` (0 to 1) shows how far a call that reports progress has got.
-- **Read the result later** with `manage_tools` `get_task_result`, through `execute`, once the editor is done:
+- **Read the result later** with `manage_tools` `get_task_result`, through `execute`. With `waitSeconds` (up to 25) it answers the moment the call ends:
 
 ```json
 {
   "operation": "execute",
   "tool": "manage_tools",
   "action": "get_task_result",
-  "params": { "taskId": "8F0C2B7E4D1A4C3B9E6F0A1B2C3D4E5F" }
+  "params": { "taskId": "8F0C2B7E4D1A4C3B9E6F0A1B2C3D4E5F", "waitSeconds": 25 }
 }
 ```
 
@@ -331,7 +317,7 @@ Clients commonly give up on a tool call after 30 seconds, while a lighting build
 
 ## configure
 
-In beta-c, use `configure` for the internal tool manager and `execute` for task results and cancellation. Enabling a group does not change the MCP tool listing: local clients see `unreal`, remote apps also see `unreal_look`.
+Use `configure` for the internal tool manager and `execute` for task results and cancellation. Enabling a group does not change the MCP tool listing: local clients see `unreal`, remote apps also see `unreal_look`.
 
 ```json
 { "operation": "configure", "action": "disable_category", "params": { "category": "gameplay" } }
@@ -365,11 +351,8 @@ Every failure carries `errorCode` and `message`. Where the gateway can name the 
   "errorCode": "UNDECLARED_PARAMETER",
   "message": "Undeclared parameter 'locaton' (allowed: actorClass, actorName, ...) for control_actor.spawn. ...",
   "pointer": "/locaton",
-  "suggestions": ["location", "rotation", "actors"],
-  "allowedParameters": [
-    "actorClass", "actorName", "actors", "blueprintPath", "classPath", "defaults", "folder",
-    "location", "meshPath", "report", "rotation", "scale", "spawnKind", "tags"
-  ],
+  "suggestions": ["location", "..."],
+  "allowedParameters": ["actorClass", "actorName", "..."],
   "nextCall": { "operation": "describe", "tool": "control_actor", "action": "spawn", "param": "location" }
 }
 ```
@@ -382,15 +365,15 @@ Every failure carries `errorCode` and `message`. Where the gateway can name the 
 | `CONSENT_REQUIRED` `CONSENT_REUSED` `CONSENT_NOT_ISSUED` | The capability or one of its parameters requires a fresh grant, or the supplied nonce was invalid or already spent | `describe` the capability and triggering parameter. Copy `capability`, `acknowledge` and `nonce` into `consent` |
 | `NOT_CONNECTED` `TOKEN_REFUSED` | The editor isn't reachable; it runs but refused the token | Start the editor, or fix the token; see [Troubleshooting](Troubleshooting) |
 | `FEATURE_UNAVAILABLE` `SWITCHED_OFF` `..._PLUGIN_NOT_ENABLED` `..._NOT_BUILT` | This engine or build lacks what the capability needs, or an engine plugin is off | Enable the plugin it names ([bridge plugins](Installation#bridge-plugins)) |
-| `EDITOR_STATE_MISMATCH` | The capability doesn't run in this state, such as an edit while Play runs | Stop Play, then retry |
+| `EDITOR_STATE_MISMATCH` | The capability doesn't run in this state, such as an edit while Play runs | Stop Play, then retry, or send it with `options.afterPlay: true` |
 | `TOOL_DISABLED` | Switched off with `configure` | Send the `nextCall` (`configure` › `enable_tools`), or `reset` |
 | `SCOPE_NOT_GRANTED` `PATH_NOT_PERMITTED` `PROJECT_NOT_PERMITTED` `COMMAND_BLOCKED` `LEASE_HELD` `QUOTA_EXCEEDED` `REMOTE_NOT_PERMITTED` | Refused by the security policy | See [Security](Security#refusal-codes) |
 | `STALE_STATE` | A revision pin in `options` no longer matches | Re-read, then retry |
 | `CONTRACT_VIOLATED` | A write left something the rules mined from earlier runs say it never does | Read the field it names; the change was made ([write contracts](Configuration#write-contracts)) |
 | `PRECONDITION_FAILED` | An `options.require` assertion did not hold, so nothing ran | Read which one failed, fix that, retry |
-| `RESULT_TOO_LARGE` | The reply would exceed 100,000 characters, not counting an image of up to 6,000,000 (a larger image is refused); a reply whose size is one long list comes in pages instead | Narrow the request with filters or limits, or read the next page |
+| `RESULT_TOO_LARGE` | The reply would exceed 100,000 characters, not counting an image of up to 6,000,000, and cannot come in pages | Narrow the request with filters or limits, or keep only the fields you need (`options.select`). After a write, read the result back: the change was made |
 | `UNSUPPORTED_OPTION` | Unknown key in `options` | Use only the [options above](#execution-options) |
-| `EDITOR_MODAL_ACTIVE` `EDITOR_BLOCKED` | A dialog is open in the editor (the reply names its title), or the game thread has not ticked for over 15 s | Close the dialog, or wait for the blocking work to end, then retry |
+| `EDITOR_MODAL_ACTIVE` `EDITOR_BLOCKED` | A dialog is open in the editor (the reply names its title), or the game thread has not ticked for over 15 s (a minute while another call holds it) | Close the dialog, or wait for the blocking work to end, then retry |
 | `TASK_NOT_FOUND` | `get_task_result` was given an id the server no longer keeps | Read the editor's state instead (`inspect.get_editor_state`, `manage_level.get_summary`) |
 | Handler codes: `ASSET_NOT_FOUND`, `MESH_NOT_FOUND`, `DELETE_PARTIAL`, … | The editor refused, or only partly did, the work | Read `message`; it names the cause |
 
@@ -421,7 +404,7 @@ None in the four operations since 0.6.0: the stdio server relays every call to t
 - **Say what "done" means.** "The lamp stands on the table and the door Blueprint compiles" becomes `expect` statements the editor judges, instead of the model's own opinion.
 - **Ask it to check its work.** A screenshot (`control_editor.screenshot`), a property read (`inspect.get_property`), or `control_actor.audit_placement`, which checks every actor in the level and not only the ones a call touched, catch what a reply's own `warnings` do not.
 - **Batch big jobs.** Spawning hundreds of actors, building a whole Blueprint event graph (`manage_blueprint.build_graph`) or running a sequence of calls (`system_control.run_script`) is one call rather than hundreds. A script that worked can be kept as a recipe with `save_recipe`.
-- **Undo exists.** `control_editor.undo` and `redo` step through the editor's transaction history, like <kbd>Ctrl</kbd>+<kbd>Z</kbd>.
+- **Undo exists.** `control_editor.undo` takes back the last call as a whole, and `redo` brings it back.
 - **If the model keeps inventing names**, tell it once: *"search first, then describe, then execute, and copy each nextCall."* The server's instructions say the same, but not every client passes them on.
 
 <p align="center"><a href="Tools-Reference"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="assets/pages/tools-night.avif"><source type="image/avif" srcset="assets/pages/tools-day.avif"><img src="assets/pages/tools-day.webp" alt="Next: Tools Reference" width="56%"></picture></a></p>

@@ -177,7 +177,7 @@ An ordinary long-running call returns a task after about 27 seconds while the ed
 
 <br>
 
-The generated [Action Reference](https://github.com/ChiR24/Unreal_mcp/blob/v0.6.1-beta-c/docs/action-reference.generated.md) lists every capability of 0.6.1-beta-c with its effect, scope and consent. There is one for [the stable 0.6.0](https://github.com/ChiR24/Unreal_mcp/blob/v0.6.0/docs/action-reference.generated.md) and one for [`dev`](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/action-reference.generated.md), which has what comes next. [Tools Reference](Tools-Reference) gives the overview.
+The generated [Action Reference](https://github.com/ChiR24/Unreal_mcp/blob/v0.6.1-beta-d/docs/action-reference.generated.md) lists every capability of 0.6.1-beta-d with its effect, scope and consent. There is one for [the stable 0.6.0](https://github.com/ChiR24/Unreal_mcp/blob/v0.6.0/docs/action-reference.generated.md) and one for [`dev`](https://github.com/ChiR24/Unreal_mcp/blob/dev/docs/action-reference.generated.md), which has what comes next. [Tools Reference](Tools-Reference) gives the overview.
 
 </details>
 
@@ -189,7 +189,7 @@ The generated [Action Reference](https://github.com/ChiR24/Unreal_mcp/blob/v0.6.
 <br>
 
 - Destructive capabilities need a per-call [consent grant](Security#consent).
-- `control_editor.undo` steps back through editor transactions, not every change. Check the `undo` information when present; it does not restore saved files.
+- `control_editor.undo` takes back the last call as a whole. The reply's `undo` says when a change is out of its reach, and it does not restore saved files.
 - The [receipt ledger](Security#other-safeguards) records editor executions and policy refusals, not every request. A failed log write does not stop the action.
 - Partial failures are reported, not hidden.
 
@@ -215,7 +215,7 @@ Your AI client does send tool results (asset names, property values, screenshots
 
 <br>
 
-0.6.1 is a pre-release: on GitHub, where the newest build is [0.6.1-beta-c](https://github.com/ChiR24/Unreal_mcp/releases/tag/v0.6.1-beta-c), and on npm, under the tag `beta`. The stable release is 0.6.0. [What differs](Upgrading#from-060-to-061).
+0.6.1 is a pre-release: on GitHub, where the newest build is [0.6.1-beta-d](https://github.com/ChiR24/Unreal_mcp/releases/tag/v0.6.1-beta-d), and on npm, under the tag `beta`. The stable release is 0.6.0. [What differs](Upgrading#from-060-to-061).
 
 </details>
 
